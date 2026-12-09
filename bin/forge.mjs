@@ -34,7 +34,7 @@ import { estadoDoItem, instalarCamadas } from '../nucleo/camadas.mjs';
 import { skillsDoProjeto } from '../nucleo/skills.mjs';
 import { compila as compilaFasquias, fasquiasDoProjeto } from '../nucleo/portao/fasquias.mjs';
 
-export const VERSAO_FORGE = '2.0.1';
+export const VERSAO_FORGE = '2.0.2';
 const RAIZ_FORGE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NUCLEO = join(RAIZ_FORGE, 'nucleo');
 const MODELOS = join(RAIZ_FORGE, 'modelos');

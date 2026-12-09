@@ -37,9 +37,11 @@
     "php",
     "composer"
   ],
+  "ci_acoes": [
+    { "uses": "shivammathur/setup-php", "with": { "php-version": "8.3", "extensions": "mbstring, dom, xmlwriter", "tools": "composer:2.8.4", "coverage": "none" } }
+  ],
   "ci_preparacoes": [
-    "{ php -v 2>/dev/null | grep -qF 'PHP 8.3.' && php -r 'exit(extension_loaded(\"mbstring\") && extension_loaded(\"dom\") && extension_loaded(\"xmlwriter\") ? 0 : 1);'; } || { sudo apt-get update -qq && sudo apt-get install -y -qq php8.3-cli php8.3-xml php8.3-mbstring; }",
-    "sudo curl -fsSL https://getcomposer.org/download/2.8.4/composer.phar -o /usr/local/bin/composer && sudo chmod +x /usr/local/bin/composer",
+    "php -r 'exit(extension_loaded(\"mbstring\") && extension_loaded(\"dom\") && extension_loaded(\"xmlwriter\") ? 0 : 1);'",
     "php -v | grep -F 'PHP 8.3.' && composer --version | grep -F '2.8.4'"
   ],
   "partilhados": [

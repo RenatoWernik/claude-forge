@@ -8,17 +8,22 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Runner só desta corrida (ex.: ubuntu-latest, para provar fora da Ubicloud); vazio = vars.FORGE_RUNNER, ou o do GitHub'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: forge-${{ github.ref }}
+  group: forge-${{ github.ref }}${{ github.event.inputs.runner != '' && format('-{0}', github.event.inputs.runner) || '' }}
   cancel-in-progress: true
 
 jobs:
   verificar:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -76,7 +81,7 @@ jobs:
 
   # Integração cedo (P03b): forge init + doctor num projeto de rascunho, e a checagem de cada pacote entregue a correr lá.
   instalacao-linux:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -95,7 +100,7 @@ jobs:
   # P19-CI (critérios 1 e 3 do P19): o perfil web-python-ts num projeto real (exemplos/projeto-minimo-web), com Postgres pelo compose do perfil
   # (300 ligações, tmpfs) e Playwright. Docker e Playwright correm só aqui, nunca no PC (PLANO 6.1). Os passos: testes/ci/projeto-minimo.sh do perfil.
   perfil-web-python-ts:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 45
     env:
       PROJETO: /tmp/projeto-minimo-web
@@ -143,7 +148,7 @@ jobs:
   # ci_preparacoes dos perfis da proposta (versões fixadas; corridos com `source` para o PATH chegar ao forge e ao executor) e a prova é o
   # evals/prova-stack.mjs (forge init --sim → doctor → main → lote de 3 tickets → fecho). Linux só (ADR-0007).
   stacks-da-matriz:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       stacks: ${{ steps.lista.outputs.stacks }}
@@ -154,7 +159,7 @@ jobs:
 
   prova-stacks:
     needs: stacks-da-matriz
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -168,6 +173,28 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
+      # As ações oficiais que instalam a stack (ci_acoes dos perfis da proposta, com as versões do perfil): instalam em qualquer runner, ao contrário
+      # de um pacote do apt com a versão no nome (o run 48301086421 no ubuntu-26.04). Uma por ação do catálogo, fixada por SHA e guardada pela saída
+      # do passo acoes; o evals/testes/ci-acoes.test.mjs exige o passo para cada ação que um perfil declara, com as mesmas entradas.
+      - name: ações da stack (ci_acoes dos perfis)
+        id: acoes
+        run: node evals/prova-stack.mjs "exemplos/stacks/$STACK" --acoes >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        if: steps.acoes.outputs['actions-setup-python'] != ''
+        with:
+          python-version: ${{ fromJSON(steps.acoes.outputs['actions-setup-python'])['python-version'] }}
+      - uses: ruby/setup-ruby@be3c7df29b3349ec6bcfc6b4792f1cf9f5237d18 # v1.343.0
+        if: steps.acoes.outputs['ruby-setup-ruby'] != ''
+        with:
+          ruby-version: ${{ fromJSON(steps.acoes.outputs['ruby-setup-ruby'])['ruby-version'] }}
+          bundler: ${{ fromJSON(steps.acoes.outputs['ruby-setup-ruby'])['bundler'] }}
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        if: steps.acoes.outputs['shivammathur-setup-php'] != ''
+        with:
+          php-version: ${{ fromJSON(steps.acoes.outputs['shivammathur-setup-php'])['php-version'] }}
+          extensions: ${{ fromJSON(steps.acoes.outputs['shivammathur-setup-php'])['extensions'] }}
+          tools: ${{ fromJSON(steps.acoes.outputs['shivammathur-setup-php'])['tools'] }}
+          coverage: ${{ fromJSON(steps.acoes.outputs['shivammathur-setup-php'])['coverage'] }}
       - name: preparação (ci_preparacoes dos perfis) e prova da stack
         shell: bash
         run: |
@@ -192,7 +219,7 @@ jobs:
   # (spec, tickets, implementador por ticket, merge verificado, CI = este job, fecho com achados.md, DORA). Papéis de modelo e GitHub falsos; os
   # scripts do Forge a sério. A evidência de cada passo (comando, papel, veredito do portão, código, saída) vai no artefacto prova-lote.
   prova-lote:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 45
     env:
       PROVA: /tmp/prova-lote
@@ -240,7 +267,7 @@ jobs:
   # o mapa sem mudar a árvore, o --aplicar sem substituir ficheiros do projeto, o doctor e os testes originais verdes, e um ticket pelo merge
   # verificado. A evidência de cada passo vai no artefacto prova-aterrar.
   prova-aterrar:
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     env:
       PROVA: /tmp/prova-aterrar
@@ -257,7 +284,7 @@ jobs:
           cache: false
       - name: repositório Go existente com história própria, origin bare, testes originais verdes (linha de base)
         run: node evals/prova-aterrar/prova-aterrar.mjs preparar
-      - name: forge aterrar sem --aplicar (só o mapa; a árvore com o .git igual; oráculo do mapa)
+      - name: forge aterrar sem --aplicar (só o mapa; a árvore e o estado do git iguais; oráculo do mapa)
         run: node evals/prova-aterrar/prova-aterrar.mjs mapa
       - name: forge aterrar --aplicar --sim, forge doctor e os testes originais verdes
         run: node evals/prova-aterrar/prova-aterrar.mjs aplicar

@@ -38,9 +38,10 @@
     "ruby",
     "bundle"
   ],
+  "ci_acoes": [
+    { "uses": "ruby/setup-ruby", "with": { "ruby-version": "3.2", "bundler": "2.5.23" } }
+  ],
   "ci_preparacoes": [
-    "ruby -v 2>/dev/null | grep -qF 'ruby 3.2.' || { sudo apt-get update -qq && sudo apt-get install -y -qq ruby3.2 ruby3.2-dev; }",
-    "sudo gem install bundler -v 2.5.23 --no-document",
     "export BUNDLE_PATH=\"$HOME/prova-bundle\" BUNDLER_VERSION=2.5.23",
     "ruby -v | grep -F 'ruby 3.2.' && bundle -v | grep -F '2.5.23'"
   ],

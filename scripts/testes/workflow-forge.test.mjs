@@ -36,8 +36,14 @@ test('permissões só de leitura e nenhum segredo', () => {
   assert.doesNotMatch(semComentarios, /permissions:[\s\S]*?: write/);
 });
 
-// O runs-on dos jobs Linux: um PR de um fork vai sempre para o ubuntu-latest; o resto para vars.FORGE_RUNNER, senão ubuntu-latest.
-const RUNNER_LINUX = /^ {4}runs-on: \$\{\{ \(github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name != github\.repository\) && 'ubuntu-latest' \|\| vars\.FORGE_RUNNER \|\| 'ubuntu-latest' \}\}$/m;
+// O runs-on dos jobs Linux: um PR de um fork vai sempre para o ubuntu-latest; o resto para o input `runner` do disparo à mão (a prova fora da
+// Ubicloud, ex.: ubuntu-latest), senão vars.FORGE_RUNNER, senão ubuntu-latest.
+const RUNNER_LINUX = /^ {4}runs-on: \$\{\{ \(github\.event_name == 'pull_request' && github\.event\.pull_request\.head\.repo\.full_name != github\.repository\) && 'ubuntu-latest' \|\| github\.event\.inputs\.runner \|\| vars\.FORGE_RUNNER \|\| 'ubuntu-latest' \}\}$/m;
+
+test('o disparo à mão escolhe o runner (input runner) e a corrida dele não cancela a do push no mesmo ramo', () => {
+  assert.match(semComentarios, /^ {2}workflow_dispatch:\n {4}inputs:\n {6}runner:\n(?: {8}.*\n)*? {8}default: ''$/m);
+  assert.match(semComentarios, /^ {2}group: forge-\$\{\{ github\.ref \}\}\$\{\{ github\.event\.inputs\.runner != '' && format\('-\{0\}', github\.event\.inputs\.runner\) \|\| '' \}\}$/m);
+});
 
 test('todo o job corre no runner da variável FORGE_RUNNER (um PR de fork nunca), com ubuntu-latest por omissão; os *-windows só com FORGE_CI_WINDOWS', () => {
   const js = jobs();

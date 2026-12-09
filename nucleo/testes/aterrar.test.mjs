@@ -5,12 +5,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MARCAS_MD, acharBloco, main } from '../../bin/forge.mjs';
 import { MAPA, aterrar, linhasRun } from '../../bin/aterrar.mjs';
+// o oráculo «nada mudou»: a árvore de trabalho byte a byte + o significado do estado do git (HEAD, refs, config, hooks ativos, índice)
+import { arvore } from './apoio/arvore-repo.mjs';
 
 const FIX = fileURLToPath(new URL('./fixtures/perfis/', import.meta.url));
 const git = (cwd, ...a) => {
@@ -75,20 +77,48 @@ async function comRepo(forma, fn) {
   }
 }
 
-// a árvore inteira, com o .git (config, hooks, índice, refs)
-const arvore = (dir) => {
-  const out = {};
-  const andar = (d) => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
-      const p = join(d, e.name);
-      if (e.isDirectory()) andar(p);
-      else out[relative(dir, p).split('\\').join('/')] = createHash('sha256').update(readFileSync(p)).digest('hex');
-    }
-  };
-  andar(dir);
-  return out;
-};
 const semMapa = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== MAPA));
+const mudou = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]).sort();
+
+// #12/#14: o oráculo da árvore fica igual quando o PRÓPRIO git reescreve o .git (índice com stat novo, lock da manutenção automática, refs
+// empacotadas pelo gc, COMMIT_EDITMSG, hooks .sample) — e o índice tem mesmo de ter sido reescrito, senão o teste não prova nada.
+test('#12/#14: o oráculo da árvore não muda quando o próprio git reescreve o .git', async () => {
+  await comRepo('so-pytest', async ({ raiz }) => {
+    const antes = arvore(raiz);
+    const indice = () => createHash('sha256').update(readFileSync(join(raiz, '.git', 'index'))).digest('hex');
+    const i0 = indice();
+    const futuro = new Date(Date.now() + 60_000);
+    utimesSync(join(raiz, 'src', 'x.py'), futuro, futuro);
+    git(raiz, 'update-index', '-q', '--refresh');
+    assert.notEqual(indice(), i0, 'o git não reescreveu o .git/index: o caso não prova nada');
+    git(raiz, 'gc', '-q');
+    escreve(raiz, '.git/objects/maintenance.lock', '');
+    escreve(raiz, '.git/COMMIT_EDITMSG', 'outra mensagem\n');
+    escreve(raiz, '.git/hooks/pre-commit.sample', '#!/bin/sh\n');
+    assert.deepEqual(mudou(antes, arvore(raiz)), []);
+  });
+});
+
+// e continua a apanhar cada escrita real do aterrar: [caso, escrita, a chave que tem de mudar]
+test('#12/#14: o oráculo da árvore apanha um ficheiro rastreado ou novo, uma ref, o HEAD, o core.hooksPath, um hook ativo, o índice e o info/exclude', async () => {
+  for (const [caso, escrita, chave] of [
+    ['ficheiro rastreado', (r) => escreve(r, 'src/x.py', 'mudou\n'), 'src/x.py'],
+    ['ficheiro novo', (r) => escreve(r, 'novo.txt', 'x\n'), 'novo.txt'],
+    ['ref nova', (r) => git(r, 'branch', 'outro'), '.git/refs/heads/outro'],
+    ['ref movida', (r) => git(r, 'commit', '-q', '--allow-empty', '-m', 'mais um'), '.git/refs/heads/main'],
+    ['HEAD destacado', (r) => git(r, 'checkout', '-q', '--detach'), '.git/HEAD'],
+    ['core.hooksPath', (r) => git(r, 'config', 'core.hooksPath', '.githooks'), '.git/config/core.hookspath'],
+    ['hook ativo', (r) => escreve(r, '.git/hooks/pre-push', '#!/bin/sh\nexit 0\n'), '.git/hooks/pre-push'],
+    ['índice (só o modo)', (r) => git(r, 'update-index', '--chmod=+x', 'src/x.py'), '.git/index'],
+    ['info/exclude', (r) => escreve(r, '.git/info/exclude', 'segredo\n'), '.git/info/exclude'],
+  ]) {
+    await comRepo('so-pytest', async ({ raiz }) => {
+      const antes = arvore(raiz);
+      escrita(raiz);
+      assert.ok(mudou(antes, arvore(raiz)).includes(chave), `${caso}: ${chave} não mudou (${mudou(antes, arvore(raiz)).join(', ')})`);
+    });
+  }
+});
 
 async function correrMain(args, opcoes) {
   let out = '';
@@ -98,7 +128,7 @@ async function correrMain(args, opcoes) {
 }
 
 for (const forma of Object.keys(FORMAS)) {
-  test(`critério 1 (${forma}): sem --aplicar só se escreve o mapa; o resto da árvore, com o .git, fica igual byte a byte; 2.ª corrida igual`, async () => {
+  test(`critério 1 (${forma}): sem --aplicar só se escreve o mapa; o resto da árvore fica igual byte a byte e o estado do git igual; 2.ª corrida igual`, async () => {
     await comRepo(forma, async ({ raiz, opcoes }) => {
       const antes = arvore(raiz);
       const r = await correrMain([raiz], opcoes);
@@ -269,7 +299,6 @@ test('critério 3: --aplicar instala passo a passo, o mapa sai antes do 1.º pas
     assert.equal(await aterrar(raiz, { ...o, aoFazer: (n) => assert.fail(`2.ª corrida fez ${n}`) }), 0);
     assert.doesNotMatch(out, /^ok /m);
     // o mapa refaz-se (agora com o Forge instalado); o resto fica igual
-    const mudou = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]);
     assert.deepEqual(mudou(semMapa(arvore(raiz)), semMapa(depois)), []);
   });
   const JUNTA = new Set(['.gitignore', '.gitattributes', '.claude/settings.json']);

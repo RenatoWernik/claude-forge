@@ -36,7 +36,7 @@ test('a história do exemplo: 5 commits, o último desfaz o anterior, e a árvor
   assert.deepEqual(ls, ['.github/workflows/ci.yml', '.gitignore', 'LEIAME.md', 'calc/calc.go', 'calc/calc_test.go', 'go.mod']);
 });
 
-test('critério 1: sem --aplicar, só o mapa muda na árvore com o .git, e o mapa do exemplo confere com o oráculo fechado', () => {
+test('critério 1: sem --aplicar, só o mapa muda na árvore e no estado do git, e o mapa do exemplo confere com o oráculo fechado', () => {
   const { antes, depois, texto } = mapaDoExemplo();
   assert.deepEqual(diferencas(antes, depois), [`+ ${MAPA}`]);
   assert.deepEqual(oraculoDoMapa(texto), []);

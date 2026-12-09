@@ -12,6 +12,7 @@
 //
 //   node evals/prova-stack.mjs <pasta da fixture> [--catalogo <pasta>] [--saidas <pasta>] [--gerar-lockfiles <pasta>] [--manter]
 //   node evals/prova-stack.mjs <pasta da fixture> --preparacoes [--catalogo <pasta>]   (escreve os ci_preparacoes dos perfis da proposta, um por linha)
+//   node evals/prova-stack.mjs <pasta da fixture> --acoes [--catalogo <pasta>]         (escreve <saída>=<with em JSON> por ação de ci_acoes, para o GITHUB_OUTPUT)
 //
 // Saída: 0 tudo passou; 1 um passo falhou (o passo e o porquê no stderr); 2 uso errado.
 import { spawnSync } from 'node:child_process';
@@ -30,18 +31,55 @@ class Falhou extends Error {}
 const lerJson = (f) => JSON.parse(readFileSync(f, 'utf8').replace(/^﻿/, ''));
 const texto = (x) => `${x.stdout ?? ''}${x.stderr ?? ''}`;
 
-// Os ci_preparacoes dos perfis da proposta esperada, pela ordem (um perfil repetido só uma vez); o catálogo do --catalogo primeiro.
-export function preparacoes(pasta, { catalogo } = {}) {
-  const esperado = lerJson(join(pasta, 'esperado.json'));
-  const vistos = new Set(), passos = [];
-  for (const { perfil } of esperado.proposta) {
+// Os pacotes do apt com a versão no nome (python3.12-venv, ruby3.2-dev, php8.3-cli, foo=1.2) que um passo instala. Só existem numa versão da
+// distribuição: a CI passou na Ubicloud (24.04) e falhou no ubuntu-latest (26.04), run 48301086421 do export público. A stack instala-se por ci_acoes.
+export function aptVersionados(passo) {
+  const maus = [];
+  for (const [, args] of String(passo).matchAll(/\bapt(?:-get)?\s+(?:-\S+\s+)*install\b([^;&|}\n]*)/g)) {
+    maus.push(...args.trim().split(/\s+/).filter((t) => t && !t.startsWith('-') && /\d+\.\d+/.test(t)));
+  }
+  return maus;
+}
+
+// Os perfis da proposta esperada, pela ordem (um perfil repetido só uma vez); o catálogo do --catalogo primeiro.
+function perfisDaProposta(pasta, { catalogo } = {}) {
+  const vistos = new Set(), perfis = [];
+  for (const { perfil } of lerJson(join(pasta, 'esperado.json')).proposta) {
     if (vistos.has(perfil)) continue;
     vistos.add(perfil);
     const f = [catalogo, CATALOGO].filter(Boolean).map((c) => join(c, perfil, 'perfil.json')).find(existsSync);
     if (!f) throw new Falhou(`perfil ${perfil} não está no catálogo`);
-    passos.push(...(lerJson(f).ci_preparacoes ?? []));
+    perfis.push({ perfil, json: lerJson(f) });
+  }
+  return perfis;
+}
+
+// Os ci_preparacoes dos perfis da proposta, pela ordem. Um pacote do apt versionado falha alto, com o perfil e o pacote.
+export function preparacoes(pasta, opcoes = {}) {
+  const passos = [];
+  for (const { perfil, json } of perfisDaProposta(pasta, opcoes)) {
+    for (const p of json.ci_preparacoes ?? []) {
+      const maus = aptVersionados(p);
+      if (maus.length) throw new Falhou(`perfil ${perfil}: ci_preparacoes instala ${maus.join(', ')} pelo apt (só existe numa versão da distribuição); declare a instalação em ci_acoes`);
+      passos.push(p);
+    }
   }
   return passos;
+}
+
+// O nome de saída do passo de uma ação (actions/setup-x → actions-setup-x), o mesmo que o workflow lê em steps.acoes.outputs['<nome>'].
+export const saidaDaAcao = (uses) => uses.replace(/[^A-Za-z0-9_-]/g, '-');
+
+// Os ci_acoes dos perfis da proposta: { <uses>: <with> }. A mesma ação em dois perfis com entradas diferentes falha alto.
+export function acoes(pasta, opcoes = {}) {
+  const out = {};
+  for (const { perfil, json } of perfisDaProposta(pasta, opcoes)) {
+    for (const a of json.ci_acoes ?? []) {
+      if (out[a.uses] && JSON.stringify(out[a.uses]) !== JSON.stringify(a.with)) throw new Falhou(`perfil ${perfil}: ${a.uses} com entradas diferentes das de outro perfil da proposta`);
+      out[a.uses] = a.with;
+    }
+  }
+  return out;
 }
 
 // As linhas «perfil de stack: <p> (variante <v>) em <pasta>» e os «aviso:» de cada uma, da saída do init.
@@ -236,22 +274,25 @@ function guardarSaidas(repo, { saidas, g, executor, escrever }) {
 
 export function main(argv, { erro = (t) => process.stderr.write(t), ...opcoes } = {}) {
   const o = {};
-  let pasta = null, soPreparacoes = false;
+  let pasta = null, soPreparacoes = false, soAcoes = false;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--catalogo' && argv[i + 1]) o.catalogo = resolve(argv[++i]);
     else if (argv[i] === '--saidas' && argv[i + 1]) o.saidas = resolve(argv[++i]);
     else if (argv[i] === '--gerar-lockfiles' && argv[i + 1]) o.gerarLockfiles = resolve(argv[++i]);
     else if (argv[i] === '--manter') o.manter = true;
     else if (argv[i] === '--preparacoes') soPreparacoes = true;
+    else if (argv[i] === '--acoes') soAcoes = true;
     else if (!pasta && !argv[i].startsWith('--')) pasta = argv[i];
     else pasta = null, i = argv.length;
   }
   if (!pasta || !existsSync(join(pasta, 'esperado.json'))) {
-    erro('uso: node evals/prova-stack.mjs <pasta da fixture com esperado.json> [--catalogo <pasta>] [--saidas <pasta>] [--manter] | <pasta> --preparacoes\n');
+    erro('uso: node evals/prova-stack.mjs <pasta da fixture com esperado.json> [--catalogo <pasta>] [--saidas <pasta>] [--manter] | <pasta> --preparacoes | <pasta> --acoes\n');
     return 2;
   }
   try {
-    if (soPreparacoes) { (opcoes.escrever ?? ((t) => process.stdout.write(t)))(preparacoes(pasta, o).map((p) => `${p}\n`).join('')); return 0; }
+    const escrever = opcoes.escrever ?? ((t) => process.stdout.write(t));
+    if (soPreparacoes) { escrever(preparacoes(pasta, o).map((p) => `${p}\n`).join('')); return 0; }
+    if (soAcoes) { escrever(Object.entries(acoes(pasta, o)).map(([u, w]) => `${saidaDaAcao(u)}=${JSON.stringify(w)}\n`).join('')); return 0; }
     return provar(pasta, { ...o, ...opcoes });
   } catch (e) {
     if (!(e instanceof Falhou)) throw e;

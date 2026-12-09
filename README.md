@@ -6,7 +6,7 @@ ideia → grilling → spec (Spec Kit) → tickets em grafo de bloqueios → um 
 
 Funciona com qualquer stack. Num projeto novo entra com `forge init`; num repositório que já existe, com `forge aterrar`. Um detetor lê o projeto e propõe o perfil de stack, e nada é escrito sem a tua confirmação.
 
-**Estado: v2.0.1.** Licença MIT ([`LICENSE`](LICENSE)); os créditos do material de terceiros estão no [`NOTICE.md`](NOTICE.md). Repositório público: [RenatoWernik/claude-forge](https://github.com/RenatoWernik/claude-forge), exportado do repositório privado de desenvolvimento com um histórico novo e limpo (ADR-0018). As novidades de cada versão estão no [`CHANGELOG.md`](CHANGELOG.md).
+**Estado: v2.0.2.** Licença MIT ([`LICENSE`](LICENSE)); os créditos do material de terceiros estão no [`NOTICE.md`](NOTICE.md). Repositório público: [RenatoWernik/claude-forge](https://github.com/RenatoWernik/claude-forge), exportado do repositório privado de desenvolvimento com um histórico novo e limpo (ADR-0018). As novidades de cada versão estão no [`CHANGELOG.md`](CHANGELOG.md).
 
 > Projeto da comunidade, não oficial, sem ligação à Anthropic. «Claude» e «Claude Code» são marcas da Anthropic; o Forge é um plugin feito por um utilizador.
 

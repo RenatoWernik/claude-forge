@@ -2,7 +2,15 @@
 
 As versões do Forge v2. Cada entrada nomeia o pacote do plano (`PLANO.md`, no repositório privado de desenvolvimento) que a trouxe.
 
-## [2.0.1] - por publicar
+## [2.0.2] - 2026-12-09
+
+A CI do Forge passa em qualquer runner Linux, e o oráculo do `forge aterrar` deixou de dar falsos vermelhos.
+
+- Preparação das stacks na CI: o perfil de stack ganha o campo opcional `ci_acoes`, com as ações oficiais do GitHub e as versões do perfil (emenda à ADR-0020). Python, Ruby e PHP instalam-se por `actions/setup-python`, `ruby/setup-ruby` e `shivammathur/setup-php`, fixadas por SHA no job `prova-stacks`. Antes, os `ci_preparacoes` instalavam pelo apt pacotes com a versão no nome (`python3.12-venv`, `ruby3.2`, `php8.3-cli`), que só existem na Ubuntu 24.04, e a CI falhava no `ubuntu-latest` (26.04). O `evals/prova-stack.mjs` recusa agora esses pacotes. Teste: `node --test evals/testes/ci-acoes.test.mjs`.
+- `forge.yml`: o disparo à mão aceita o input `runner` (por exemplo `ubuntu-latest`, para provar fora do runner de `vars.FORGE_RUNNER`), e a corrida dele não cancela a do push no mesmo ramo.
+- Oráculo «nada mudou» do `forge aterrar` (#12, #14): compara a árvore sem o `.git` e o estado do git que tem significado (HEAD, refs, `config --local`, hooks ativos, índice por `ls-files -s`, `info/`), e já não os bytes do `.git`, que o próprio git reescreve sozinho (stat do índice, `maintenance.lock`, gc). Testes: `node --test nucleo/testes/aterrar.test.mjs evals/testes/prova-aterrar.test.mjs`.
+
+## [2.0.1] - 2026-12-09
 
 O `forge aterrar` respeita o que o projeto já tem (os defeitos apareceram ao aterrar o Forge num projeto real), e a versão prepara a publicação.
 

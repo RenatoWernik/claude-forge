@@ -198,6 +198,19 @@
     },
     "env": { "type": "object", "x-correcao": "as variáveis por omissão das suítes: { \"NOME\": \"valor\" }" },
     "ferramentas": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" }, "x-correcao": "os executáveis que o forge doctor procura no PATH (ex.: [\"git\"])" },
-    "ci_preparacoes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "x-correcao": "os passos bash da CI que preparam a stack, com as versões fixadas" }
+    "ci_preparacoes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "x-correcao": "os passos bash da CI que preparam a stack, com as versões fixadas; nunca um pacote do apt com a versão no nome (só existe numa versão da distribuição): use ci_acoes" },
+    "ci_acoes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["uses", "with"],
+        "additionalProperties": false,
+        "properties": {
+          "uses": { "type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+$" },
+          "with": { "type": "object" }
+        }
+      },
+      "x-correcao": "as ações oficiais que instalam a stack na CI, antes dos ci_preparacoes, em qualquer runner: [{ \"uses\": \"<dono>/<repo>\" (sem @: o SHA fixa-se no workflow), \"with\": { <entradas com as versões fixadas> } }]"
+    }
   }
 }

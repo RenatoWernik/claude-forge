@@ -3,7 +3,7 @@
 // (Go: repo-go/, com história própria de 5 commits, um deles desfeito, uma CI e um .gitignore). Corre no job `prova-aterrar` do forge.yml (a suíte
 // e o `go` só correm na CI: regra 4). Passos, cada um com o seu oráculo:
 //   preparar  o repositório com a história, o origin (bare local) e a linha de base: os comandos da CI do próprio repositório (go vet/go test) saem 0
-//   mapa      `forge aterrar` sem --aplicar: o hash da árvore inteira, com o .git, é o mesmo antes e depois, salvo o mapa; o mapa confere com a lista
+//   mapa      `forge aterrar` sem --aplicar: a árvore (byte a byte) e o estado do git são os mesmos antes e depois, salvo o mapa; o mapa confere com a lista
 //             fechada de `oraculoDoMapa` (perfil go, o comando de teste, o ficheiro de teste, a CI, nenhum conflito, a proposta de regra, o desfeito)
 //   aplicar   `forge aterrar --aplicar --sim`: os ficheiros do projeto ficam byte a byte (o .gitignore só cresce no fim), `forge doctor` sai 0 e os
 //             comandos de teste originais continuam a sair 0; o responsável faz o commit e o push
@@ -14,8 +14,7 @@
 // Variáveis: PROVA (pasta da prova, por omissão <tmp>/prova-aterrar), SAIDAS (evidência: passos.jsonl, um .txt por comando, o mapa, as diferenças).
 // Saída: 0 o passo cumpriu; 1 não.
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { appendFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -58,19 +57,10 @@ export function criaRepositorio(dir, env = process.env) {
   return HISTORIA.length;
 }
 
-// A árvore inteira, com o .git (config, hooks, índice, refs, objetos): { caminho: sha256 } (a mesma definição do aterrar.test).
-export function arvore(dir) {
-  const out = {};
-  const andar = (d) => {
-    for (const e of readdirSync(d, { withFileTypes: true })) {
-      const p = join(d, e.name);
-      if (e.isDirectory()) andar(p);
-      else out[relative(dir, p).split('\\').join('/')] = createHash('sha256').update(readFileSync(p)).digest('hex');
-    }
-  };
-  andar(dir);
-  return out;
-}
+// A árvore de trabalho byte a byte + o significado do estado do git (HEAD, refs, config local, hooks ativos, índice, info/exclude): a mesma
+// definição do aterrar.test (issues #12 e #14: os bytes do .git mudam sozinhos).
+import { arvore } from '../../nucleo/testes/apoio/arvore-repo.mjs';
+export { arvore };
 // → [linhas] «+ novo», «~ mudou», «- saiu» de a para b
 export function diferencas(a, b) {
   const out = [];
@@ -193,13 +183,13 @@ const PASSOS = {
     const depois = arvore(REPO);
     const dif = diferencas(antes, depois);
     writeFileSync(join(SAIDAS, 'mapa-diferencas.txt'), `${dif.join('\n')}\n`);
-    if (dif.join('\n') !== `+ ${MAPA}`) throw new Falhou(`sem --aplicar, a árvore (com o .git) mudou além do mapa:\n  ${dif.join('\n  ')}`);
+    if (dif.join('\n') !== `+ ${MAPA}`) throw new Falhou(`sem --aplicar, a árvore ou o estado do git mudaram além do mapa:\n  ${dif.join('\n  ')}`);
     const texto = readFileSync(join(REPO, MAPA), 'utf8');
     cpSync(join(REPO, MAPA), join(SAIDAS, 'mapa-de-verificacao.md'));
     const problemas = oraculoDoMapa(texto);
     writeFileSync(join(SAIDAS, 'oraculo-mapa.txt'), problemas.length ? problemas.join('\n') : 'oráculo do mapa: todas as linhas da lista fechada conferem');
     if (problemas.length) throw new Falhou(`o oráculo do mapa falhou:\n  ${problemas.join('\n  ')}`);
-    console.log(`mapa: só ${MAPA} mudou na árvore (com o .git); oráculo do mapa confere`);
+    console.log(`mapa: só ${MAPA} mudou na árvore e no estado do git; oráculo do mapa confere`);
   },
   aplicar() {
     const ls = git(REPO, ['ls-files', '-z']).stdout.split('\0').filter(Boolean);
