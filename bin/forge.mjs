@@ -9,7 +9,7 @@
 //
 // init: passos com «Pular se» (retoma a meio; a 2.ª corrida não muda nenhum ficheiro). Só escreve dentro de <pasta> (salvo a pasta de dados do
 //   ai-memory que o perfil do responsável nomeia); nunca instala nada global. O núcleo vai para <pasta>/forge/ com forge/VERSAO e forge/MANIFESTO.json.
-//   Um forge/ de outra versão nunca é sobrescrito (é trabalho do `forge update`).
+//   Um forge/ de outra versão nunca é sobrescrito (a v2.0 não tem comando de atualização: apaga-se forge/ e corre-se o init desta versão).
 //   Sem forge.config.json, mostra antes a PROPOSTA (perfil de stack pelo detetor, ADR-0020; um modelo por papel, ADR-0017) e só escreve com --sim,
 //   --perfil (substitui a proposta do detetor) ou um «s» no terminal; sem terminal e sem os dois, sai 2 com a proposta. O perfil de stack vem do
 //   catálogo (--catalogo primeiro, depois perfis/stack/ do Forge) e fica em forge/perfis/<nome>/.
@@ -34,7 +34,7 @@ import { estadoDoItem, instalarCamadas } from '../nucleo/camadas.mjs';
 import { skillsDoProjeto } from '../nucleo/skills.mjs';
 import { compila as compilaFasquias, fasquiasDoProjeto } from '../nucleo/portao/fasquias.mjs';
 
-export const VERSAO_FORGE = '2.0.2';
+export const VERSAO_FORGE = '2.0.3';
 const RAIZ_FORGE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NUCLEO = join(RAIZ_FORGE, 'nucleo');
 const MODELOS = join(RAIZ_FORGE, 'modelos');
@@ -185,7 +185,7 @@ const PASSOS = [
       if (!existsSync(f)) return null;
       const instalada = readFileSync(f, 'utf8').trim();
       if (instalada === c.manifesto.versao) return `forge/VERSAO já é ${instalada}`;
-      throw new ErroInit(`forge/ tem outra versão (${instalada}; este Forge é ${c.manifesto.versao}). Correção: use forge update (nunca se sobrescreve em silêncio)`);
+      throw new ErroInit(`forge/ tem outra versão (${instalada}; este Forge é ${c.manifesto.versao}). Correção: apague forge/ e corra de novo o forge init desta versão; as alterações locais em forge/ perdem-se, guarde-as antes (nunca se sobrescreve em silêncio; a v2.0 não tem comando de atualização)`);
     },
     fazer: (c) => {
       const destino = join(c.pasta, 'forge');
@@ -296,8 +296,11 @@ const PASSOS = [
           + `${h.estado === 'alheio' ? 'corra forge aterrar <pasta> --aplicar --juntar-hooks (o bloco do Forge entra logo a seguir ao shebang do seu hook; o resto fica byte a byte), ou ' : ''}junte a checagem do Forge (o bloco entre as marcas de modelos/.githooks/pre-commit) ao seu hook, `
           + `ou corra o init com --forcar-hooks (guarda o seu .githooks/pre-commit em .githooks/pre-commit${COPIA_DO_HOOK} e passa o core.hooksPath a .githooks)`);
       }
-      if (juntado) writeFileSync(f, juntado);
-      else if (h.estado !== 'bloco') {
+      if (juntado) {
+        writeFileSync(f, juntado);
+        // #20: diz o que fez neste caminho (nada se guarda ao lado: o hook do projeto fica, com o bloco)
+        c.escrever(`hooks do git: o bloco do Forge (# forge:inicio … # forge:fim) ${h.estado === 'bloco-antigo' ? 'foi substituído no' : 'entrou no'} .githooks/pre-commit do projeto, logo a seguir ao shebang; o resto do hook ficou byte a byte\n`);
+      } else if (h.estado !== 'bloco') {
         // a cópia nunca se reescreve: um 2.º hook alheio, com a cópia de outro já lá, recusa também com --forcar-hooks (senão perdia-se sem aviso)
         if (h.preCommitAlheio && existsSync(f + COPIA_DO_HOOK) && !readFileSync(f).equals(readFileSync(f + COPIA_DO_HOOK))) {
           throw new ErroInit(`hooks do git: o .githooks/pre-commit do projeto é diferente do do Forge e já existe outra cópia em .githooks/pre-commit${COPIA_DO_HOOK}; os hooks ficaram como estavam. Correção: mova essa cópia e corra de novo`);
@@ -308,7 +311,8 @@ const PASSOS = [
       }
       chmodSync(f, 0o755);
       execFileSync(process.execPath, [join(c.pasta, 'forge', 'hooks-git', 'instalar-hooks.mjs'), '--raiz', c.pasta, ...(c.forcarHooks ? ['--forcar'] : [])], { cwd: c.pasta, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-      for (const x of h.conflitos) c.escrever(`aviso hooks do git (--forcar-hooks): ${x}${x.startsWith('o .githooks') ? ` (guardado em .githooks/pre-commit${COPIA_DO_HOOK})` : ''}\n`);
+      // #20: só os conflitos que o --forcar-hooks passou por cima; a cópia só se cita quando existe
+      for (const x of conflitos) c.escrever(`aviso hooks do git (--forcar-hooks): ${x}${x.startsWith('o .githooks') && existsSync(f + COPIA_DO_HOOK) ? ` (guardado em .githooks/pre-commit${COPIA_DO_HOOK})` : ''}\n`);
     },
   },
   {
@@ -591,9 +595,15 @@ const dadosDosModelos = (c) => ({
 // mudam). Um ficheiro igual ao modelo renderizado é o que o init escreveu inteiro: fica como está.
 export const JUNTA_BLOCO = ['AGENTS.md', 'CLAUDE.md'];
 export const blocoDeTexto = (texto) => `${MARCAS_MD.ini}\n${texto}${texto.endsWith('\n') ? '' : '\n'}${MARCAS_MD.fim}\n`;
-function blocosPorJuntar(c) {
+// #21: a marca de proveniência na última linha do AGENTS.md e do CLAUDE.md que o Forge escreve inteiros. Com ela (e sem bloco), o ficheiro é do Forge
+// mesmo depois de o projeto o editar: o aterrar deixa-o como está (nunca lhe junta o bloco, nunca apaga a edição). Sem ela (2.0.0–2.0.2), conta a
+// igualdade com o modelo renderizado.
+export const MARCA_INTEIRO = '<!-- forge: ficheiro escrito inteiro pelo Forge; o forge aterrar não lhe junta o bloco do fluxo -->';
+// (marcas do bloco partidas → não é do Forge: o conflito das marcas é que fala)
+export const escritoPeloForge = (t) => { try { return linhasCom(t, MARCA_INTEIRO).length > 0 && acharBloco(t, MARCAS_MD) === null; } catch { return false; } };
+export function blocosPorJuntar(c) {
   if (!c.juntarTexto) return [];
-  const existem = JUNTA_BLOCO.filter((d) => existsSync(join(c.pasta, d)));
+  const existem = JUNTA_BLOCO.filter((d) => existsSync(join(c.pasta, d)) && !escritoPeloForge(readFileSync(join(c.pasta, d), 'utf8')));
   if (!existem.length) return [];
   const dados = dadosDosModelos(c);
   const r = [];
@@ -618,7 +628,8 @@ function escreverModelos(c, origem, pares) {
   const dados = dadosDosModelos(c);
   const textos = pares
     .filter(([, d]) => !existsSync(join(c.pasta, d)))
-    .map(([o, d]) => [join(c.pasta, d), renderizar(readFileSync(join(origem, o), 'utf8'), dados)]);
+    .map(([o, d]) => [join(c.pasta, d), renderizar(readFileSync(join(origem, o), 'utf8'), dados)])
+    .map(([f, t]) => [f, origem === MODELOS && JUNTA_BLOCO.some((d) => join(c.pasta, d) === f) ? `${t}${t.endsWith('\n') ? '' : '\n'}${MARCA_INTEIRO}\n` : t]);
   for (const [f, t] of textos) {
     mkdirSync(dirname(f), { recursive: true });
     writeFileSync(f, t);
@@ -685,7 +696,8 @@ export function init(pasta, {
 // → [{ item, ok, problema?, correcao? }]
 // `gh` (P13b): injetável nos testes (o aviso do runner da CI)
 // which (P21): injetável (as ferramentas do perfil no PATH); responsavel: as opções do lerPerfil (o binário do ai-memory)
-export function doctor(pasta, { gh = ghPadrao, which: onde = which, responsavel = {}, claudeDir, detetor = detetorPadrao() } = {}) {
+// catalogos: as pastas dos perfis de stack para o detetor (--catalogo primeiro, como no init)
+export function doctor(pasta, { gh = ghPadrao, which: onde = which, responsavel = {}, claudeDir, detetor = detetorPadrao(), catalogos = [CATALOGO_FORGE] } = {}) {
   pasta = resolve(pasta);
   const r = [];
   const ok = (item) => r.push({ item, ok: true });
@@ -704,7 +716,7 @@ export function doctor(pasta, { gh = ghPadrao, which: onde = which, responsavel 
       if (!existsSync(p)) problemas.push(`forge/${f} em falta`);
       else if (sha256(readFileSync(p)) !== h) problemas.push(`forge/${f} alterado localmente`);
     }
-    if (problemas.length) falha('núcleo em forge/', problemas.join('; '), 'reponha com forge update (ou apague forge/ e corra forge init)');
+    if (problemas.length) falha('núcleo em forge/', problemas.join('; '), 'apague forge/ e corra forge init (repõe o núcleo desta versão; as alterações locais em forge/ perdem-se, guarde-as antes)');
     else ok(`núcleo em forge/ (${m.versao})`);
   }
   let config = null;
@@ -777,7 +789,7 @@ export function doctor(pasta, { gh = ghPadrao, which: onde = which, responsavel 
       else r.push({ item, ok: true, aviso: e.problema, correcao: e.correcao });
     }
   }
-  if (config) doctorP21(pasta, config, { gh, which: onde, responsavel, ok, falha, detetor, aviso: (item, a, correcao) => r.push({ item, ok: true, aviso: a, correcao }) });
+  if (config) doctorP21(pasta, config, { gh, which: onde, responsavel, ok, falha, detetor, catalogos: catalogos.map((d) => resolve(d)), aviso: (item, a, correcao) => r.push({ item, ok: true, aviso: a, correcao }) });
   if (config) {
     const a = avisoDoRunner(pasta, config, { gh });
     if (a) r.push({ item: 'runner da CI', ok: true, ...a });
@@ -799,12 +811,12 @@ export function doctor(pasta, { gh = ghPadrao, which: onde = which, responsavel 
 
 // P21: o perfil de stack instalado, os hooks do Claude Code, os modelos, o ai-memory e os rótulos. FAIL = o init instala-o e falta;
 // AVISO = falta uma pré-condição da máquina ou do perfil (nunca muda a saída).
-function doctorP21(pasta, config, { gh, which, responsavel, ok, falha, aviso, detetor }) {
+function doctorP21(pasta, config, { gh, which, responsavel, ok, falha, aviso, detetor, catalogos }) {
   // P19c-2 (E7): cada perfil do perfil_stack, lido cru (uma vez por perfil); a variante de cada entrada confrontada com a do detetor para a mesma pasta
   const entradas = entradasDe(config.perfil_stack);
   let deteccao = null;
   const detetado = (e) => {
-    try { deteccao ??= detetor ? detetor(pasta, { catalogos: [CATALOGO_FORGE] }) : []; } catch { deteccao = []; }
+    try { deteccao ??= detetor ? detetor(pasta, { catalogos }) : []; } catch { deteccao = []; }
     return deteccao.find((d) => d.perfil === e.perfil && (d.pasta ?? '.') === e.pasta) ?? null;
   };
   for (const ps of nomesDe(config.perfil_stack)) {
@@ -948,31 +960,18 @@ export function avisoDoRunner(pasta, config, { gh = ghPadrao } = {}) {
   };
 }
 
-// responsavel (testes): as opções do lerPerfil para o init e o doctor (por omissão, o perfil de quem corre)
-export function main(argv, opcoesDoMain = {}) {
-  const { escrever = (t) => process.stdout.write(t), erro = (t) => process.stderr.write(t), gh, responsavel, which: onde } = opcoesDoMain;
-  // P22: forge aterrar (bin/aterrar.mjs; assíncrono, como o memoria); os injetáveis dos testes passam tal e qual
-  if (argv[0] === 'aterrar') return import('./aterrar.mjs').then((m) => m.main(argv.slice(1), { ...opcoesDoMain, escrever, erro }));
-  if (argv[0] === 'memoria') return memoria(argv.slice(1), { escrever: (t) => escrever(t + '\n') }); // assíncrono: devolve a promessa do código
-  if (argv[0] === 'sync-hooks' && argv.length <= 2 && !argv[1]?.startsWith('--')) return syncHooks(['--raiz', resolve(argv[1] ?? '.')], { escrever, erro });
-  const [comando, pasta, ...resto] = argv;
-  const uso = 'uso: forge.mjs init <pasta> [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--sim] [--modelo <papel>=<modelo>]... [--catalogo <pasta>] [--forcar-hooks]\n'
-    + '     forge.mjs doctor <pasta> [--catalogo <pasta>] | forge.mjs sync-hooks [<pasta>] | forge.mjs memoria --plano|--aplicar [--raiz <pasta>]\n'
-    + '     forge.mjs aterrar <pasta> [--aplicar] [--sim] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>] [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n';
-  if (!['init', 'doctor'].includes(comando) || !pasta || pasta.startsWith('--')) {
-    erro(uso);
-    return 2;
-  }
+export const USO = 'uso: forge.mjs init <pasta> [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--sim] [--modelo <papel>=<modelo>]... [--catalogo <pasta>] [--forcar-hooks]\n'
+  + '     forge.mjs doctor <pasta> [--catalogo <pasta>] | forge.mjs sync-hooks [<pasta>] | forge.mjs memoria --plano|--aplicar [--raiz <pasta>]\n'
+  + '     forge.mjs aterrar <pasta> [--aplicar] [--sim] [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>]... [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n';
+
+// As opções do init e do doctor (o que vem depois da pasta) → { opcoes } ou { mau: <o argumento recusado> }.
+export function lerOpcoes(comando, resto) {
   const opcoes = {};
-  const mau = (a) => {
-    erro(`${uso}argumento desconhecido, sem valor ou inválido: ${a}\n`);
-    return 2;
-  };
   for (let i = 0; i < resto.length; i++) {
     const a = resto[i];
     const v = resto[i + 1];
-    if (comando !== 'init') return mau(a);
     if (a === '--catalogo' && v) (opcoes.catalogos ??= []).push(resto[++i]);
+    else if (comando !== 'init') return { mau: a }; // o doctor só aceita --catalogo
     else if (a === '--nome' && v) opcoes.nome = resto[++i];
     else if (a === '--sim') opcoes.sim = true;
     else if (a === '--perfil' && v && /^[a-z0-9][a-z0-9-]*(@[^@]+)?$/.test(v)) {
@@ -982,15 +981,35 @@ export function main(argv, opcoesDoMain = {}) {
       const [papel, ...m] = resto[++i].split('=');
       (opcoes.modelos ??= {})[papel] = m.join('=');
     } else if (a === '--forcar-hooks') opcoes.forcarHooks = true;
-    else return mau(a);
+    else return { mau: a };
   }
   if (opcoes.catalogos) opcoes.catalogos.push(CATALOGO_FORGE);
+  return { opcoes };
+}
+
+// responsavel (testes): as opções do lerPerfil para o init e o doctor (por omissão, o perfil de quem corre)
+export function main(argv, opcoesDoMain = {}) {
+  const { escrever = (t) => process.stdout.write(t), erro = (t) => process.stderr.write(t), gh, responsavel, which: onde, detetor } = opcoesDoMain;
+  // P22: forge aterrar (bin/aterrar.mjs; assíncrono, como o memoria); os injetáveis dos testes passam tal e qual
+  if (argv[0] === 'aterrar') return import('./aterrar.mjs').then((m) => m.main(argv.slice(1), { ...opcoesDoMain, escrever, erro }));
+  if (argv[0] === 'memoria') return memoria(argv.slice(1), { escrever: (t) => escrever(t + '\n') }); // assíncrono: devolve a promessa do código
+  if (argv[0] === 'sync-hooks' && argv.length <= 2 && !argv[1]?.startsWith('--')) return syncHooks(['--raiz', resolve(argv[1] ?? '.')], { escrever, erro });
+  const [comando, pasta, ...resto] = argv;
+  if (!['init', 'doctor'].includes(comando) || !pasta || pasta.startsWith('--')) {
+    erro(USO);
+    return 2;
+  }
+  const { opcoes, mau } = lerOpcoes(comando, resto);
+  if (mau !== undefined) {
+    erro(`${USO}argumento desconhecido, sem valor ou inválido: ${mau}\n`);
+    return 2;
+  }
   try {
     if (comando === 'init') {
       init(pasta, { ...opcoes, escrever, ...(responsavel && { responsavel }), ...(onde && { which: onde }) });
       return 0;
     }
-    const r = doctor(pasta, { ...(gh && { gh }), ...(responsavel && { responsavel }), ...(onde && { which: onde }) });
+    const r = doctor(pasta, { ...(gh && { gh }), ...(responsavel && { responsavel }), ...(onde && { which: onde }), ...(detetor && { detetor }), ...(opcoes.catalogos && { catalogos: opcoes.catalogos }) });
     for (const x of r) escrever(x.aviso !== undefined ? `AVISO ${x.item}: ${x.aviso}. Correção: ${x.correcao}\n` : x.ok ? `ok ${x.item}${x.nota ? ` (${x.nota})` : ''}\n` : `FAIL ${x.item}: ${x.problema}. Correção: ${x.correcao}\n`);
     return r.every((x) => x.ok) ? 0 : 1;
   } catch (e) {

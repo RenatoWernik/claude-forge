@@ -107,18 +107,25 @@ function ramoDeCheckout(args) {
 // #1: em cada leitura das aspas, com os textos literais lidos sem aspas (`git checkout "lote-x"` deixa o HEAD no lote-x); um merge num diretório
 // que não se resolve, ou depois de um checkout para um ramo que não se resolve (expansão, crase), barra: o ramo não se sabe.
 const DESCONHECIDO = Symbol('ramo desconhecido');
-export function eMergeEmLote(cmd, cwd, ramo, prefixo = 'lote-') {
+// Cada segmento de cada leitura das aspas com o ramo do HEAD onde corre: visita(s, atual, incerto) → true barra; atual() é o ramo que um
+// `checkout|switch` anterior deste comando deixou nesse diretório, ou ramo(dir) (só se lê quando a regra o pede).
+function algumSegmento(cmd, cwd, ramo, opcoes, visita) {
   return leituras(cmd).some((aspas) => {
     const decididos = new Map(); // diretório → o ramo que um checkout|switch deste comando lá deixa
-    for (const { l: s, dir, incerto } of comDiretorio(cmd, cwd, { literais: true, semAspasCru: true, aspas })) {
+    for (const { l: s, dir, incerto } of comDiretorio(cmd, cwd, { ...opcoes, aspas })) {
       const co = s.match(g(String.raw`(?:checkout|switch)\b(.*)$`));
       if (co) { const r = ramoDeCheckout(co[1]); if (r !== null) decididos.set(dir, r === '_' || /[$`%]/.test(r) ? DESCONHECIDO : r); continue; }
-      const m = s.match(GIT_MERGE) ?? (!/(?:^|\s)(?:--ff-only|--rebase|-r)\b/.test(s) ? s.match(GIT_PULL) : null);
-      if (!m || /(?:^|\s)--(?:abort|quit)\b/.test(m[2] ?? '')) continue;
-      const r = decididos.has(dir) ? decididos.get(dir) : ramo(dir);
-      if (incerto || r === DESCONHECIDO || r.startsWith(prefixo)) return true;
+      if (visita(s, () => (decididos.has(dir) ? decididos.get(dir) : ramo(dir)), incerto)) return true;
     }
     return false;
+  });
+}
+export function eMergeEmLote(cmd, cwd, ramo, prefixo = 'lote-') {
+  return algumSegmento(cmd, cwd, ramo, { literais: true, semAspasCru: true }, (s, atual, incerto) => {
+    const m = s.match(GIT_MERGE) ?? (!/(?:^|\s)(?:--ff-only|--rebase|-r)\b/.test(s) ? s.match(GIT_PULL) : null);
+    if (!m || /(?:^|\s)--(?:abort|quit)\b/.test(m[2] ?? '')) return false;
+    const r = atual();
+    return incerto || r === DESCONHECIDO || r.startsWith(prefixo);
   });
 }
 const mergeEmLote = {
@@ -129,6 +136,52 @@ const mergeEmLote = {
     + 'corre as suítes afetadas pela união dos dois lados e só avança o destino se nada de novo ficou vermelho (sem --aplicar é um ensaio). Um lote atrás da origin/main só aceita uma origem '
     + 'que contenha a ponta dela: `node forge/motor/merge-verificado.mjs origin/main <lote> --aplicar` primeiro, e só depois os tickets. '
     + 'Um diretório (`cd`, `-C`) ou um ramo de `checkout`/`switch` entre aspas com expansão, crase ou aspa por fechar não se resolve (o portão não corre a shell): escreva-o literal.',
+};
+
+// Commit e push no principal só pelo orquestrador (#18; o caso de origem é a tabela «regra → quem a impõe» de 09/12: a regra era «só texto» e um
+//    implementador ou o agente de merge podia fazer commit ou push no principal). Só corre quando a entrada do hook traz `agent_id`, que o Claude Code
+//    põe dentro de um subagente ou de um teammate (prova empírica e documentação na emenda da ADR-0013). O `agent_type` não conta: também aparece numa
+//    sessão principal lançada com `--agent`. Barra `git commit` com o HEAD no principal e o `git push` cujo destino é o principal: refspec explícito
+//    (`main`, `HEAD:main`, `x:refs/heads/main`, `:main`, `--delete main`), push sem refspec ou com `HEAD` a partir do principal, `--all`, `--mirror`,
+//    `--branches`, e um destino com glob. Um `checkout|switch` antes, no mesmo comando, decide o ramo; um diretório, ramo ou destino que não se resolve
+//    (expansão, crase, aspa por fechar) barra. Limite declarado: um processo à parte (terminal, outro `claude -p`, Codex) não traz `agent_id`.
+const GIT_COMMIT = g(String.raw`commit(?=\s|$)`);
+const GIT_PUSH_ARGS = /^git(?:\.exe)?(?:\s+-[Cc]\s+\S+)*\s+push\b(.*)$/i;
+export function eCommitOuPushNoPrincipal(cmd, cwd, ramo, principal = 'main') {
+  if (!/\bgit\b/i.test(cmd) || !/\b(?:commit|push)\b/i.test(cmd)) return false; // caminho quente: nada a ler
+  const ePrincipal = (r) => r === DESCONHECIDO || r === '_' || r.includes('*') || r.replace(/^refs\/heads\//, '') === principal;
+  return algumSegmento(cmd, cwd, ramo, { literais: true }, (seg, atual, incerto) => {
+    const s = seg.replace(/^[(\s]+|[)\s]+$/g, '').replace(/^(?:\w+=\S*\s+)+/, ''); // `(… && git push x)` e `X=1 git push`
+    const doHead = () => incerto || ePrincipal(atual());
+    if (GIT_COMMIT.test(s)) return doHead();
+    const p = s.match(GIT_PUSH_ARGS);
+    if (!p) return false;
+    const toks = p[1].trim().split(/\s+/).filter(Boolean), args = [];
+    let apaga = false;
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (/^(?:\d|\*)?>>?$|^(?:-o|--push-option|--repo|--receive-pack|--exec)$/.test(t)) { i++; continue; } // o valor vem a seguir
+      if (/^--(?:all|mirror|branches)$/.test(t)) return true;
+      if (/^(?:-d|--delete)$/.test(t)) apaga = true;
+      if (!t.startsWith('-') && !/^(?:\d|\*)?>/.test(t)) args.push(t);
+    }
+    const specs = args.slice(1); // o primeiro é o remoto
+    if (!specs.length) return doHead(); // `git push` solto: o ramo atual
+    return specs.some((sp) => {
+      const [a, b] = sp.replace(/^\+/, '').split(':');
+      if (b === undefined && !apaga && (a === 'HEAD' || a === '@')) return doHead();
+      return ePrincipal(apaga || b === undefined ? a : b);
+    });
+  });
+}
+const principalSoOrquestrador = {
+  nome: 'principal-so-orquestrador',
+  bloqueiaEmErro: true, // o ramo de um repositório que não se lê barra (só dentro de um subagente)
+  testaTudo: (cmd, ctx) => !!ctx.agente && eCommitOuPushNoPrincipal(cmd, ctx.cwd, ctx.ramoEstrito, ctx.config.principal),
+  msg: (_, ctx) => `${ME} está num subagente (${ctx.agente.tipo ?? 'sem agent_type'}) e este comando faz commit no \`${ctx.config.principal}\` ou push para o \`${ctx.config.principal}\`: `
+    + 'commit e push no principal são só do orquestrador, depois de aceitar o ticket ou o lote. Faça o commit no seu ramo, na sua worktree (se o HEAD está no principal, '
+    + '`git switch -c <o seu ramo>` primeiro), empurre só esse ramo (`git push -u origin <o seu ramo>`) e diga ao orquestrador o ramo e o HEAD para ele integrar. '
+    + 'O agente de merge empurra só o ramo de integração. `--all`, `--mirror` e um diretório, ramo ou destino com expansão, crase ou aspa por fechar também barram: escreva-os literais.',
 };
 
 // 8. Escrever à mão no checkpoint do orquestrador (ADS #450: a hora das linhas escritas à mão saiu errada 4 vezes em 29–30/11). Barra o comando que ESCREVE
@@ -206,5 +259,5 @@ const fixSemChecagemRegra = {
 };
 
 // A ordem é a do decide do ADS (o checkpoint primeiro; os volumes antes do prune). As ranhuras dos outros pacotes entram entre elas no motor.
-export const REGRAS = { checkpointAMao, apagarDados, pruneRedes, matarPeloNome, gitSemHooks, deitarForaTrabalho, mergeEmLote, fixSemChecagem: fixSemChecagemRegra };
+export const REGRAS = { checkpointAMao, apagarDados, pruneRedes, matarPeloNome, gitSemHooks, deitarForaTrabalho, mergeEmLote, principalSoOrquestrador, fixSemChecagem: fixSemChecagemRegra };
 export { semTextos };

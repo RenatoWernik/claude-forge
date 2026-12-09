@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { avisosDoPerfil, doctor as doctorForge, init, main } from '../../bin/forge.mjs';
+import { CATALOGO_FORGE, avisosDoPerfil, doctor as doctorForge, init, main } from '../../bin/forge.mjs';
 
 const FIX = fileURLToPath(new URL('./fixtures/perfis/', import.meta.url));
 
@@ -41,6 +41,28 @@ test('E7: lista de perfis — um «ok» por perfil, o AVISO da variante configur
     ]);
     assert.deepEqual(r.filter((x) => x.item === 'manifesto das suítes').map((x) => x.aviso), ['forge/suites.json: a suíte «web-testes» está por preencher (comando null): o executor sai 2 enquanto o tiver']);
     assert.ok(r.every((x) => x.ok), r.filter((x) => !x.ok).map((x) => `${x.item}: ${x.problema}`).join('\n'));
+  });
+});
+
+// achado da revisão do README (2.0.3): `doctor <pasta> --catalogo <pasta>` estava no uso e no README e saía 2. Oráculo: o detetor que o doctor
+// chama recebe o catálogo pedido antes do do Forge (o mesmo do init), e o efeito vê-se no AVISO da variante, que só esse catálogo dá.
+test('doctor --catalogo: o detetor recebe o catálogo pedido antes do do Forge, pelo main; sem ele, só o do Forge', () => {
+  instalacao((pasta, { responsavel }) => {
+    const f = join(pasta, 'forge.config.json'), c = JSON.parse(readFileSync(f, 'utf8'));
+    c.perfil_stack = [{ perfil: 'rascunho', pasta: '.', variante: 'rascunho' }];
+    writeFileSync(f, JSON.stringify(c));
+    const vistos = [];
+    const detetor = (p, { catalogos }) => { vistos.push(catalogos); return catalogos.includes(resolve(FIX)) ? [{ perfil: 'rascunho', pasta: '.', variante: 'z' }] : []; };
+    const correr = (...extra) => { let out = ''; const codigo = main(['doctor', pasta, ...extra], { escrever: (t) => (out += t), erro: (t) => (out += t), responsavel, which: () => null, detetor }); return { codigo, out }; };
+    let r = correr('--catalogo', FIX);
+    assert.equal(r.codigo, 0, r.out);
+    assert.deepEqual(vistos.at(-1), [resolve(FIX), CATALOGO_FORGE]);
+    assert.match(r.out, /^AVISO perfil de stack rascunho: .*a variante configurada é «rascunho», mas .* dão «z»/m);
+    r = correr();
+    assert.equal(r.codigo, 0, r.out);
+    assert.deepEqual(vistos.at(-1), [CATALOGO_FORGE]);
+    assert.doesNotMatch(r.out, /variante configurada/);
+    assert.equal(correr('--nome', 'x').codigo, 2, 'o doctor só aceita --catalogo');
   });
 });
 

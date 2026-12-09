@@ -1,0 +1,53 @@
+{
+  "descricao": "Fonte do desenho de alto nível do README (opção B): node scripts/desenhar-diagrama.mjs gera docs/diagrama/forge-claro.svg e forge-escuro.svg. Colunas L, C (o caminho de um ticket, de cima para baixo) e R; uma linha por fila. «caminhos» lista o que o cartão cita (o oráculo confere que existe); as linhas «mono» são ficheiros ou comandos e têm de estar nos caminhos ou ser um comando do CLI.",
+  "titulo": "How Forge works",
+  "subtitulo": "Every part at a high level. Paths are this repository's; installed, nucleo/ becomes forge/.",
+  "cartoes": [
+    { "id": "detetor", "col": "L", "fila": 1, "parte": "inst", "titulo": "Detector and profiles", "caminhos": ["nucleo/detetor.mjs", "perfis/stack/"],
+      "linhas": [["mono", "nucleo/detetor.mjs"], ["mono", "perfis/stack/"], ["texto", "12 profiles, one per folder"]] },
+    { "id": "instalar", "col": "C", "fila": 1, "parte": "inst", "forma": "estadio", "titulo": "Install", "seta": "installs the method", "caminhos": [],
+      "linhas": [["mono", "forge init, forge doctor"], ["mono", "forge aterrar --aplicar"], ["texto", "proposal first, writes after yes"]] },
+    { "id": "legenda", "col": "R", "fila": 1, "parte": "neutra", "titulo": "Legend", "ligacao": false, "caminhos": [],
+      "linhas": [["linha-principal", "the path of a ticket"], ["linha-opcional", "an optional part"], ["texto", "monospace: a file or a command"]] },
+
+    { "id": "continuidade", "col": "L", "fila": 2, "parte": "cont", "titulo": "Continuity", "caminhos": ["nucleo/continuidade/contexto.mjs", ".checkpoints/"],
+      "linhas": [["mono", "nucleo/continuidade/contexto.mjs"], ["texto", "warns at 85%, handoff at 90%"], ["mono", ".checkpoints/"]] },
+    { "id": "orquestrador", "col": "C", "fila": 2, "parte": "proc", "titulo": "Orchestrator, the main session", "seta": "one per ticket", "caminhos": ["modelos/AGENTS.md"],
+      "linhas": [["mono", "modelos/AGENTS.md"], ["texto", "issues, Spec Kit, batches"]] },
+    { "id": "vigia", "col": "R", "fila": 2, "parte": "cont", "titulo": "Watcher", "caminhos": ["nucleo/continuidade/vigia-parados.mjs"],
+      "linhas": [["mono", "nucleo/continuidade/vigia-parados.mjs"], ["texto", "PARADO or MORTO, by effects"]] },
+
+    { "id": "memoria", "col": "L", "fila": 3, "parte": "opc", "opcional": true, "titulo": "Memory, optional", "caminhos": ["nucleo/memoria/ai-memory-garantir.mjs"],
+      "linhas": [["mono", "nucleo/memoria/ai-memory-garantir.mjs"], ["texto", "ai-memory per project, 127.0.0.1"]] },
+    { "id": "implementador", "col": "C", "fila": 3, "parte": "proc", "titulo": "Implementer, one per ticket", "seta": "branch and HEAD", "caminhos": ["modelos/.claude/agents/desenvolvedor.md"],
+      "linhas": [["mono", "modelos/.claude/agents/desenvolvedor.md"], ["texto", "a fresh agent in its own worktree"]] },
+    { "id": "portao", "col": "R", "fila": 3, "parte": "gate", "titulo": "Gate, before every tool call", "caminhos": ["nucleo/portao/portao-forge.mjs"],
+      "linhas": [["mono", "nucleo/portao/portao-forge.mjs"], ["texto", "13 rules + the profile's"], ["texto", "keeps subagents off main"], ["ok", "exit 0 allow"], ["nao", "exit 2 block, reason on stderr"]] },
+
+    { "id": "observatorio", "col": "L", "fila": 4, "parte": "opc", "opcional": true, "ligacao": false, "titulo": "Observatory, optional", "caminhos": ["observatorio/observador.md"],
+      "linhas": [["mono", "observatorio/observador.md"], ["texto", "read-only, off by default"]] },
+    { "id": "merge", "col": "C", "fila": 4, "parte": "proc", "titulo": "Merge agent", "seta": "ticket into the batch", "caminhos": ["modelos/.claude/agents/merge.md"],
+      "linhas": [["mono", "modelos/.claude/agents/merge.md"], ["texto", "joins one ticket into the batch"]] },
+    { "id": "pre-commit", "col": "R", "fila": 4, "parte": "gate", "titulo": "Git pre-commit", "caminhos": ["nucleo/hooks-git/segredos-no-commit.mjs"],
+      "linhas": [["mono", "nucleo/hooks-git/segredos-no-commit.mjs"], ["texto", "test secrets never committed"]] },
+
+    { "id": "executor", "col": "L", "fila": 5, "parte": "eng", "titulo": "Executor", "caminhos": ["nucleo/motor/executor.mjs"],
+      "linhas": [["mono", "nucleo/motor/executor.mjs"], ["texto", "slots shared by the machine"]] },
+    { "id": "merge-verificado", "col": "C", "fila": 5, "parte": "eng", "titulo": "Verified merge", "seta": "runs the affected suites", "caminhos": ["nucleo/motor/merge-verificado.mjs"],
+      "linhas": [["mono", "nucleo/motor/merge-verificado.mjs"], ["texto", "a throwaway worktree runs only"], ["texto", "the suites both sides affect"]] },
+    { "id": "ci", "col": "R", "fila": 5, "parte": "ci", "titulo": "CI", "caminhos": ["nucleo/motor/mv-ci.mjs", "modelos/.github/workflows/suite.yml"],
+      "linhas": [["mono", "nucleo/motor/mv-ci.mjs"], ["mono", "modelos/.github/workflows/suite.yml"], ["texto", "runner from vars.FORGE_RUNNER"]] },
+
+    { "id": "falhas", "col": "L", "fila": 6, "parte": "eng", "forma": "armazem", "titulo": "Known failures", "caminhos": ["forge/falhas-conhecidas.json"],
+      "linhas": [["mono", "forge/falhas-conhecidas.json"], ["texto", "the list can only shrink"]] },
+    { "id": "nova-falha", "col": "C", "fila": 6, "parte": "eng", "forma": "hexagono", "titulo": "New failure?", "seta": "no: exit 0", "caminhos": [],
+      "linhas": [["texto", "not on the known-failures list"], ["texto", "and not failing on the destination"]] },
+    { "id": "saidas", "col": "R", "fila": 6, "parte": "eng", "titulo": "Verified merge exits", "caminhos": [],
+      "linhas": [["ok", "exit 0 green, the batch advances"], ["nao", "exit 1 NOVA FALHA or conflict,"], ["texto", "back to the implementer"], ["mudo", "2 refused, 3 repeat,"], ["mudo", "4 environment, 5 busy"]] },
+
+    { "id": "fecho", "col": "C", "fila": 7, "parte": "proc", "titulo": "Batch closing", "seta-lado": "merge, push to main", "caminhos": ["nucleo/motor/suite.mjs"],
+      "linhas": [["texto", "review, findings table, full suite"], ["mono", "nucleo/motor/suite.mjs"]] },
+    { "id": "entrega", "col": "R", "fila": 7, "parte": "ci", "titulo": "Main and delivery", "caminhos": ["nucleo/entrega/entrega.mjs"],
+      "linhas": [["texto", "merged by the orchestrator only"], ["mono", "nucleo/entrega/entrega.mjs"], ["texto", "6 adapters, rollback on failure"]] }
+  ]
+}

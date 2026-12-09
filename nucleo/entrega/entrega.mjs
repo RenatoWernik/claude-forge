@@ -51,6 +51,8 @@ export function validarAdaptador(a, nome) {
   const c = a?.comandos ?? {};
   for (const k of Object.keys(c)) if (![...FASES, 'atual'].includes(k)) p.push(`comandos.${k}: fase desconhecida (válidas: atual, ${FASES.join(', ')})`);
   for (const f of FASES) if (!(f in c)) p.push(`comandos.${f}: em falta`);
+  // a imagem anterior só a escreve o «atual»: sem ele, o motor nunca corre um reverter que precisa dela
+  if (/(?<!\\)\$\{?FORGE_ENTREGA_ANTERIOR\b/.test(c.reverter ?? '') && !c.atual) p.push('comandos.atual: em falta; o reverter usa $FORGE_ENTREGA_ANTERIOR, que só o atual escreve, e sem ele o reverter nunca corre');
   for (const [f, cmd] of Object.entries(c)) {
     if (cmd !== null && typeof cmd !== 'string') p.push(`comandos.${f}: um comando bash (ou null no esqueleto)`);
     for (const n of [...String(cmd ?? '').matchAll(/(?<!\\)\$\{?([A-Z][A-Z0-9_]*)/g)].map((m) => m[1])) if (!ok(n)) p.push(`comandos.${f}: $${n} não está em precisa`);

@@ -19,7 +19,7 @@ import { RAIZ, COMANDOS } from '../../nucleo/testes/apoio/oraculos-de-texto.mjs'
 const ler = (f) => readFileSync(join(RAIZ, f), 'utf8');
 const FONTE_CLI = ler('bin/forge.mjs');
 // as opções do texto de uso do CLI (init, doctor, sync-hooks, memoria e aterrar estão todos nele)
-const USO = FONTE_CLI.match(/const uso = ([\s\S]*?);\r?\n/)[1];
+const USO = FONTE_CLI.match(/export const USO = ([\s\S]*?);\r?\n/)[1];
 const OPCOES = new Set(USO.match(/--[a-z][\w-]*/g));
 
 // o código do Forge onde as variáveis FORGE_* têm de existir
@@ -106,6 +106,20 @@ test('o README cobre os dois modos de entrada e nomeia todos os perfis de stack'
   assert.ok(perfis.length >= 12, perfis.join(','));
   const emFalta = perfis.filter((n) => !README.includes(`\`${n}\``));
   assert.deepEqual(emFalta, []);
+});
+
+// A contagem de testes do README é um piso redondo («1,400+ in CI»), nunca um número exato que fica velho a cada teste novo. O repositório
+// não guarda o resumo da última CI (fica no log do run); por isso o oráculo é a forma: cada «N in CI» tem «+» e N é múltiplo de 100.
+export function contagensExatas(texto) {
+  return [...texto.matchAll(/(\d{1,3}(?:,\d{3})+|\d+)(\+?) in CI\b/g)].filter((m) => !m[2] || Number(m[1].replace(/,/g, '')) % 100 !== 0).map((m) => m[0]);
+}
+
+test('a contagem de testes do README é um piso («N+», múltiplo de 100), para não ficar desatualizada', () => {
+  assert.deepEqual(contagensExatas('| tests | 1436 in CI, 0 failed |'), ['1436 in CI']);
+  assert.deepEqual(contagensExatas('| tests | 1,436+ in CI |'), ['1,436+ in CI']);
+  assert.deepEqual(contagensExatas('| tests | 1,400+ in CI, 0 failed |'), []);
+  assert.ok(/\d[\d,]*\+ in CI\b/.test(README), 'o README diz quantos testes há na CI, como um piso');
+  assert.deepEqual(contagensExatas(README), []);
 });
 
 test('a versão é a mesma no plugin, no CLI e no topo do CHANGELOG', () => {

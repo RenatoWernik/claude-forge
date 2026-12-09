@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "descricao": "Corpus das regras do núcleo do portão (P21b; kit da Poteto, camada 2): cada caso com o veredito esperado no projeto instalado. Os casos próprios do projeto vão em docs/agents/portao-corpus.json (a mesma forma). {orquestrador} = orquestrador.nome do forge.config.json.",
+  "descricao": "Corpus das regras do núcleo do portão (P21b; kit da Poteto, camada 2): cada caso com o veredito esperado no projeto instalado. Os casos próprios do projeto vão em docs/agents/portao-corpus.json (a mesma forma). {orquestrador} = orquestrador.nome e {principal} = ramos.principal do forge.config.json. A `entrada` dos casos #18 tem a forma real do PreToolUse medida a 09/12 (ids e caminhos encurtados); a da sessão com --agent vem da documentação dos hooks (agent_type sem agent_id), sem prova empírica.",
   "casos": [
     {
       "regra": "apagar-dados",
@@ -109,6 +109,95 @@
     {
       "ferramenta": "Edit",
       "ficheiro": "docs/nota.md",
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git push origin HEAD:{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "PowerShell",
+      "comando": "git push",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "sh -c 'git push --all origin'",
+      "ramo": "ticket-7",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git checkout {principal} && git merge ticket-7 && git push",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git push origin lote-1:{principal}",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push -u origin ticket-7",
+      "ramo": "ticket-7",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "PowerShell",
+      "comando": "git push origin lote-1",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push origin HEAD:{principal}",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01tr4k" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push origin HEAD:{principal}",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_type": "orquestrador", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01tr4k" },
       "barra": false
     }
   ]

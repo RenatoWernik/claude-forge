@@ -13,7 +13,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { ESQUEMA_CONFIG } from '../config.mjs';
+import { ESQUEMA_CONFIG, validarConfig } from '../config.mjs';
+import { Uso as UsoMv, lerArgs, recusaDaCombinacao, regrasDe } from '../motor/merge-verificado.mjs';
 import { NEUTRO } from '../perfil.mjs';
 import { ACOES } from '../../bin/forge.mjs';
 import { COMANDOS, EXTRA, GERADOS, RAIZ, citacoes, j, problemasDeCitacao, termosProibidos } from './apoio/oraculos-de-texto.mjs';
@@ -247,6 +248,97 @@ test('o renderizar do forge init troca cada marcador (0 fica 0, null fica sem_va
   assert.throws(() => renderizar('{{config:nao.existe}}', { config, perfil, lista }), /desconhecido/);
   assert.throws(() => renderizar('{{config:ramos.principal}}', { config, perfil, lista }), /sem valor nem sem_valor/);
   assert.throws(() => renderizar('a }} b', { config, perfil, lista }), /por resolver/);
+});
+
+// ---- achados da revisão do README (2.0.3) --------------------------------------------------------------------------------------------
+// 5. O processo do orquestrador mandava fazer TODO o merge com `--aplicar`, incluindo lote → principal, que o merge verificado recusa (saída 2).
+// Oráculo: cada invocação do merge verificado citada nos modelos passa pelo parser (lerArgs) e pelas recusas de combinação
+// (recusaDaCombinacao) do próprio script, para cada direção que a mesma linha lhe atribui («ticket → lote», …); uma linha sem direção vale
+// para todas (origem e destino em ticket, lote e principal). As opções soltas da secção «Merge verificado» (`--x`) passam também, juntas ao
+// merge de um ticket no lote com --aplicar.
+const R_MV = regrasDe(validarConfig({ versao: 1, projeto: { nome: 't' }, perfil_stack: 't' }));
+const RAMO = { ticket: 't-1', lote: `${R_MV.config.ramos.prefixo_lote}x`, principal: R_MV.principal };
+const TIPOS = Object.keys(RAMO);
+const FIXOS = { '<ticket>': 'ticket', '<lote>': 'lote', '<principal>': 'principal', '{{config:ramos.principal}}': 'principal' };
+function invocacoesDoMerge(texto) {
+  return texto.split(/\r?\n/).flatMap((linha) => {
+    const direcoes = [...linha.matchAll(/\b(ticket|lote|principal) → (ticket|lote|principal)\b/g)].map((m) => [m[1], m[2]]);
+    const pares = direcoes.length ? direcoes : TIPOS.flatMap((o) => TIPOS.map((d) => [o, d]));
+    return [...linha.matchAll(/node forge\/motor\/merge-verificado\.mjs([^`\n]*)/g)].map((m) => m[1].trim().split(/\s+/).filter(Boolean))
+      .filter((args) => args.length) // a citação do script sem argumentos (a tabela das saídas) não é uma combinação
+      .flatMap((args) => pares.map(([o, d]) => ({ linha: linha.trim(), args: args.map((a) => (a === '<origem>' ? RAMO[o] : a === '<destino>' ? RAMO[d] : FIXOS[a] ? RAMO[FIXOS[a]] : a)) })));
+  });
+}
+const recusaDoMerge = (args) => {
+  try { return recusaDaCombinacao(lerArgs(args), R_MV); } catch (e) { if (e instanceof UsoMv) return e.message; throw e; }
+};
+
+test('5: cada merge verificado citado nos modelos, em cada direção que a linha lhe dá, é aceite pelo parser e pelas recusas do script', () => {
+  const problemas = [];
+  let n = 0;
+  for (const f of MDS) {
+    for (const { linha, args } of invocacoesDoMerge(ler(f))) {
+      n++;
+      const r = recusaDoMerge(args);
+      if (r) problemas.push(`${f}: «${args.join(' ')}» (de «${linha.slice(0, 90)}») → ${r}`);
+    }
+  }
+  const proc = ler('docs/agents/processo-orquestrador.md');
+  const seccao = proc.slice(proc.indexOf('### Merge verificado'), proc.indexOf('\n### ', proc.indexOf('### Merge verificado') + 1));
+  const soltas = [...new Set([...seccao.matchAll(/`(--[a-z][a-z-]*)`/g)].map((m) => m[1]))];
+  for (const o of soltas) {
+    const r = recusaDoMerge([RAMO.ticket, RAMO.lote, '--aplicar', o]);
+    if (r) problemas.push(`processo-orquestrador.md, «Merge verificado»: ${o} no merge de um ticket no lote → ${r}`);
+  }
+  assert.deepEqual([...new Set(problemas)], []);
+  assert.ok(n >= 2 && soltas.includes('--lote-pronto'), `não vácuo: ${n} invocações, opções soltas ${soltas.join(' ')}`);
+});
+
+test('5: o oráculo morde: --aplicar no principal, --lote-pronto sem --aplicar e uma opção inventada são recusados', () => {
+  assert.equal(R_MV.eLote(RAMO.lote) && R_MV.ePrincipal(RAMO.principal), true);
+  assert.match(recusaDoMerge([RAMO.lote, RAMO.principal, '--aplicar']), /nunca avança a principal/);
+  assert.match(recusaDoMerge([RAMO.ticket, RAMO.lote, '--lote-pronto']), /--lote-pronto só com --aplicar/);
+  assert.match(recusaDoMerge([RAMO.ticket, RAMO.lote, '--inventada']), /argumento desconhecido/);
+  assert.equal(recusaDoMerge([RAMO.lote, RAMO.principal]), null);
+  assert.equal(invocacoesDoMerge('`node forge/motor/merge-verificado.mjs <origem> <destino> --aplicar`').length, 9, 'sem direção: as 9');
+  assert.deepEqual(invocacoesDoMerge('| lote → principal | `node forge/motor/merge-verificado.mjs <origem> <destino>` |').map((x) => x.args), [[RAMO.lote, RAMO.principal]]);
+});
+
+// 6. A constituição punha o speckit-converge depois da suíte completa; o AGENTS.md e o processo do orquestrador põem-no com as revisões, antes
+// do implementador dos achados. Oráculo: a ordem dos passos do fecho no passo 5 do AGENTS.md (a fonte) e, em cada outro trecho que descreve
+// o fecho, os mesmos passos (todos presentes) pela mesma ordem.
+const PASSOS_DO_FECHO = ['code-review', 'speckit-converge', 'implementador novo', 'suíte completa'];
+function trecho(texto, inicio, fim) {
+  const i = texto.indexOf(inicio);
+  assert.ok(i >= 0, `trecho «${inicio}» em falta`);
+  const j = texto.indexOf(fim, i + inicio.length);
+  return texto.slice(i, j < 0 ? undefined : j);
+}
+const ordemNoTrecho = (t) => PASSOS_DO_FECHO.map((p) => t.toLowerCase().indexOf(p));
+function problemasDaOrdem(trechos) {
+  const p = [];
+  for (const [onde, t] of trechos) {
+    const pos = ordemNoTrecho(t);
+    PASSOS_DO_FECHO.forEach((x, k) => { if (pos[k] < 0) p.push(`${onde}: falta «${x}»`); });
+    if (pos.every((x) => x >= 0) && pos.some((x, k) => k && x < pos[k - 1])) p.push(`${onde}: ${PASSOS_DO_FECHO.slice().sort((a, b) => pos[PASSOS_DO_FECHO.indexOf(a)] - pos[PASSOS_DO_FECHO.indexOf(b)]).join(' → ')}`);
+  }
+  return p;
+}
+
+test('6: os passos do fecho do lote têm a ordem do AGENTS.md em todos os modelos que os descrevem', () => {
+  const ag = ler('AGENTS.md'), proc = ler('docs/agents/processo-orquestrador.md'), cons = ler('constituicao.md');
+  const trechos = [
+    ['AGENTS.md, passo 5', trecho(ag, '5. Fecho do lote:', '\n')],
+    ['processo-orquestrador.md, «5. Fecho do lote»', trecho(proc, '## 5. Fecho do lote', '\n## 6.')],
+    ['constituicao.md, princípio VI', trecho(cons, '### VI.', '\n## ')],
+    ['constituicao.md, «Fluxo de trabalho»', trecho(trecho(cons, '## Fluxo de trabalho', '\n## '), 'fecho do lote:', 'merge no principal')],
+  ];
+  assert.deepEqual(problemasDaOrdem(trechos), []);
+});
+
+test('6: o oráculo da ordem morde: um passo fora de ordem ou em falta aparece', () => {
+  assert.deepEqual(problemasDaOrdem([['x', 'code-review, implementador novo, suíte completa, speckit-converge']]), ['x: code-review → implementador novo → suíte completa → speckit-converge']);
+  assert.deepEqual(problemasDaOrdem([['x', 'code-review, speckit-converge, suíte completa']]), ['x: falta «implementador novo»']);
 });
 
 test('docs/agents/ tem o tracker, os rótulos, o domínio e as decisões, com as linhas que as skills leem', () => {

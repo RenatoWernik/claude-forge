@@ -189,6 +189,28 @@ test('(2) aterrar --juntar-hooks num hook sh do projeto: põe o bloco, o resto f
   assert.equal(ler(raiz, '.githooks/pre-commit'), h);
 });
 
+// #20: caso de origem: com --juntar-hooks, a saída dizia «guardado em .githooks/pre-commit.antes-do-forge» (a mensagem do --forcar-hooks), e o
+// ficheiro não existia. Oráculo: cada caminho citado nas mensagens do aterrar e do doctor existe depois da corrida (no projeto; os de modelos/ no
+// Forge). Extrator: um caminho relativo com pelo menos uma «/», fora de URLs e de marcadores <…>, cujo 1.º segmento existe na raiz do projeto
+// (modelos/: na do Forge). Assim «owner/repo» e os caminhos dentro de um perfil («entrega/entrega.yml») ficam de fora, e um ficheiro em falta
+// numa pasta do projeto (o .githooks/pre-commit.antes-do-forge) é apanhado.
+const raizDo = (raiz, p) => (p.startsWith('modelos/') ? RAIZ : raiz);
+const caminhosCitados = (raiz, t) => [...new Set([...t.matchAll(/(?<![\w/:.<-])(\.?[\w-]+(?:\.[\w-]+)*(?:\/[\w.-]+)+\/?)/g)].map((m) => m[1].replace(/[.,;:]+$/, '')))]
+  .filter((p) => existsSync(join(raizDo(raiz, p), p.split('/')[0])));
+const existeCitado = (raiz, p) => existsSync(join(raizDo(raiz, p), p));
+for (const [nome, flag, aviso] of [['--juntar-hooks', '--juntar-hooks', /bloco do Forge .*entrou no \.githooks\/pre-commit do projeto/], ['--forcar-hooks', '--forcar-hooks', /guardado em \.githooks\/pre-commit\.antes-do-forge/]]) {
+  test(`#20 ${nome}: a mensagem diz o que fez; cada caminho citado pelo aterrar e pelo doctor existe depois da corrida`, async (t) => {
+    const { raiz, aterrar, doctor } = comRepo(t, (r) => escreve(r, '.githooks/pre-commit', HOOK));
+    const r = await aterrar(flag);
+    assert.equal(r.codigo, 0, r.err);
+    const d = doctor().flatMap((x) => [x.item, x.problema, x.correcao, x.aviso, x.nota].filter((s) => typeof s === 'string'));
+    const citados = caminhosCitados(raiz, [r.out, r.err, ...d].join('\n'));
+    assert.ok(citados.includes('.githooks/pre-commit'), `o extrator achou caminhos: ${JSON.stringify(citados)}`);
+    assert.deepEqual(citados.filter((p) => !existeCitado(raiz, p)), [], 'caminhos citados que não existem');
+    assert.match(r.out, aviso);
+  });
+}
+
 test('(2) aterrar --juntar-hooks num hook que não é sh: conflito antes do 1.º passo, nada muda', async (t) => {
   const node = '#!/usr/bin/env node\nprocess.exit(0)\n';
   const { raiz, aterrar } = comRepo(t, (r) => escreve(r, '.githooks/pre-commit', node));

@@ -3,11 +3,16 @@
 // (as regras do núcleo) e de docs/agents/portao-corpus.json (os do projeto, se existir) pelo motor do portão com a configuração e as regras do perfil
 // do projeto, e compara o veredito com o esperado.
 //   node forge/portao/corpus.mjs [--raiz <projeto>]     saída 0 todos batem; 1 algum caso diferente (listado); 2 uso ou corpus ilegível
-// Um caso: { regra?, ferramenta: "Bash" | "PowerShell" | "Edit" | "Write", comando? | ficheiro?, barra: true | false }.
+// Um caso: { regra?, so_regra?, ferramenta: "Bash" | "PowerShell" | "Edit" | "Write", comando? | ficheiro?, entrada?, ramo?, barra: true | false }.
+//   O veredito é o do portão inteiro. so_regra: true (#18) compara só o da `regra` (barra: ela está entre as que barram; não barra: ela não está),
+//          independente das outras regras e do repositório onde o corpus corre (as regras do push leem os commits do repositório).
+//   entrada: os outros campos da entrada do hook (#18: `agent_id` e `agent_type` de um subagente, na forma real do PreToolUse).
+//   ramo: o ramo do HEAD que as regras leem em qualquer diretório (sem ele, o do repositório).
+//   {orquestrador} e {principal} (no comando, no ficheiro e no ramo) são orquestrador.nome e ramos.principal do forge.config.json.
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { carregaPerfil, decide, lerConfig } from './portao.mjs';
+import { avalia, carregaPerfil, lerConfig } from './portao.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 
@@ -22,10 +27,12 @@ export async function correr(raiz) {
     .filter((f) => existsSync(f))
     .flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).casos.map((c) => ({ ...c, origem: f })));
   const diferentes = [];
+  const troca = (x) => x.replaceAll('{orquestrador}', nome).replaceAll('{principal}', config.principal);
   for (const c of casos) {
-    const tool_input = c.comando !== undefined ? { command: c.comando } : { file_path: c.ficheiro.replaceAll('{orquestrador}', nome) };
-    const motivo = decide({ tool_name: c.ferramenta, tool_input, cwd: raiz }, { raiz, config, perfil });
-    if (!!motivo !== c.barra) diferentes.push(`${c.barra ? 'devia barrar' : 'barrou'}: ${c.ferramenta} ${c.comando ?? c.ficheiro}${c.regra ? ` (${c.regra})` : ''}`);
+    const tool_input = c.comando !== undefined ? { command: troca(c.comando) } : { file_path: troca(c.ficheiro) };
+    const fora = avalia({ ...c.entrada, tool_name: c.ferramenta, tool_input, cwd: raiz }, { raiz, config, perfil, ...(c.ramo !== undefined && { ramo: () => troca(c.ramo) }) });
+    const barrou = c.so_regra ? fora.some((x) => x.nome === c.regra) : fora.length > 0;
+    if (barrou !== c.barra) diferentes.push(`${c.barra ? 'devia barrar' : 'barrou'}: ${c.ferramenta} ${c.comando ?? c.ficheiro}${c.regra ? ` (${c.regra})` : ''}${c.entrada?.agent_type ? ` [${c.entrada.agent_type}]` : ''}`);
   }
   return { casos: casos.length, diferentes };
 }

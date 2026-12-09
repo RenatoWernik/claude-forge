@@ -37,6 +37,7 @@ function origem(extra = {}) {
     'PLANO.md': '# Plano interno\n',
     'perguntas-ao-responsavel.md': '# Perguntas\n',
     'docs/tabela-de-ambito.md': '# Tabela\n',
+    'docs/arquitetura-detalhada.md': '# Arquitetura detalhada\n\n```mermaid\nflowchart TD\n  A["nucleo/a.mjs"]\n```\n',
     ...extra,
   };
   for (const [f, t] of Object.entries(ficheiros)) escreve(o, f, t);
@@ -47,8 +48,19 @@ function origem(extra = {}) {
   return { dir, o, destino: join(dir, 'publico') };
 }
 
-test('a lista de exclusão é explícita: o plano, as perguntas ao responsável e a tabela de âmbito', () => {
-  assert.deepEqual(EXCLUIR, ['PLANO.md', 'perguntas-ao-responsavel.md', 'docs/tabela-de-ambito.md']);
+test('a lista de exclusão é explícita: o plano, as perguntas ao responsável, a tabela de âmbito e a arquitetura detalhada', () => {
+  assert.deepEqual(EXCLUIR, ['PLANO.md', 'perguntas-ao-responsavel.md', 'docs/tabela-de-ambito.md', 'docs/arquitetura-detalhada.md']);
+});
+
+test('a arquitetura detalhada (os 10 diagramas) existe no repositório privado e nenhum ficheiro que fica liga para ela', () => {
+  const raiz = resolve(dirname(SCRIPT), '..');
+  // só no repositório privado: a árvore pública não a tem, e aí este teste só confere que nada liga para ela (o último teste do ficheiro)
+  if (existsSync(join(raiz, 'PLANO.md'))) {
+    const f = join(raiz, 'docs/arquitetura-detalhada.md');
+    assert.ok(existsSync(f), 'docs/arquitetura-detalhada.md em falta no repositório privado');
+    assert.equal((readFileSync(f, 'utf8').match(/^```mermaid$/gm) ?? []).length, 10, 'a arquitetura detalhada tem os 10 diagramas (a visão geral e um por parte)');
+  }
+  assert.deepEqual(problemasDoFicheiro('README.md', 'ver [a arquitetura](docs/arquitetura-detalhada.md)'), ['README.md: ligação para docs/arquitetura-detalhada.md, que não sai na árvore pública']);
 });
 
 test('exporta a tag sem os excluídos: cada caminho com o mesmo blob e modo, um commit com o autor e a mensagem da versão', () => {

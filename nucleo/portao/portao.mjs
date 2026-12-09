@@ -11,7 +11,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { eGitPush, segmentos } from './comandos.mjs';
 import { createRequire } from 'node:module';
-import { abrePrazo, git, ramoDe } from './git.mjs';
+import { abrePrazo, dentroDeRepositorio, git, ramoDe, ramoEstrito } from './git.mjs';
 import { REGRAS as N } from './regras/nucleo.mjs';
 import { compilaPortaoDados, lerDadosDosPerfis, nomesDosPerfis } from './fasquias.mjs';
 
@@ -41,7 +41,7 @@ export const RANHURAS = {
 // O código real de cada ranhura já entregue; opcoes.ranhuras[nome] sobrepõe-no (os testes metem lá um falso).
 const LIGADAS = { achados: aPedido(ac, 'REGRA_ACHADOS'), 'fasquias-dos-lotes': aPedido(ac, 'REGRA_FASQUIAS'), 'segredos-de-teste': aPedido(st, 'REGRA'), 'floor-guard': aPedido(fg, 'REGRA') };
 const ORDEM = [N.checkpointAMao, 'perfil', N.apagarDados, N.pruneRedes, N.matarPeloNome, N.gitSemHooks, N.deitarForaTrabalho, N.mergeEmLote,
-  'achados', 'fasquias-dos-lotes', 'segredos-de-teste', N.fixSemChecagem, 'floor-guard'];
+  N.principalSoOrquestrador, 'achados', 'fasquias-dos-lotes', 'segredos-de-teste', N.fixSemChecagem, 'floor-guard'];
 
 // A configuração que o portão usa, lida crua do forge.config.json (sem o validador do núcleo, para a cópia em uso ficar sozinha); sem ficheiro, os padrões.
 export function lerConfig(raiz) {
@@ -94,6 +94,10 @@ function avaliaNoPrazo(entrada, opcoes) {
   let pd;
   const portaoDados = () => (pd ??= compilaPortaoDados(opcoes.dados?.portao_dados ?? lerDadosDosPerfis(raiz, config.perfil).portao_dados));
   const ctx = { cwd: resolve(entrada?.cwd || process.cwd()), raiz, config, portaoDados, ramo: opcoes.ramo ?? ramoDe, descartavel: opcoes.descartavel ?? eDescartavel, git: opcoes.git ?? git, gh: opcoes.gh, issues: opcoes.issues };
+  // #18: dentro de um subagente ou teammate a entrada do hook traz `agent_id` (o `agent_type` sozinho também vem numa sessão principal com --agent)
+  ctx.agente = entrada?.agent_id ? { id: String(entrada.agent_id), tipo: entrada.agent_type ?? null } : null;
+  // o ramo que barra em erro: fora de um repositório '' (não se aplica); um git que falha num repositório lança
+  ctx.ramoEstrito = opcoes.ramo ?? ((d) => (dentroDeRepositorio(d) ? ramoEstrito(d, ctx.git) : ''));
   const ficheiro = ['Edit', 'Write', 'MultiEdit'].includes(ferramenta) ? String(inp.file_path ?? '') : null;
   const cmd = ['Bash', 'PowerShell'].includes(ferramenta) ? String(inp.command ?? '') : '';
   if (ficheiro === null && !cmd) return [];

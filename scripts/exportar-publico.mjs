@@ -17,8 +17,9 @@ import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Ficam no repositório privado de desenvolvimento e nunca saem na árvore pública: o plano, as perguntas ao responsável e o mapa do que se
-// portou do projeto de origem (falam do negócio e dos repositórios privados de onde o Forge veio).
-export const EXCLUIR = ['PLANO.md', 'perguntas-ao-responsavel.md', 'docs/tabela-de-ambito.md'];
+// portou do projeto de origem (falam do negócio e dos repositórios privados de onde o Forge veio), e a arquitetura detalhada (os 10
+// diagramas de baixo nível, só para quem desenvolve o Forge; o README público tem o diagrama de alto nível).
+export const EXCLUIR = ['PLANO.md', 'perguntas-ao-responsavel.md', 'docs/tabela-de-ambito.md', 'docs/arquitetura-detalhada.md'];
 // Conteúdo de negócio (regras de autorização de gasto, contas de publicidade e os ids delas, valores em euros, orçamentos, produtos do projeto de
 // origem, clientes, pessoas): a lista fechada está em scripts/termos-de-negocio.json. Citar o projeto de origem do método é permitido; o negócio não.
 export const TERMOS_DE_NEGOCIO = JSON.parse(readFileSync(new URL('./termos-de-negocio.json', import.meta.url), 'utf8')).termos.map((t) => ({ ...t, regex: new RegExp(t.re, t.flags) }));

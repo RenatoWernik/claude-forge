@@ -1,0 +1,1 @@
+Community plugin for Claude Code that installs an agent workflow in your repo: spec, ticket graph, one fresh implementer per ticket, verified merges in a throwaway worktree, a PreToolUse gate and CI. 12 stack profiles, 10 example projects in the CI matrix. Unofficial, not affiliated with Anthropic.

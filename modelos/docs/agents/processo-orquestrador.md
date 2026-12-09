@@ -9,14 +9,15 @@ Detalhe dos passos 4 a 6 do `AGENTS.md` («Orquestrador»). As saídas de cada c
 - O subagente de merge (agente `merge`) junta cada ticket no ramo de integração, e a fronteira nova lança mais implementadores.
 
 ### Merge verificado
-Todo o merge (ticket → lote, lote → lote, principal → lote, lote → principal) passa por:
+Todo o merge passa pelo merge verificado, com o comando da direção:
 
-```
-node forge/motor/merge-verificado.mjs <origem> <destino> --aplicar
-```
+| Direção | Comando |
+|---|---|
+| ticket → lote, lote → lote, principal → lote | `node forge/motor/merge-verificado.mjs <origem> <destino> --aplicar` (o verde avança o ramo de lote local) |
+| lote → principal | `node forge/motor/merge-verificado.mjs <origem> <destino>`, sem `--aplicar`: é o ensaio, e o verde não avança o principal (com `--aplicar` sai 2). O merge no principal é do orquestrador (passo 7 do fecho). |
 
 Um `git merge` direto num ramo de lote fica de fora (o portão barra-o).
-- Com `ambiente` no manifesto, o merge corre dentro do ambiente de testes da worktree: `node forge/motor/suite.mjs --so-ambiente -- node forge/motor/merge-verificado.mjs <origem> <destino> --aplicar`. Sem isso, sai 4.
+- Com `ambiente` no manifesto, o merge corre dentro do ambiente de testes da worktree: o mesmo comando, depois de `node forge/motor/suite.mjs --so-ambiente --`. Para ticket → lote: `node forge/motor/suite.mjs --so-ambiente -- node forge/motor/merge-verificado.mjs <origem> <destino> --aplicar`. Sem isso, sai 4.
 - Usa uma worktree descartável e corre as suítes afetadas pela união dos dois lados.
 - Um vermelho só é «pré-existente» se estiver na lista `{{config:manifesto.falhas}}` ou se se reproduzir no destino. Uma falha ao nível da unidade só é «pré-existente» pela lista, nunca por reprodução.
 - Com o `origin` no GitHub e o `gh` com sessão, as suítes correm na CI (o workflow `.github/workflows/suite.yml`, despachado pelo `forge/motor/mv-ci.mjs`) e no PC só o complemento das unidades que a CI salta. `--ci` exige a CI; `--local` nunca a usa.

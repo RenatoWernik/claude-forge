@@ -8,20 +8,21 @@
 // Sem --aplicar: levanta o que o projeto já tem (a stack pelo detetor, um perfil por pasta; os testes pelo perfil do catálogo; a CI; os hooks; o que
 // já é do Forge) e os casos para o portão (transcrições do Claude Code, checkpoints e git log, camada 2 do kit), e escreve SÓ
 // docs/agents/mapa-de-verificacao.md (existe · falta · instalar · ordem). Nenhum outro ficheiro do projeto muda (nem o .git).
-// Com --aplicar: escreve o mapa e, sem conflitos, corre os passos do forge init (com «Pular se»; a proposta pede --sim, --perfil ou um «s»).
+// Com --aplicar: escreve o mapa e, sem conflitos, corre os passos do forge init (com «Pular se»; a proposta pede --sim, --perfil ou um «s»); no fim,
+// o mapa reescreve-se com o projeto já instalado (#21: aterrar --aplicar 2× deixa a mesma árvore).
 // Um conflito (um ficheiro do projeto que o init substituiria) recusa antes do 1.º passo: nada se instala, com o que fazer.
 // Saída: 0 feito; 1 conflito ou erro (com a correção); 2 uso errado ou proposta por confirmar.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { estadoDoItem } from '../nucleo/camadas.mjs';
 import { ErroConfig, lerConfig, validarConfig } from '../nucleo/config.mjs';
 import { PREFIXO } from '../nucleo/hooks-claude.mjs';
 import { lerPerfil } from '../nucleo/perfil.mjs';
 import { redige, regraDoForge, replay } from '../nucleo/portao/replay.mjs';
 import {
-  CATALOGO_FORGE, ErroInit, ErroUso, JUNTA_BLOCO, MARCAS_MD, MODELO_VALIDO, PAPEIS, acharBloco, estadoDoPreCommit, init, itensDasCamadas, juntarAoHook,
+  CATALOGO_FORGE, ErroInit, ErroUso, JUNTA_BLOCO, MARCAS_MD, MODELO_VALIDO, PAPEIS, acharBloco, blocosPorJuntar, escritoPeloForge, estadoDoPreCommit, init, itensDasCamadas, juntarAoHook,
   linhasDoIgnore, linhasDoModelo, linhasEmFalta, nomesDosPassos, pastaDoPerfil, proposta, textoDaProposta, textoDasSaltadas, which,
 } from './forge.mjs';
 
@@ -215,12 +216,21 @@ export async function levantar(pasta, o = {}) {
   }
   fontes.push(`git log: ${commits.length} commit(s)`);
 
-  return { pasta, juntarHooks: !!o.juntarHooks, proposta: p, stack, ci, ciOutros, hooks, eventos, settingsExiste: existsSync(fSettings), versaoForge, conflitos, casos: [...casos.values()], desfeitos, fontes };
+  // #21: os textos que levam o bloco do Forge, pela mesma decisão do --aplicar; sem forge.config.json (o init ainda não correu), os que existem e
+  // não são do Forge (marca de proveniência)
+  let juntam;
+  try {
+    juntam = blocosPorJuntar({ pasta, responsavel, juntarTexto: true }).map(([f]) => posix(relative(pasta, f)));
+  } catch (e) {
+    if (!(e instanceof ErroConfig || e instanceof ErroInit)) throw e;
+    juntam = JUNTA_BLOCO.filter((d) => existsSync(join(pasta, d)) && !escritoPeloForge(readFileSync(join(pasta, d), 'utf8')));
+  }
+  return { pasta, juntarHooks: !!o.juntarHooks, proposta: p, stack, ci, ciOutros, hooks, eventos, settingsExiste: existsSync(fSettings), versaoForge, conflitos, casos: [...casos.values()], desfeitos, fontes, juntam };
 }
 
 // --- o mapa (determinístico: duas corridas sobre a mesma árvore dão os mesmos bytes) ---
 export function textoDoMapa(L) {
-  const l = [MARCA, '', '# Mapa de verificação', '', 'Gerado pelo `forge aterrar` antes de mudar qualquer ficheiro do projeto. Instalar: `forge aterrar <pasta> --aplicar` (com `--sim` ou `--perfil`).', ''];
+  const l = [MARCA, '', '# Mapa de verificação', '', 'Gerado pelo `forge aterrar` a partir do que o projeto tem agora: sem `--aplicar`, antes de mudar qualquer ficheiro; com `--aplicar`, outra vez depois de instalar. Instalar: `forge aterrar <pasta> --aplicar` (com `--sim` ou `--perfil`).', ''];
   const lista = (xs, vazio) => (xs.length ? xs : [vazio]).forEach((x) => l.push(`- ${x}`));
   l.push('## Existe', '', '### Stack (um perfil por pasta)', '');
   for (const s of L.stack) {
@@ -290,10 +300,7 @@ function estadoDoPasso(nome, L) {
       const faltam = [m.suites, m.mapa].filter((f) => !ha(f));
       return faltam.length ? `gera ${faltam.join(' e ')} dos modelos dos perfis, com os comandos da variante de cada pasta (os que existem ficam como estão)` : 'ficam como estão';
     },
-    'modelos de texto': () => {
-      const juntam = JUNTA_BLOCO.filter(ha);
-      return `escreve os que faltam${juntam.length ? `; junta o fluxo do Forge no fim de ${juntam.join(', ')}, num bloco ${MARCAS_MD.ini} … ${MARCAS_MD.fim} (fora do bloco o texto fica byte a byte; a corrida seguinte só substitui o bloco)` : ''}`;
-    },
+    'modelos de texto': () => `escreve os que faltam${L.juntam.length ? `; junta o fluxo do Forge no fim de ${L.juntam.join(', ')}, num bloco ${MARCAS_MD.ini} … ${MARCAS_MD.fim} (fora do bloco o texto fica byte a byte; a corrida seguinte só substitui o bloco)` : ''}`,
   };
   for (const f of ['.gitignore', '.gitattributes']) {
     e[f] = () => {
@@ -313,11 +320,12 @@ export async function aterrar(pastaArg, o = {}) {
   const L = await levantar(pasta, o);
   const f = join(pasta, MAPA);
   if (existsSync(f) && !readFileSync(f, 'utf8').startsWith(MARCA)) throw new ErroInit(`${MAPA} já existe e não é do forge aterrar; nada foi escrito. Correção: mude-lhe o nome e corra de novo`);
-  const texto = textoDoMapa(L);
-  if (!existsSync(f) || readFileSync(f, 'utf8') !== texto) {
+  const gravar = (texto) => {
+    if (existsSync(f) && readFileSync(f, 'utf8') === texto) return;
     mkdirSync(join(pasta, 'docs', 'agents'), { recursive: true });
     writeFileSync(f, texto);
-  }
+  };
+  gravar(textoDoMapa(L));
   escrever(`mapa de verificação: ${MAPA}\n`);
   if (!o.aplicar) {
     escrever(textoDaProposta(L.proposta));
@@ -328,18 +336,16 @@ export async function aterrar(pastaArg, o = {}) {
   const passa = ['forcarHooks', 'juntarHooks', 'nome', 'perfis', 'sim', 'modelos', 'detetor', 'confirmar', 'terminal', 'responsavel', 'memoria', 'gh', 'env', 'aoFazer', 'which', 'correr', 'claudeDir'];
   // v2.0.1: o aterrar junta sempre o fluxo do Forge num bloco ao AGENTS.md e ao CLAUDE.md que o projeto já tem
   init(pasta, { ...Object.fromEntries(passa.filter((k) => o[k] !== undefined).map((k) => [k, o[k]])), ...(o.catalogos && { catalogos: o.catalogos }), juntarTexto: true, escrever });
+  // #21: depois de instalar, o mapa passa a descrever o projeto como ficou; a corrida seguinte (sem nada por fazer) escreve os mesmos bytes
+  gravar(textoDoMapa(await levantar(pasta, o)));
+  escrever(`mapa de verificação atualizado depois de instalar: ${MAPA}\n`);
   return 0;
 }
 
-export async function main(argv, opcoes = {}) {
-  const { escrever = (t) => process.stdout.write(t), erro = (t) => process.stderr.write(t) } = opcoes;
-  const uso = 'uso: forge.mjs aterrar <pasta> [--aplicar] [--sim] [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>]... [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n';
-  const [pasta, ...resto] = argv;
-  if (!pasta || pasta.startsWith('--')) {
-    erro(uso);
-    return 2;
-  }
-  const o = { ...opcoes, escrever };
+export const USO = 'uso: forge.mjs aterrar <pasta> [--aplicar] [--sim] [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>]... [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n';
+
+// As opções do aterrar (o que vem depois da pasta), juntas a `o` → { o } ou { mau: <o argumento recusado> }.
+export function lerOpcoes(resto, o = {}) {
   for (let i = 0; i < resto.length; i++) {
     const a = resto[i];
     const v = resto[i + 1];
@@ -356,12 +362,24 @@ export async function main(argv, opcoes = {}) {
     } else if (a === '--modelo' && v && PAPEIS.includes(v.split('=')[0]) && MODELO_VALIDO.test(v.slice(v.indexOf('=') + 1))) {
       const [papel, ...m] = resto[++i].split('=');
       (o.modelos ??= {})[papel] = m.join('=');
-    } else {
-      erro(`${uso}argumento desconhecido, sem valor ou inválido: ${a}\n`);
-      return 2;
-    }
+    } else return { mau: a };
   }
   if (o.catalogos) o.catalogos.push(CATALOGO_FORGE);
+  return { o };
+}
+
+export async function main(argv, opcoes = {}) {
+  const { escrever = (t) => process.stdout.write(t), erro = (t) => process.stderr.write(t) } = opcoes;
+  const [pasta, ...resto] = argv;
+  if (!pasta || pasta.startsWith('--')) {
+    erro(USO);
+    return 2;
+  }
+  const { o, mau } = lerOpcoes(resto, { ...opcoes, escrever });
+  if (mau !== undefined) {
+    erro(`${USO}argumento desconhecido, sem valor ou inválido: ${mau}\n`);
+    return 2;
+  }
   try {
     return await aterrar(pasta, o);
   } catch (e) {

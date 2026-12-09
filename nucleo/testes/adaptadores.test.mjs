@@ -225,6 +225,39 @@ test('critério 0: a verificação falha → reverter para a imagem anterior (re
   } finally { limpa(); }
 });
 
+// Achado da revisão do README (2.0.3): o render tinha um reverter com $FORGE_ENTREGA_ANTERIOR e nenhum «atual»; o motor só reverte com a imagem
+// anterior, que só o «atual» escreve, por isso o reverter dele nunca corria. Oráculo (a classe): todo o adaptador do Forge com um reverter que
+// usa $FORGE_ENTREGA_ANTERIOR chega a «revertido» quando a verificação falha; e o contrato recusa um reverter assim sem o «atual».
+test('reverter: cada adaptador cujo reverter usa a imagem anterior reverte de facto quando a verificação falha', () => {
+  const { raiz, limpa } = projeto();
+  try {
+    const comReverter = NOMES.filter((n) => /\$\{?FORGE_ENTREGA_ANTERIOR\b/.test(lerAdaptador(raiz, n).comandos.reverter ?? ''));
+    assert.deepEqual(comReverter, NOMES.filter((n) => n !== 'outro'), 'não vácuo: os cinco adaptadores preenchidos revertem para a imagem anterior');
+    const problemas = [];
+    for (const nome of comReverter) {
+      const a = lerAdaptador(raiz, nome);
+      const f = falso({ falha: { verificar: 1 } });
+      const r = entregar({ raiz, perfil: PERFIL_WEB, adaptador: nome, env: envDe(a), correr: f.correr, agora: relogio() });
+      if (r.resultado !== 'revertido' || f.fases().at(-1) !== 'reverter') problemas.push(`${nome}: ${r.resultado} (fases ${f.fases().join(', ')})`);
+      else if (f.chamadas.at(-1).env.FORGE_ENTREGA_ANTERIOR !== 'registo/app:anterior') problemas.push(`${nome}: o reverter não recebeu a imagem anterior`);
+    }
+    assert.deepEqual(problemas, []);
+  } finally { limpa(); }
+});
+
+test('reverter: o contrato recusa um reverter com $FORGE_ENTREGA_ANTERIOR sem o «atual» (nunca correria); sem a imagem anterior no reverter, o atual é opcional', () => {
+  const base = lerJ(join(ADAPTADORES, 'fly', 'adaptador.json'));
+  const { atual, ...semAtual } = base.comandos;
+  assert.ok(atual);
+  assert.throws(() => validarAdaptador({ ...base, comandos: semAtual }, 'fly'), (e) => {
+    assert.ok(e instanceof ErroEntrega);
+    assert.match(e.message, /comandos\.atual: em falta.*reverter.*nunca corre/);
+    return true;
+  });
+  assert.throws(() => validarAdaptador({ ...base, comandos: { ...semAtual, atual: null } }, 'fly'), /comandos\.atual: em falta/);
+  assert.doesNotThrow(() => validarAdaptador({ ...base, comandos: { ...semAtual, reverter: 'echo reverter' } }, 'fly'));
+});
+
 test('critério 0: o outro é um esqueleto (sai 2 «por preencher»); preenchido no projeto (entrega/adaptadores/outro/, fora de forge/) ganha ao do núcleo e o fluxo passa', () => {
   const { raiz, limpa } = projeto();
   try {

@@ -227,9 +227,13 @@ export const sistemaReal = ({ env = process.env, home = homedir() } = {}) => ({
   platform: process.platform, env, home, fs: nodeFs, run: aim.run, spawn, fetch: globalThis.fetch, portaLivre, emUso, perfil: lerPerfil({ env, home }).perfil,
 });
 
+// as opções do forge memoria → os valores, ou null (um argumento desconhecido ou sem valor)
+export function lerOpcoes(argv) {
+  try { return parseArgs({ args: argv, options: { plano: { type: 'boolean' }, aplicar: { type: 'boolean' }, raiz: { type: 'string' } } }).values; } catch { return null; }
+}
+
 export async function main(argv, { sys = null, escrever = (t) => console.log(t) } = {}) {
-  let o;
-  try { o = parseArgs({ args: argv, options: { plano: { type: 'boolean' }, aplicar: { type: 'boolean' }, raiz: { type: 'string' } } }).values; } catch { o = {}; }
+  const o = lerOpcoes(argv) ?? {};
   if (Boolean(o.plano) === Boolean(o.aplicar)) { escrever(USO); return 2; }
   const raiz = resolve(o.raiz ?? process.cwd());
   try {

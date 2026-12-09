@@ -7,7 +7,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { init as initForge, main, manifestoDoNucleo } from '../../bin/forge.mjs';
+import { doctor, init as initForge, main, manifestoDoNucleo } from '../../bin/forge.mjs';
 
 // o perfil do responsável é sempre o neutro (uma pasta de utilizador sem .forge/): o teste nunca lê o perfil de quem o corre
 // P21: o init sem forge.config.json mostra a proposta e só escreve com --perfil/--sim; aqui --perfil com o perfil de fixture do catálogo
@@ -128,8 +128,17 @@ test('um núcleo de outra versão nunca é sobrescrito; uma configuração invá
     writeFileSync(join(pasta, 'forge', 'VERSAO'), '1.0.0\n');
     let err = '';
     assert.equal(main(['init', pasta], { escrever: () => {}, erro: (t) => (err += t) }), 1);
-    assert.match(err, /outra versão .*forge update/);
+    assert.match(err, /outra versão /);
     assert.equal(readFileSync(join(pasta, 'forge', 'VERSAO'), 'utf8'), '1.0.0\n');
+    // achado da revisão do README (2.0.3): a correção mandava correr `forge update`, que não existe. Oráculo: a correção que a mensagem dá,
+    // seguida à letra, leva a um init desta versão com o doctor verde.
+    assert.doesNotMatch(err, /forge update/);
+    assert.match(err, /Correção: .*apague forge\/ .*forge init/);
+    rmSync(join(pasta, 'forge'), { recursive: true, force: true });
+    init(pasta); // o init com o perfil neutro e sem PATH (o helper deste ficheiro): nunca o do utilizador que corre o teste
+    assert.equal(readFileSync(join(pasta, 'forge', 'VERSAO'), 'utf8').trim(), manifestoDoNucleo().versao);
+    const nucleo = doctor(pasta, { responsavel: { env: {}, home: dirname(pasta) }, which: semPath, claudeDir: dirname(pasta) }).find((x) => x.item.startsWith('núcleo em forge/'));
+    assert.equal(nucleo.ok, true, JSON.stringify(nucleo));
   });
   comPasta((pasta) => {
     init(pasta);

@@ -8,7 +8,7 @@ Por ticket, as horas (AAAA-MM-DD HH:MM, fuso do projeto) de:
 1. **lançado**: o implementador arranca;
 2. **entregue**: o implementador diz que acabou (depois do merge da ponta da integração);
 3. **na integração**: o subagente de merge junta-o no ramo de integração do lote;
-4. **fim do lote**: a revisão de fecho, as correções, a suíte completa 1× e o `speckit-converge` feitos;
+4. **fim do lote**: a revisão de fecho com o `speckit-converge`, as correções e a suíte completa 1× feitos;
 5. **na principal**: o orquestrador faz o merge no ramo principal.
 
 Mais as **rondas** (quantas vezes o ticket voltou a um implementador) e os **defeitos depois** (bugs encontrados depois do merge na principal, com a issue).

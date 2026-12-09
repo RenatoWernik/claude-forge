@@ -101,7 +101,7 @@ export function falhasDeSaida({ formato, nome }, texto, formatos = {}) {
   return ids.length ? ids : [`unidade:${nome}`];
 }
 
-function lerArgs(argv) {
+export function lerArgs(argv) {
   const o = { grupo: false, resto: [], jaFalhava: [], completo: false, semRetoma: false, destacado: false, execucao: null, aplicar: false, lotePronto: false, semDeps: false, semFailFast: false, semEntrada: false, raiz: null, so: null, modo: 'auto', ciFluxo: null, pos: [] };
   const valor = (i, n) => { if (i + 1 >= argv.length || argv[i + 1].startsWith('--')) throw new Uso(`${n} precisa de um valor`); return argv[i + 1]; };
   const posIdx = [];
@@ -130,6 +130,13 @@ function lerArgs(argv) {
   [o.origem, o.destino] = o.pos;
   if (o.so && o.aplicar) throw new Uso('--so é um ensaio parcial: não se combina com --aplicar');
   return o;
+}
+// as recusas que só dependem das opções e do tipo do destino (R = regrasDe(config)) → a mensagem, ou null
+export function recusaDaCombinacao(o, R) {
+  if (o.lotePronto && !(o.aplicar && R.eLote(o.destino))) return '--lote-pronto só com --aplicar e um destino lote: marca o lote como pronto depois de avançar';
+  // a principal compara-se sem caixa (num disco que a ignora, refs/heads/MAIN é o ficheiro de main)
+  if (o.aplicar && R.semPrefixo(o.destino).toLowerCase() === R.principal.toLowerCase()) return `--aplicar nunca avança a principal (${R.principal}): o merge na principal é do orquestrador; sem --aplicar é um ensaio`;
+  return null;
 }
 // as opções que só um pacote posterior entrega: saída 2 antes de qualquer worktree (falha fechada; nunca um verde por um seam em falta)
 function exigeSeams(o, s) {
@@ -448,7 +455,8 @@ async function verifica(o, raiz, { saida = (l) => console.log(l), isolar = isola
   const inicio = new Date().toISOString();
   exigeSeams(o, s); // antes de ler qualquer ref: a recusa não depende de os ramos existirem
   const A = sha(o.destino), R = regrasDe(configDe(raiz, A));
-  if (o.lotePronto && !(o.aplicar && R.eLote(o.destino))) throw new Uso('--lote-pronto só com --aplicar e um destino lote: marca o lote como pronto depois de avançar');
+  const recusa = recusaDaCombinacao(o, R);
+  if (recusa) throw new Uso(recusa);
   if (o.grupo) { // ADS #550 (P12): cada corrida do grupo é uma corrida normal sobre o commit do grupo
     const verificar = (ref, extra = {}) => mergeVerificado([ref, o.destino, ...o.resto], { saida, isolar, registaFlaky, executar, ci, entrada, seams, preflight, gh, cadeadoTomado: true, ...extra });
     const preChecks = (t) => { try { exigeLimiaresRevistos(raiz, { origem: t, destino: o.destino }, saida, R); exigeEntregaE2E(raiz, { origem: t, destino: o.destino }, R, { entrega: s.entrega, gh }); return null; } catch (e) { if (e instanceof Uso) return e.message; throw e; } };
@@ -460,10 +468,8 @@ async function verifica(o, raiz, { saida = (l) => console.log(l), isolar = isola
       } });
   }
   const B = sha(o.origem), id = `${curto(B)}-${curto(A)}`;
-  if (o.aplicar) { // falha cedo: só um ramo local, e NUNCA a principal (em nenhum modo)
-    // a principal compara-se sem caixa (num disco que a ignora, refs/heads/MAIN é o ficheiro de main) e o destino tem de ser um ramo local com o nome EXATO
+  if (o.aplicar) { // falha cedo: só um ramo local (a principal, nunca: recusaDaCombinacao), com o nome EXATO
     const nome = R.semPrefixo(o.destino);
-    if (nome.toLowerCase() === R.principal.toLowerCase()) throw new Uso(`--aplicar nunca avança a principal (${R.principal}): o merge na principal é do orquestrador; sem --aplicar é um ensaio`);
     if (o.destino.startsWith('origin/') || o.destino.startsWith('refs/remotes/') || !git(raiz, 'for-each-ref', '--format=%(refname)', 'refs/heads/').stdout.split(/\r?\n/).includes(`refs/heads/${nome}`)) throw new Uso(`--aplicar: ${o.destino} não é um ramo local`);
   }
   // ADS #546: onde correm as suítes. Um `executar` injetado sem `ci` (os testes) é sempre local; `ci.viavel` dispensa a verificação do origin/gh
