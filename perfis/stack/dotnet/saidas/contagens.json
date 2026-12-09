@@ -1,0 +1,17 @@
+{
+ "dotnet/testes": {
+  "formato": "dotnet-test",
+  "verde": {
+   "ficheiro": "dotnet-testes-verde.txt",
+   "pass": 3,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "dotnet-testes-vermelho.txt",
+   "pass": 3,
+   "fail": 1,
+   "skip": 0
+  }
+ }
+}

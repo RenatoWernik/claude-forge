@@ -1,0 +1,18 @@
+diff --git a/lib/triplo.mjs b/lib/triplo.mjs
+new file mode 100644
+index 0000000..19995f7
+--- /dev/null
++++ b/lib/triplo.mjs
+@@ -0,0 +1 @@
++export const triplo = (x) => x * 3;
+diff --git a/testes/triplo.mjs b/testes/triplo.mjs
+new file mode 100644
+index 0000000..1ebde43
+--- /dev/null
++++ b/testes/triplo.mjs
+@@ -0,0 +1,5 @@
++import { triplo } from '../lib/triplo.mjs';
++
++export function triploDeDois() {
++  if (triplo(2) !== 6) throw new Error('triplo(2) !== 6');
++}

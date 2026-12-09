@@ -1,0 +1,13 @@
+# A CI que o repositório de exemplo já tinha antes do Forge (prova P26b). Não corre no repositório do Forge: só a pasta .github da raiz conta.
+name: ci
+on: [push]
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - run: go vet ./...
+      - run: go test ./...

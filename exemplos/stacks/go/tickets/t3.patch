@@ -1,0 +1,15 @@
+diff --git a/falha_test.go b/falha_test.go
+new file mode 100644
+index 0000000..ff64e67
+--- /dev/null
++++ b/falha_test.go
+@@ -0,0 +1,9 @@
++package prova
++
++import "testing"
++
++func TestSomaErrada(t *testing.T) {
++	if got := Soma(2, 2); got != 5 {
++		t.Fatalf("Soma(2, 2) = %d, esperado 5", got)
++	}
++}

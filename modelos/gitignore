@@ -1,0 +1,11 @@
+# Forge: estado local de cada máquina (nunca versionado)
+.forge/
+.checkpoints/*.md
+!.checkpoints/README.md
+.claude/settings.local.json
+.mcp.json
+# Segredos
+.env
+.env.*
+!.env.example
+**/.env

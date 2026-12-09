@@ -1,0 +1,39 @@
+{
+  "versao": 1,
+  "nome": "falsa",
+  "descricao": "stack falsa do teste do evals/prova-stack.mjs: comandos em Node, um formato resumo",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "falsa.json"
+    ]
+  },
+  "comandos": {
+    "falsa": {
+      "instalar": "node instalar.mjs",
+      "testar": "node correr-testes.mjs"
+    }
+  },
+  "formatos": {
+    "falsa-resumo": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "^resumo: (?<passados>\\d+) passaram, (?<falhados>\\d+) falharam$"
+      ],
+      "falha_id": {
+        "expressao": "^FALHOU (?<id>\\S+)$",
+        "limpar": []
+      },
+      "verificado": false
+    }
+  },
+  "ferramentas": [
+    "node"
+  ],
+  "ci_preparacoes": [
+    "echo preparar-falsa-1",
+    "echo preparar-falsa-2"
+  ]
+}

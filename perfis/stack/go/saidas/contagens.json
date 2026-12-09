@@ -1,0 +1,32 @@
+{
+ "go/testes": {
+  "formato": "go-test",
+  "verde": {
+   "ficheiro": "go-testes-verde.txt",
+   "pass": 3,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "go-testes-vermelho.txt",
+   "pass": 3,
+   "fail": 1,
+   "skip": 0
+  }
+ },
+ "monorepo/api-testes": {
+  "formato": "go-test",
+  "verde": {
+   "ficheiro": "monorepo-api-testes-verde.txt",
+   "pass": 2,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "monorepo-api-testes-vermelho.txt",
+   "pass": 2,
+   "fail": 0,
+   "skip": 0
+  }
+ }
+}

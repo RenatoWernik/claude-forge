@@ -1,0 +1,9 @@
+{
+  "versao": 1,
+  "sem_modelo": {
+    "pontuacao": 100,
+    "certos": 30,
+    "total": 30
+  },
+  "com_modelo": null
+}

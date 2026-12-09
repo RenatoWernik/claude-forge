@@ -1,0 +1,8 @@
+diff --git a/projeto/scripts/abre.mjs b/projeto/scripts/abre.mjs
+index 1111111..2222222 100644
+--- a/projeto/scripts/abre.mjs
++++ b/projeto/scripts/abre.mjs
+@@ -1,2 +1,3 @@
+ import { spawn } from 'node:child_process';
+ const x = 1;
++const ajuda = 'escreva // janela-visivel-ok: <motivo> por cima da chamada';

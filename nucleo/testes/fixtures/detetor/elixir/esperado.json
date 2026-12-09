@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "elixir",
+      "variante": "elixir",
+      "pasta": ".",
+      "evidencias": [
+        "mix.exs"
+      ],
+      "avisos": []
+    }
+  ]
+}

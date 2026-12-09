@@ -1,0 +1,12 @@
+{
+  "versao": 2,
+  "sempre": {},
+  "grupos": {
+    "backend": { "raiz": "backend", "infra_e2e": ["tests/e2e_*.py"] },
+    "frontend": { "raiz": "frontend" }
+  },
+  "neutros": ["docs/capturas"],
+  "documentos": { "pastas": ["specs", "docs"], "ficheiros": ["GLOSSARY.md"] },
+  "catalogos": [],
+  "seletor": "forge/perfis/web-python-ts/seletor.mjs"
+}

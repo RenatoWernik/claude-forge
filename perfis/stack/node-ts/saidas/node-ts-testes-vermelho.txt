@@ -1,0 +1,52 @@
+
+> prova-node-ts@0.1.0 test
+> node --test testes/*.mjs
+
+TAP version 13
+# Subtest: dobro de três
+ok 1 - dobro de três
+  ---
+  duration_ms: 0.394968
+  ...
+# Subtest: soma errada (o teste vermelho do t3)
+not ok 2 - soma errada (o teste vermelho do t3)
+  ---
+  duration_ms: 0.734432
+  location: '/tmp/forge-stack-/saidas-vermelho/testes/falha.mjs:5:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    4 !== 5
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 5
+  actual: 4
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/forge-stack-/saidas-vermelho/testes/falha.mjs:6:10)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:934:25)
+    Test.start (node:internal/test_runner/test:833:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: soma de dois números
+ok 3 - soma de dois números
+  ---
+  duration_ms: 0.387956
+  ...
+# Subtest: triplo de dois
+ok 4 - triplo de dois
+  ---
+  duration_ms: 0.412141
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 127.745417

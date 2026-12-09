@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "responsavel.schema.json",
+  "title": "Perfil do responsável",
+  "description": "As preferências de quem manda nos projetos (ADR-0005). Ficheiro do utilizador, fora de qualquer repositório; o núcleo do Forge nunca guarda preferências de ninguém.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao"],
+  "properties": {
+    "versao": { "const": 1, "x-correcao": "use \"versao\": 1" },
+    "nome": { "type": ["string", "null"], "x-correcao": "como os agentes tratam o responsável (texto livre) ou null" },
+    "lingua": {
+      "type": "string",
+      "pattern": "^(sistema|[a-z]{2,3}(-[A-Z]{2})?)$",
+      "x-correcao": "\"sistema\" ou uma etiqueta de língua (ex.: \"pt-BR\", \"pt-PT\", \"en\")"
+    },
+    "explicacoes": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "como o orquestrador explica ao responsável",
+      "properties": {
+        "skill": { "type": ["string", "null"], "x-correcao": "o nome de uma skill de explicação, ou null" },
+        "termos_tecnicos": { "enum": ["manter-e-explicar", "simplificar", "livre"], "x-correcao": "\"manter-e-explicar\", \"simplificar\" ou \"livre\"" }
+      }
+    },
+    "perguntas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modo"],
+      "properties": {
+        "modo": { "enum": ["chat", "formulario"], "x-correcao": "\"chat\" ou \"formulario\"" },
+        "formulario": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "claude_code": { "enum": ["artifact-com-base-de-dados"], "x-correcao": "\"artifact-com-base-de-dados\"" },
+            "outros_agentes": { "enum": ["pagina-local"], "x-correcao": "\"pagina-local\" (página que grava as respostas num ficheiro)" },
+            "imagens_embutidas": { "type": "boolean" }
+          }
+        },
+        "excecoes_no_chat": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 },
+          "x-correcao": "situações em que a pergunta vai no chat mesmo com modo formulario (ex.: o nome de uma skill de entrevista cujas rondas se respondem no chat)"
+        }
+      }
+    },
+    "escrita": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "skill": { "type": ["string", "null"] },
+        "versao_skill": { "type": ["string", "null"] },
+        "acrescentar_factos": { "type": "boolean", "x-correcao": "false proíbe a skill de escrita de acrescentar factos" }
+      }
+    },
+    "disco": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instalacoes": { "type": ["string", "null"], "x-correcao": "pasta onde instalar programas e caches, ou null" }
+      }
+    },
+    "portas_proibidas": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 1, "maximum": 65535 },
+      "x-correcao": "lista de portas (1–65535) que o Forge nunca usa (ex.: as dos servidores de memória que já existem)"
+    },
+    "pastas": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "pastas da máquina fora dos repositórios",
+      "properties": {
+        "cache": { "type": ["string", "null"] },
+        "vagas": { "type": ["string", "null"], "x-correcao": "a pasta das vagas partilhadas pelos executores de todos os projetos do responsável (fora dos repositórios), ou null" },
+        "validacao": { "type": ["string", "null"], "x-correcao": "corpus de validação que os implementadores não veem (medir-heuristica)" },
+        "transcricoes": { "type": ["string", "null"], "x-correcao": "transcrições das sessões, para o replay do portão" },
+        "ai_memory_binario": { "type": ["string", "null"] },
+        "ai_memory_dados": { "type": ["string", "null"], "x-correcao": "pasta-mãe das pastas de dados do ai-memory de cada projeto" }
+      }
+    },
+    "gh": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "conta": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9-]{1,39}$", "x-correcao": "o utilizador do GitHub ativo no gh" }
+      }
+    },
+    "entrega": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "a entrega em produção (P20, ADR-0009): o adaptador de quem manda, para os projetos sem entrega.adaptador no forge.config.json",
+      "properties": {
+        "adaptador": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "x-correcao": "cloud-run, fly, railway, render, vps ou outro (ou um adaptador do projeto)" }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runner": { "type": ["string", "null"], "x-correcao": "o valor de FORGE_RUNNER nos projetos novos (ex.: \"ubicloud-standard-2\"), ou null para o runner do GitHub" },
+        "tudo_na_ci": { "type": "boolean", "x-correcao": "true: tudo o que puder correr na CI corre lá; no PC só o que precisa da máquina" }
+      }
+    },
+    "teto_de_prova": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "custo máximo em USD de chamadas pagas (que não são anúncios); 0 = nenhuma",
+      "properties": {
+        "usd_por_ticket": { "type": "number", "minimum": 0 },
+        "usd_por_corrida_evals": { "type": "number", "minimum": 0 }
+      }
+    },
+    "kit_portao": { "type": ["string", "null"], "x-correcao": "a pasta do kit do portão, ou null" },
+    "pesados_max": { "type": ["integer", "null"], "minimum": 1, "x-correcao": "máximo de trabalhos pesados em paralelo na máquina, ou null" },
+    "recursos": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "os limites da guarda de recursos (forge/motor/guarda-recursos.mjs) antes de cada trabalho pesado; um campo em falta usa o padrão da guarda (10 GB, 80 %, 85 %, 30 min); null desliga essa medida",
+      "properties": {
+        "min_livre_gb": { "type": ["number", "null"], "minimum": 0, "x-correcao": "RAM física livre mínima em GB, ou null (não verificar)" },
+        "max_commit_pct": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "x-correcao": "memória comprometida máxima em %, ou null (não verificar)" },
+        "max_cpu_pct": { "type": ["integer", "null"], "minimum": 0, "maximum": 100, "x-correcao": "CPU média máxima em %, ou null (não verificar)" },
+        "max_espera_min": { "type": "integer", "minimum": 0, "x-correcao": "minutos à espera de folga antes de desistir (saída 2)" },
+        "min_disco_gb": { "type": "number", "minimum": 0, "x-correcao": "GB livres mínimos no disco da worktree para o executor e o preflight correrem (padrão 30; FORGE_MIN_DISCO_GB sobrepõe-se)" }
+      }
+    },
+    "agentes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_no_lancamento": { "type": "boolean", "x-correcao": "false quando um hook da máquina barra o parâmetro model ao lançar subagentes (ADR-0017)" }
+      }
+    },
+    "skills_e_plugins": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "{ \"responsavel\": [itens], \"dominios_fora\": [textos] }; a camada do núcleo está em nucleo/skills-nucleo.json e é igual para todos",
+      "properties": {
+        "responsavel": {
+          "type": "array",
+          "x-correcao": "as skills, plugins e MCP do responsável que o forge init confere (ou instala no projeto) em cada projeto dele",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "tipo", "fonte", "versao", "licenca", "acao"],
+            "properties": {
+              "nome": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.@/_-]*$" },
+              "tipo": { "enum": ["plugin", "skill", "mcp", "cli"] },
+              "fonte": { "type": "string", "minLength": 3, "x-correcao": "de onde vem: plugin@marketplace (repositório), repositório git, pacote ou «skill do utilizador»" },
+              "versao": { "type": ["string", "null"], "x-correcao": "a versão ou o commit fixado; null = por fixar (o init avisa)" },
+              "licenca": { "type": "string", "minLength": 2 },
+              "acao": { "enum": ["instalar-no-projeto", "conferir"], "x-correcao": "\"instalar-no-projeto\" (escreve no repositório do projeto, nunca no utilizador) ou \"conferir\" (só verifica que existe e avisa)" },
+              "notas": { "type": "string" },
+              "lido_com": { "type": "string", "minLength": 3, "x-correcao": "onde se leu a versão (o comando ou o campo; nunca um caminho da máquina)" },
+              "origem": { "type": "string", "pattern": "^https://", "x-correcao": "o endereço do código de origem nessa versão (https://...)" },
+              "instalar": {
+                "type": "object",
+                "additionalProperties": false,
+                "x-correcao": "como o forge init o instala no projeto (P21b), um de: {\"plugin\": \"nome@marketplace\", \"marketplace\": \"dono/repositorio\"} (no .claude/settings.json), {\"comando\": [\"exe\", \"arg\"…], \"marca\": \"pasta que o comando cria\"} ({script} = sh ou ps conforme o sistema) ou {\"copia\": \"pasta do Forge\"} (copiada para .claude/skills/<nome>/)",
+                "properties": {
+                  "plugin": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$" },
+                  "marketplace": { "type": "string", "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" },
+                  "comando": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                  "marca": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$" },
+                  "copia": { "type": "string", "pattern": "^terceiros/skills/[a-z0-9][a-z0-9._-]*$" }
+                }
+              }
+            }
+          }
+        },
+        "dominios_fora": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 2 },
+          "x-correcao": "domínios cujas skills nunca entram no Forge (ex.: [\"marketing\", \"anuncios\"])"
+        }
+      }
+    },
+    "regras_ux": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "minLength": 1 },
+      "x-correcao": "regras de experiência de utilização que valem em todos os projetos com interface, ou null"
+    }
+  }
+}

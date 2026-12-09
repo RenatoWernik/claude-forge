@@ -1,0 +1,21 @@
+{
+  "versao": 1,
+  "nome": "cloud-run",
+  "descricao": "Google Cloud Run (o contentor da API) com o banco gerido do Cloud SQL ligado ao serviço; a imagem vai para o Artifact Registry. Autenticação por OIDC (Workload Identity Federation): nenhuma chave guardada no repositório. Por omissão (ADR-0009).",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": true,
+  "permissoes": { "id-token": "write" },
+  "precisa": {
+    "variaveis": ["GCP_PROJETO", "GCP_REGIAO", "GCP_REPOSITORIO", "FORGE_SERVICO"],
+    "segredos": ["GCP_WIF_PROVEDOR", "GCP_CONTA_SERVICO"]
+  },
+  "imagem": "${GCP_REGIAO}-docker.pkg.dev/${GCP_PROJETO}/${GCP_REPOSITORIO}/${FORGE_SERVICO}",
+  "comandos": {
+    "atual": "gcloud run services describe \"$FORGE_SERVICO\" --region \"$GCP_REGIAO\" --project \"$GCP_PROJETO\" --format 'value(spec.template.spec.containers[0].image)' 2>/dev/null || true",
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && gcloud run deploy \"$FORGE_SERVICO\" --image \"$FORGE_ENTREGA_IMAGEM\" --region \"$GCP_REGIAO\" --project \"$GCP_PROJETO\" --quiet",
+    "verificar": "url=$(gcloud run services describe \"$FORGE_SERVICO\" --region \"$GCP_REGIAO\" --project \"$GCP_PROJETO\" --format 'value(status.url)') && curl -fsS --retry 5 --retry-delay 5 --retry-all-errors \"$url$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "gcloud run deploy \"$FORGE_SERVICO\" --image \"$FORGE_ENTREGA_ANTERIOR\" --region \"$GCP_REGIAO\" --project \"$GCP_PROJETO\" --quiet"
+  }
+}

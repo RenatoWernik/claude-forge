@@ -1,0 +1,69 @@
+# Entrega em produção do perfil web-python-ts (P20, ADR-0009), gerada pelo forge init com o adaptador escolhido (forge.config.json
+# entrega.adaptador, senão o do perfil do responsável, senão cloud-run). API: o contentor pelo adaptador (construir, publicar, verificar e,
+# se falhar, reverter), por node forge/entrega/entrega.mjs. Front: a Vercel. Nada corre sem a variável do repositório FORGE_ENTREGA_ATIVA = 1
+# (a conta e a faturação são de quem a liga). Os segredos só por referência ao cofre do GitHub. Mudar de adaptador: apague este ficheiro e
+# corra forge init (o forge doctor avisa quando ele já não é o da configuração).
+name: entrega
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # forge:adaptador-permissoes
+
+concurrency:
+  group: entrega
+  cancel-in-progress: false
+
+jobs:
+  api:
+    if: vars.FORGE_ENTREGA_ATIVA == '1'
+    runs-on: ${{ vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    environment: producao
+    env:
+      # forge:adaptador-env
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      # forge:adaptador-passos
+      - name: entregar a API (construir, publicar, verificar; reverter se falhar)
+        run: node forge/entrega/entrega.mjs
+      - name: registo da entrega (a fonte da DORA; forge/motor/dora.mjs --entregas <pasta descarregada>)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: forge-entregas-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .forge/entregas/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 90
+
+  front:
+    needs: api
+    if: vars.FORGE_ENTREGA_ATIVA == '1' && vars.VERCEL_PROJECT_ID != ''
+    runs-on: ${{ vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    environment: producao
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: front na Vercel (produção)
+        run: |
+          npx --yes vercel@39.3.0 pull --yes --environment=production --token "$VERCEL_TOKEN"
+          npx --yes vercel@39.3.0 build --prod --token "$VERCEL_TOKEN"
+          npx --yes vercel@39.3.0 deploy --prebuilt --prod --token "$VERCEL_TOKEN"

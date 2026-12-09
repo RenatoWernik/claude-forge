@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "python",
+      "variante": "pip",
+      "pasta": ".",
+      "evidencias": [
+        "requirements.txt"
+      ],
+      "avisos": []
+    }
+  ]
+}

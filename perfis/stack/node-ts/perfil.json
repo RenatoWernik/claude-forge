@@ -1,0 +1,127 @@
+{
+  "versao": 1,
+  "nome": "node-ts",
+  "descricao": "Node/TypeScript (npm, pnpm, yarn, bun): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "package.json"
+    ],
+    "variantes": [
+      {
+        "nome": "bun",
+        "marcadores": [
+          "bun.lock",
+          "bun.lockb"
+        ]
+      },
+      {
+        "nome": "pnpm",
+        "marcadores": [
+          "pnpm-lock.yaml"
+        ]
+      },
+      {
+        "nome": "yarn",
+        "marcadores": [
+          "yarn.lock"
+        ]
+      },
+      {
+        "nome": "npm",
+        "marcadores": [
+          "package-lock.json",
+          "npm-shrinkwrap.json"
+        ]
+      }
+    ],
+    "ignorar": [
+      "node_modules",
+      "dist",
+      "coverage",
+      ".next",
+      ".turbo"
+    ]
+  },
+  "comandos": {
+    "bun": {
+      "instalar": "bun install --frozen-lockfile",
+      "testar": "bun test"
+    },
+    "pnpm": {
+      "instalar": "pnpm install --frozen-lockfile",
+      "testar": "pnpm test"
+    },
+    "yarn": {
+      "instalar": "yarn install --frozen-lockfile",
+      "testar": "yarn test"
+    },
+    "npm": {
+      "instalar": "npm ci",
+      "testar": "npm test"
+    }
+  },
+  "formatos": {
+    "vitest": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "^\\s*Tests\\s+(?:(?<falhados>\\d+) failed\\s*\\|\\s*)?(?:(?<passados>\\d+) passed)?(?:\\s*\\|\\s*)?(?:(?<saltados>\\d+) skipped)?[^(\\n]*\\((?<total>\\d+)\\)"
+      ],
+      "verificado": false
+    },
+    "jest": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "^Tests:\\s+(?:(?<falhados>\\d+) failed,\\s*)?(?:(?<saltados>\\d+) skipped,\\s*)?(?:\\d+ todo,\\s*)?(?:(?<passados>\\d+) passed,\\s*)?(?<total>\\d+) total"
+      ],
+      "verificado": false
+    },
+    "bun-test": {
+      "tipo": "resumo",
+      "modo": "soma",
+      "expressoes": [
+        "^\\s*(?<passados>\\d+) pass$",
+        "^\\s*(?<falhados>\\d+) fail$",
+        "^\\s*(?<saltados>\\d+) skip$"
+      ],
+      "verificado": false
+    }
+  },
+  "ferramentas": [
+    "node"
+  ],
+  "ci_preparacoes": [
+    "curl -fsSL https://nodejs.org/dist/v22.12.0/node-v22.12.0-linux-x64.tar.xz -o /tmp/node-v22.12.0.tar.xz && sudo mkdir -p /opt/node-v22.12.0 && sudo tar -C /opt/node-v22.12.0 --strip-components=1 -xJf /tmp/node-v22.12.0.tar.xz",
+    "export PATH=\"/opt/node-v22.12.0/bin:$PATH\"",
+    "node --version | grep -Fx 'v22.12.0' && npm --version"
+  ],
+  "partilhados": [
+    "**/package.json",
+    "**/package-lock.json",
+    "**/npm-shrinkwrap.json",
+    "**/pnpm-lock.yaml",
+    "**/yarn.lock",
+    "**/bun.lock",
+    "**/bun.lockb"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.[cm]?[jt]sx?$"
+    ],
+    "teste": [
+      "\\.(?:test|spec)\\.[cm]?[jt]sx?$"
+    ],
+    "config_teste": [
+      "(?:^|\\/)(?:(?:vitest|jest|playwright)\\.config\\.[cm]?[jt]s|package\\.json)$"
+    ],
+    "supressao": [
+      "\\beslint-disable\\b|@ts-(?:ignore|nocheck|expect-error)\\b|\\b(?:istanbul|c8|v8) ignore\\b"
+    ],
+    "salto": [
+      "\\b(?:it|test|describe)\\.(?:skip|todo)\\s*\\(|\\bx(?:it|describe|test)\\s*\\("
+    ]
+  }
+}

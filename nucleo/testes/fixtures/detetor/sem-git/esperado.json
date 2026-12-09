@@ -1,0 +1,16 @@
+{
+  "git": false,
+  "propostas": [
+    {
+      "perfil": "rust",
+      "variante": "rust",
+      "pasta": ".",
+      "evidencias": [
+        "Cargo.toml"
+      ],
+      "avisos": [
+        "a pasta não é um repositório git (ou o git falhou): percorri o disco sem o .gitignore"
+      ]
+    }
+  ]
+}

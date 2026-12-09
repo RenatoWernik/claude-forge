@@ -1,0 +1,34 @@
+diff --git a/src/main/java/prova/Dobro.java b/src/main/java/prova/Dobro.java
+new file mode 100644
+index 0000000..f7164d0
+--- /dev/null
++++ b/src/main/java/prova/Dobro.java
+@@ -0,0 +1,10 @@
++package prova;
++
++public final class Dobro {
++    private Dobro() {
++    }
++
++    public static int dobro(int x) {
++        return x * 2;
++    }
++}
+diff --git a/src/test/java/prova/DobroTest.java b/src/test/java/prova/DobroTest.java
+new file mode 100644
+index 0000000..37854e0
+--- /dev/null
++++ b/src/test/java/prova/DobroTest.java
+@@ -0,0 +1,12 @@
++package prova;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++import org.junit.jupiter.api.Test;
++
++class DobroTest {
++    @Test
++    void dobroDeTres() {
++        assertEquals(6, Dobro.dobro(3));
++    }
++}

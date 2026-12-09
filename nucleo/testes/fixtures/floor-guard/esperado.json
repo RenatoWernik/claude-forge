@@ -1,0 +1,498 @@
+{
+ "afrouxa-approx-ja-existia": {
+  "regras": [],
+  "barrado": false
+ },
+ "afrouxa-assert-que-aperta-com-approx": {
+  "regras": [],
+  "barrado": false
+ },
+ "afrouxa-media-no-assert": {
+  "regras": [
+   "AFROUXA"
+  ],
+  "barrado": true
+ },
+ "afrouxa-repete-com-retries": {
+  "regras": [
+   "AFROUXA"
+  ],
+  "barrado": true
+ },
+ "afrouxa-teste-novo-nao-conta": {
+  "regras": [],
+  "barrado": false
+ },
+ "afrouxa-tolerancia-fora-do-assert": {
+  "regras": [
+   "AFROUXA"
+  ],
+  "barrado": true
+ },
+ "allowlist-cresce-na-mesma-linha": {
+  "regras": [
+   "ALLOWLIST"
+  ],
+  "barrado": true
+ },
+ "allowlist-encolhe": {
+  "regras": [],
+  "barrado": false
+ },
+ "allowlist-linha-nova-dentro": {
+  "regras": [
+   "ALLOWLIST"
+  ],
+  "barrado": true
+ },
+ "allowlist-nome-neutro": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-aperta": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-comentario": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-dentro-de-texto": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-fail-under": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-fora-dos-testes": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-igual-a-um-valor-esperado": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-igualdade": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-limite-s-no-manifesto": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-matcher-js": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-minimo-desce": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-ms-sobe": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-nome-do-bloco": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "limiar-numero-vizinho-do-timeout": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-sem-operando-no-texto": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-seta-e-generico": {
+  "regras": [],
+  "barrado": false
+ },
+ "limiar-timeout-sobe": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "nao-correu-mensagem-limpa": {
+  "regras": [],
+  "barrado": false
+ },
+ "nao-correu-na-evidencia": {
+  "regras": [
+   "NAO_CORREU"
+  ],
+  "barrado": true
+ },
+ "nao-correu-na-mensagem": {
+  "regras": [
+   "NAO_CORREU"
+  ],
+  "barrado": true
+ },
+ "nao-correu-saida-crua-de-teste": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-com-eval": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-com-pasta-evals": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-com-trailer": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": false
+ },
+ "prompt-ficheiro-de-fontes": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-fora-da-pasta": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-limiar-revisto-nao-absolve": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-linha-movida-entre-ficheiros": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-linha-nova": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-movido-sem-mudar": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-so-evals": {
+  "regras": [],
+  "barrado": false
+ },
+ "prompt-so-remove-linha": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-trailer-curto": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "caso-prompt-novo-so-com-testes-do-servico": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "caso-allowlist-pacotes-cresce": {
+  "regras": [
+   "ALLOWLIST"
+  ],
+  "barrado": true
+ },
+ "caso-cobertura-minima-10-para-3": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "caso-mediana-com-trailer": {
+  "regras": [
+   "AFROUXA"
+  ],
+  "barrado": false
+ },
+ "caso-mediana-sem-trailer": {
+  "regras": [
+   "AFROUXA"
+  ],
+  "barrado": true
+ },
+ "caso-skip-por-plataforma": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-dentro-de-texto": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-deselect-no-manifesto": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-fora-dos-testes": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-movido": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-node-test": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-numero-nao-e-diretiva": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-projeto-browser": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-projeto-com-outra-condicao": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-projeto-isMobile-negado": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-projeto-isMobile-seta": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-projeto-nome": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-projeto-ou-plataforma": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-pytest-skip": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-pytest-skipif": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-pytest-xfail": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-removido": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-test-only": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "salto-xfail-estrito-nao-e-salto": {
+  "regras": [],
+  "barrado": false
+ },
+ "salto-xfail-nao-estrito": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": true
+ },
+ "sem-achados": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-dentro-de-texto": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-dois-marcadores-o-segundo-nao-e-razao": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-em-markdown": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-eslint-com-razao": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-eslint-disable": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-movida": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-noqa": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-noqa-blind-except-em-teste": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-noqa-com-razao": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-noqa-de-estilo-com-comentario-a-seguir": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-noqa-de-estilo-em-codigo-da-app": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-noqa-de-estilo-nao-absolve-o-type-ignore": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-noqa-fixture-e-outro-codigo": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-noqa-idioma-de-fixture-em-teste": {
+  "regras": [],
+  "barrado": false
+ },
+ "supressao-noqa-sem-codigo-e-sem-razao": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-ts-ignore": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-type-ignore": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-type-ignore-com-razao-a-seguir": {
+  "regras": [],
+  "barrado": false
+ },
+ "trailer-sem-issue": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "trailer-sem-motivo": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": true
+ },
+ "trailer-valido-limiar": {
+  "regras": [
+   "LIMIAR"
+  ],
+  "barrado": false
+ },
+ "trailer-valido-salto": {
+  "regras": [
+   "SALTO"
+  ],
+  "barrado": false
+ },
+ "prompt-eval-de-outro-prompt": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-evals-de-outro-prompt": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-linha-movida-para-docs": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "prompt-apagado": {
+  "regras": [
+   "PROMPT"
+  ],
+  "barrado": true
+ },
+ "supressao-janela-visivel": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": true
+ },
+ "supressao-janela-visivel-com-trailer": {
+  "regras": [
+   "SUPRESSAO"
+  ],
+  "barrado": false
+ },
+ "supressao-janela-visivel-dentro-de-texto": {
+  "regras": [],
+  "barrado": false
+ }
+}

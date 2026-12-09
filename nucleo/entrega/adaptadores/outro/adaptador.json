@@ -1,0 +1,19 @@
+{
+  "versao": 1,
+  "nome": "outro",
+  "descricao": "Esqueleto do contrato para outra cloud: copie esta pasta para entrega/adaptadores/outro/ no projeto (fora de forge/), preencha precisa, imagem e os comandos (bash, com $FORGE_ENTREGA_DOCKERFILE, $FORGE_ENTREGA_CONTEXTO, $FORGE_ENTREGA_IMAGEM, $FORGE_ENTREGA_REPOSITORIO, $FORGE_ENTREGA_VERSAO, $FORGE_ENTREGA_ANTERIOR e $FORGE_ENTREGA_SAUDE) e o passos.yml; o atual (opcional) escreve a imagem em produção, para o reverter.",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "precisa": {
+    "variaveis": [],
+    "segredos": []
+  },
+  "imagem": "registo.exemplo/app",
+  "comandos": {
+    "construir": null,
+    "publicar": null,
+    "verificar": null,
+    "reverter": null
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "versao": 1,
+  "nome": "generico",
+  "descricao": "stack desconhecida (ADR-0020, decisão 6): os comandos ficam por preencher; formato codigo",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "comandos": {
+    "generico": {
+      "instalar": null,
+      "testar": null
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "_": "Os papéis de modelo da prova P26a (decisão E2 do orquestrador, 09/12): o texto e as edições fixos que o orquestrador, os implementadores e o revisor escreveriam. Os scripts do Forge correm a sério sobre isto.",
+  "lote": "lote-pesquisa",
+  "spec": "specs/001-pesquisa-de-itens",
+  "tickets": [
+    {
+      "chave": "t1",
+      "titulo": "Nomes dos itens guardados em minúsculas",
+      "corpo": "Spec: specs/001-pesquisa-de-itens (R1, C1). Fatia vertical: backend. Sem bloqueios.\n\nCritério: POST /api/itens com «Pão» devolve nome «pão»; «Leite» e depois «LEITE» dá 201 e 409.",
+      "slug": "nomes-minusculos",
+      "ambito": ["backend/app/main.py", "backend/tests/test_minusculas.py"],
+      "rondas": [
+        [
+          {
+            "mensagem": "test(#{{N}}): nomes guardados em minúsculas (vermelho)",
+            "edicoes": [
+              { "ficheiro": "backend/tests/test_minusculas.py", "conteudo": "def test_o_nome_fica_em_minusculas(cliente):\n    r = cliente.post(\"/api/itens\", json={\"nome\": \"Pão\"})\n    assert r.status_code == 201\n    assert r.json()[\"nome\"] == \"pão\"\n\n\ndef test_maiusculas_nao_criam_um_repetido(cliente):\n    assert cliente.post(\"/api/itens\", json={\"nome\": \"Leite\"}).status_code == 201\n    assert cliente.post(\"/api/itens\", json={\"nome\": \"LEITE\"}).status_code == 409\n" }
+            ]
+          },
+          {
+            "mensagem": "feat(#{{N}}): acrescentar guarda o nome em minúsculas",
+            "edicoes": [
+              { "ficheiro": "backend/app/main.py", "troca": ["    nome = item.nome.strip()\n", "    nome = item.nome.strip().lower()\n"] }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "chave": "t2",
+      "titulo": "Pesquisa de itens por parte do nome",
+      "corpo": "Spec: specs/001-pesquisa-de-itens (R2, R3, C2). Fatia vertical: backend. Sem bloqueios.\n\nCritério: com «Pão de Forma» e «Leite», GET /api/itens?q=Forma devolve só o primeiro; a pesquisa ignora maiúsculas e minúsculas.",
+      "slug": "pesquisa",
+      "ambito": ["backend/app/main.py", "backend/tests/test_pesquisa.py"],
+      "rondas": [
+        [
+          {
+            "mensagem": "test(#{{N}}): pesquisa por parte do nome (vermelho)",
+            "edicoes": [
+              { "ficheiro": "backend/tests/test_pesquisa.py", "conteudo": "def test_pesquisa_por_parte_do_nome(cliente):\n    for nome in (\"Pão de Forma\", \"Leite\"):\n        assert cliente.post(\"/api/itens\", json={\"nome\": nome}).status_code == 201\n    assert [i[\"nome\"] for i in cliente.get(\"/api/itens\", params={\"q\": \"Forma\"}).json()] == [\"Pão de Forma\"]\n\n\ndef test_sem_q_a_lista_fica_inteira(cliente):\n    for nome in (\"a\", \"b\"):\n        assert cliente.post(\"/api/itens\", json={\"nome\": nome}).status_code == 201\n    assert [i[\"nome\"] for i in cliente.get(\"/api/itens\").json()] == [\"a\", \"b\"]\n" }
+            ]
+          },
+          {
+            "mensagem": "feat(#{{N}}): listar aceita q e filtra pelo nome",
+            "edicoes": [
+              { "ficheiro": "backend/app/main.py", "troca": ["def listar() -> list[dict]:\n    with psycopg.connect(url_do_banco()) as c\u003a\n        return [{\"id\": i, \"nome\": n} for i, n in c.execute(\"SELECT id, nome FROM itens ORDER BY id\")]\n", "def listar(q: str = \"\") -> list[dict]:\n    with psycopg.connect(url_do_banco()) as c\u003a\n        if q\u003a\n            linhas = c.execute(\"SELECT id, nome FROM itens WHERE nome LIKE %s ORDER BY id\", (f\"%{q}%\",))\n        else\u003a\n            linhas = c.execute(\"SELECT id, nome FROM itens ORDER BY id\")\n        return [{\"id\": i, \"nome\": n} for i, n in linhas]\n"] }
+            ]
+          }
+        ],
+        [
+          {
+            "mensagem": "fix(#{{N}}): a pesquisa ignora maiúsculas (ILIKE), com os nomes em minúsculas do lote",
+            "edicoes": [
+              { "ficheiro": "backend/app/main.py", "troca": ["WHERE nome LIKE %s", "WHERE nome ILIKE %s"] },
+              { "ficheiro": "backend/tests/test_pesquisa.py", "troca": ["params={\"q\": \"Forma\"}).json()] == [\"Pão de Forma\"]\n", "params={\"q\": \"Forma\"}).json()] == [\"pão de forma\"]\n    assert [i[\"nome\"] for i in cliente.get(\"/api/itens\", params={\"q\": \"FORMA\"}).json()] == [\"pão de forma\"]\n"] }
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "achado": {
+    "titulo": "Pesquisa: q com % ou _ funciona como curinga",
+    "corpo": "Caso de origem: fecho do lote-pesquisa (prova P26a). GET /api/itens?q=% devolve todos os itens: o termo entra no ILIKE sem escapar % e _. Nenhuma checagem existente o apanhava; vira um teste de propriedade da pesquisa."
+  }
+}

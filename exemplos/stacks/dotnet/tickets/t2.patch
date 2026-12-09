@@ -1,0 +1,27 @@
+diff --git a/Triplo.cs b/Triplo.cs
+new file mode 100644
+index 0000000..debf45e
+--- /dev/null
++++ b/Triplo.cs
+@@ -0,0 +1,6 @@
++namespace Prova;
++
++public static class Triplos
++{
++    public static int Triplo(int x) => x * 3;
++}
+diff --git a/TriploTestes.cs b/TriploTestes.cs
+new file mode 100644
+index 0000000..4e10b04
+--- /dev/null
++++ b/TriploTestes.cs
+@@ -0,0 +1,9 @@
++using Xunit;
++
++namespace Prova;
++
++public class TriploTestes
++{
++    [Fact]
++    public void TriploDeDois() => Assert.Equal(6, Triplos.Triplo(2));
++}

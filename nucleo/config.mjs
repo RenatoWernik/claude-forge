@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// Configuração do Forge num projeto (pacote P02): lê e valida <raiz>/forge.config.json e o perfil.json do perfil de stack.
+// Os outros scripts do núcleo leem os caminhos, prefixos e nomes daqui, nunca os escrevem no código (ADR-0002, ADR-0014).
+//
+//   node forge/config.mjs [--raiz <dir>]     # 0 válido (imprime a configuração com os padrões); 1 inválido (campo, problema,
+//                                            # correção); 2 uso errado
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { comPadroes, formatarErros, validar } from './esquema.mjs';
+import { exigirGanchos } from './ganchos.mjs';
+import { compilarFormato } from './motor/formatos.mjs';
+
+const AQUI = dirname(fileURLToPath(import.meta.url));
+const lerEsquema = (nome) => JSON.parse(readFileSync(join(AQUI, 'esquemas', nome), 'utf8'));
+export const ESQUEMA_CONFIG = lerEsquema('forge.config.schema.json');
+export const ESQUEMA_PERFIL_STACK = lerEsquema('perfil-stack.schema.json');
+
+export class ErroConfig extends Error {}
+
+export function lerJson(ficheiro, nome) {
+  if (!existsSync(ficheiro)) throw new ErroConfig(`${nome}: em falta (${ficheiro}).`);
+  const texto = readFileSync(ficheiro, 'utf8').replace(/^﻿/, '');
+  try {
+    return JSON.parse(texto);
+  } catch (e) {
+    throw new ErroConfig(`${nome}: não é JSON válido (${e.message}). Correção: corrija a sintaxe (aspas duplas, sem vírgula no fim).`);
+  }
+}
+
+// Valida e devolve a configuração com os padrões preenchidos; erro = ErroConfig com uma linha por campo.
+export function validarConfig(config) {
+  const erros = validar(ESQUEMA_CONFIG, config);
+  if (erros.length) throw new ErroConfig(formatarErros('forge.config.json', erros));
+  const p = problemasDaLista(config.perfil_stack);
+  if (p.length) throw new ErroConfig(p.map((x) => `forge.config.json: perfil_stack: ${x}`).join('\n'));
+  const c = comPadroes(ESQUEMA_CONFIG, config);
+  c.compose.prefixo ??= c.projeto.nome;
+  return c;
+}
+
+// P19c-2: uma pasta por entrada; o mesmo perfil não se repete numa pasta dentro de outra (o workspace tem a raiz na raiz: ADR-0020, decisão 4)
+function problemasDaLista(ps) {
+  if (!Array.isArray(ps)) return [];
+  const r = [];
+  const vistas = new Map();
+  for (const e of ps) vistas.set(e.pasta, (vistas.get(e.pasta) ?? 0) + 1);
+  for (const [pasta, n] of vistas) if (n > 1) r.push(`a pasta «${pasta}» aparece ${n} vezes. Correção: um perfil por pasta`);
+  const dentro = (a, b) => a !== b && (a === '.' || b.startsWith(`${a}/`));
+  for (const e of ps) {
+    const pai = ps.find((o) => o.perfil === e.perfil && dentro(o.pasta, e.pasta));
+    if (pai) r.push(`o perfil «${e.perfil}» em «${e.pasta}» está dentro de «${pai.pasta}», do mesmo perfil. Correção: deixe só a pasta de fora (o workspace corre a partir dela)`);
+  }
+  return r;
+}
+
+export function lerConfig(raiz) {
+  const ficheiro = join(raiz, 'forge.config.json');
+  if (!existsSync(ficheiro)) throw new ErroConfig(`forge.config.json: em falta em ${raiz}. Correção: corra forge init nesta pasta.`);
+  return validarConfig(lerJson(ficheiro, 'forge.config.json'));
+}
+
+export function validarPerfilStack(perfil) {
+  const erros = validar(ESQUEMA_PERFIL_STACK, perfil);
+  if (erros.length) throw new ErroConfig(formatarErros('perfil.json', erros));
+  try {
+    exigirGanchos(perfil, 'perfil', 'perfil.json');
+  } catch (e) {
+    throw new ErroConfig(e.message);
+  }
+  const p = problemasDosComandos(perfil);
+  if (p.length) throw new ErroConfig(p.map((x) => `perfil.json: ${x}`).join('\n'));
+  return perfil;
+}
+
+// P19c (ADR-0020): o que o validador mínimo não exprime (chaves livres): comandos por variante e env
+export const COMANDOS = ['instalar', 'testar', 'lint', 'build', 'e2e'];
+export const variantesDoPerfil = (perfil) => (perfil.detecao?.variantes?.length ? perfil.detecao.variantes.map((v) => v.nome) : [perfil.nome]);
+const textoOuLista = (v) => (typeof v === 'string' && v.trim() !== '') || (Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string' && x !== ''));
+function problemasDosComandos(perfil) {
+  const r = [];
+  const variantes = variantesDoPerfil(perfil);
+  for (const [variante, cmds] of Object.entries(perfil.comandos ?? {})) {
+    if (!variantes.includes(variante)) r.push(`comandos.${variante}: não é uma variante do perfil. Correção: use uma de ${variantes.join(', ')} (detecao.variantes, ou o nome do perfil sem variantes)`);
+    if (!cmds || typeof cmds !== 'object' || Array.isArray(cmds)) { r.push(`comandos.${variante}: devia ser um objeto { ${COMANDOS.join(', ')} }`); continue; }
+    for (const [k, v] of Object.entries(cmds)) {
+      const c = `comandos.${variante}.${k}`;
+      if (!COMANDOS.includes(k)) r.push(`${c}: não é um comando conhecido. Correção: use ${COMANDOS.join(', ')}`);
+      else if (!(v === null || textoOuLista(v) || (v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length && Object.entries(v).every(([so, x]) => ['posix', 'windows'].includes(so) && textoOuLista(x))))) {
+        r.push(`${c}: devia ser texto, lista de textos, { posix, windows } ou null (por preencher)`);
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(perfil.env ?? {})) if (typeof v !== 'string') r.push(`env.${k}: devia ser texto`);
+  return r;
+}
+
+// Os marcadores `{…}` de um texto (fora de `${…}` do shell): → ['comandos.testar', …]
+export const marcadoresDe = (texto) => [...texto.matchAll(/(?<!\$)\{([A-Za-z_][\w.-]*)\}/g)].map((m) => m[1]);
+
+// P19c: um perfil base do catálogo inteiro (a pasta): o esquema, os ganchos, os comandos, os formatos que compilam, o suites.json e o
+// mapa-suites.json presentes e JSON, e cada marcador num deles = {comandos.<comando>} declarado (mesmo null) em todas as variantes.
+// → o perfil; erro = ErroConfig com uma linha por problema.
+export function validarPerfilBase(pasta) {
+  const perfil = validarPerfilStack(lerJson(join(pasta, 'perfil.json'), 'perfil.json'));
+  const r = [];
+  for (const [nome, d] of Object.entries(perfil.formatos ?? {})) {
+    try {
+      compilarFormato(nome, d);
+    } catch (e) {
+      r.push(`formatos.${nome}: ${e.message.split('\n')[0]}`);
+    }
+  }
+  const variantes = variantesDoPerfil(perfil);
+  for (const campo of ['suites', 'mapa']) {
+    let texto;
+    try {
+      texto = readFileSync(join(pasta, perfil[campo]), 'utf8');
+      JSON.parse(texto);
+    } catch (e) {
+      r.push(`${perfil[campo]}: ${existsSync(join(pasta, perfil[campo])) ? `não é JSON (${e.message})` : 'em falta'}`);
+      continue;
+    }
+    // P19c-2 (E4): o formato de cada suíte do modelo (também os por variante e por conteúdo) é do núcleo ou declarado no perfil
+    const fmt = (f, onde) => { if (f !== undefined && !['codigo', 'tap'].includes(f) && !Object.hasOwn(perfil.formatos ?? {}, f)) r.push(`${perfil[campo]}: ${onde}: o formato «${f}» não é codigo nem tap nem está em formatos do perfil`); };
+    for (const s of campo === 'suites' ? JSON.parse(texto).suites ?? [] : []) {
+      fmt(s.formato, `suite ${s.nome}`);
+      for (const [v, f] of Object.entries(s.formato_por_variante ?? {})) {
+        if (!variantes.includes(v)) r.push(`${perfil[campo]}: suite ${s.nome}: formato_por_variante.${v} não é uma variante do perfil (${variantes.join(', ')})`);
+        fmt(f, `suite ${s.nome}: formato_por_variante.${v}`);
+      }
+      for (const [i, x] of (s.formato_por_conteudo ?? []).entries()) {
+        try { if (typeof x?.ficheiro !== 'string' || !x.ficheiro) throw new Error('sem ficheiro'); new RegExp(x.expressao, 'm'); } catch (e) { r.push(`${perfil[campo]}: suite ${s.nome}: formato_por_conteudo[${i}]: ${e.message} (é { ficheiro, expressao, formato })`); }
+        fmt(x?.formato, `suite ${s.nome}: formato_por_conteudo[${i}]`);
+      }
+    }
+    for (const m of new Set(marcadoresDe(texto))) {
+      const [prefixo, cmd, ...resto] = m.split('.');
+      if (prefixo !== 'comandos' || !COMANDOS.includes(cmd) || resto.length) r.push(`${perfil[campo]}: marcador {${m}} desconhecido. Correção: use {comandos.<${COMANDOS.join('|')}>}`);
+      else for (const v of variantes) if (!(cmd in (perfil.comandos?.[v] ?? {}))) r.push(`${perfil[campo]}: {${m}} sem comandos.${v}.${cmd} no perfil. Correção: declare-o (null = por preencher)`);
+    }
+  }
+  if (r.length) throw new ErroConfig(r.map((x) => `${perfil.nome}: ${x}`).join('\n'));
+  return perfil;
+}
+
+export function main(argv, { escrever = (t) => process.stdout.write(t), erro = (t) => process.stderr.write(t) } = {}) {
+  let raiz = process.cwd();
+  for (let i = 0; i < argv.length; i++) {
+    if (argv[i] === '--raiz' && argv[i + 1]) raiz = argv[++i];
+    else {
+      erro(`uso: config.mjs [--raiz <dir>]\nargumento desconhecido ou sem valor: ${argv[i]}\n`);
+      return 2;
+    }
+  }
+  try {
+    escrever(JSON.stringify(lerConfig(raiz), null, 2) + '\n');
+    return 0;
+  } catch (e) {
+    if (!(e instanceof ErroConfig)) throw e;
+    erro(e.message + '\n');
+    return 1;
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = main(process.argv.slice(2));

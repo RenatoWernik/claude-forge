@@ -1,0 +1,49 @@
+{
+  "proposta": [
+    {
+      "perfil": "node-ts",
+      "variante": "npm",
+      "pasta": ".",
+      "avisos": []
+    }
+  ],
+  "avisos": [
+    "AVISO perfil de stack node-ts: forge/perfis/node-ts/perfil.json: o formato «vitest» está por verificar (verificado: false): as contagens podem não se ler. Correção: confirme-o com a saída real de uma corrida da CI versionada no perfil",
+    "AVISO perfil de stack node-ts: forge/perfis/node-ts/perfil.json: o formato «jest» está por verificar (verificado: false): as contagens podem não se ler. Correção: confirme-o com a saída real de uma corrida da CI versionada no perfil",
+    "AVISO perfil de stack node-ts: forge/perfis/node-ts/perfil.json: o formato «bun-test» está por verificar (verificado: false): as contagens podem não se ler. Correção: confirme-o com a saída real de uma corrida da CI versionada no perfil",
+    "AVISO perfil de stack node-ts: forge/perfis/node-ts/perfil.json: sem entrega (o perfil não declara como se entrega em produção). Correção: acrescente o campo entrega ao perfil quando houver produção (ADR-0009)",
+    "AVISO ai-memory: sem pastas.ai_memory_binario no perfil do responsável: o projeto fica sem memória entre sessões. Correção: ponha o caminho do binário no perfil do responsável e corra forge memoria --aplicar"
+  ],
+  "main": {
+    "testes": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "tickets": {
+    "t1": {
+      "saida": 0,
+      "suites": {
+        "testes": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    "t2": {
+      "saida": 0,
+      "suites": {
+        "testes": {
+          "pass": 3,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    "t3": {
+      "saida": 1
+    }
+  }
+}

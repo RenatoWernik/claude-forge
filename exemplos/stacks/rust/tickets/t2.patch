@@ -1,0 +1,29 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index fa738f2..f53af21 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,4 +1,5 @@
+ pub mod dobro;
++pub mod triplo;
+ 
+ pub fn soma(a: i32, b: i32) -> i32 {
+     a + b
+diff --git a/src/triplo.rs b/src/triplo.rs
+new file mode 100644
+index 0000000..fe930fd
+--- /dev/null
++++ b/src/triplo.rs
+@@ -0,0 +1,13 @@
++pub fn triplo(x: i32) -> i32 {
++    x * 3
++}
++
++#[cfg(test)]
++mod testes {
++    use super::*;
++
++    #[test]
++    fn triplo_de_dois() {
++        assert_eq!(triplo(2), 6);
++    }
++}

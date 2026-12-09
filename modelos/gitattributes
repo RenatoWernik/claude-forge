@@ -1,0 +1,6 @@
+# Forge: os hooks do git correm em sh e os scripts em Node; um CRLF parte-os.
+.githooks/* text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf

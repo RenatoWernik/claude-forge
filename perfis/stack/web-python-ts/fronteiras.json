@@ -1,0 +1,5 @@
+{
+  "versao": 1,
+  "nota": "Fronteiras de importação do backend (perfil web-python-ts). Cada regra: o módulo `alvo` só pode ser importado pelos `permitidos` (caminhos a partir da pasta do backend) e pelos `permitidos_prefixo`; `porque` e `como_corrigir` aparecem na mensagem do portão no git push. O modelo vem sem regras: uma fronteira nova entra aqui E num teste.",
+  "regras": []
+}

@@ -1,0 +1,40 @@
+diff --git a/src/Dobro.php b/src/Dobro.php
+new file mode 100644
+index 0000000..c2fa5ec
+--- /dev/null
++++ b/src/Dobro.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Prova;
++
++final class Dobro
++{
++    public static function dobro(int $x): int
++    {
++        return $x * 2;
++    }
++}
+diff --git a/tests/DobroTest.php b/tests/DobroTest.php
+new file mode 100644
+index 0000000..fea7140
+--- /dev/null
++++ b/tests/DobroTest.php
+@@ -0,0 +1,15 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Prova\Testes;
++
++use PHPUnit\Framework\TestCase;
++
++final class DobroTest extends TestCase
++{
++    public function testDobroDeTres(): void
++    {
++        $this->assertSame(6, \Prova\Dobro::dobro(3));
++    }
++}

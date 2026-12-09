@@ -1,0 +1,98 @@
+{
+  "versao": 1,
+  "descricao": "Camada (a): o processo do núcleo, igual para todos os projetos (D-0093 do ADS; ADR-0011). É o único ficheiro das versões verificadas (a emenda da ADR-0011: substitui o compat.json, #3): versao = a versão lida numa instalação real (07–08/12/2026), lido_com = onde se leu (sem caminhos da máquina), origem = o código de origem nessa versão; as versões têm de ser as do NOTICE.md (scripts/testes/notice.test.mjs). instalar-no-projeto = escrito no repositório do projeto (plugins em .claude/settings.json do projeto, ficheiros do Spec Kit, cópia do humanizer com a licença); nunca a nível de utilizador.",
+  "itens": [
+    {
+      "nome": "mattpocock-skills",
+      "tipo": "plugin",
+      "fonte": "plugin mattpocock-skills@mattpocock (github mattpocock/skills)",
+      "versao": "1.3.2",
+      "licenca": "MIT",
+      "acao": "instalar-no-projeto",
+      "notas": "to-tickets, prototype, implement-spec, implement, tdd, code-review",
+      "lido_com": "campo version do .claude-plugin/plugin.json do plugin mattpocock-skills@mattpocock instalado",
+      "origem": "https://github.com/mattpocock/skills/tree/v1.3.2",
+      "instalar": {
+        "plugin": "mattpocock-skills@mattpocock",
+        "marketplace": "mattpocock/skills"
+      }
+    },
+    {
+      "nome": "specify-cli",
+      "tipo": "cli",
+      "fonte": "github github/spec-kit (ferramenta de linha de comando, tag v1.4.1, commit 4b570b6)",
+      "versao": "1.4.1",
+      "licenca": "MIT",
+      "acao": "conferir",
+      "notas": "o CLI do Spec Kit; o forge init só confere que existe (instalá-lo seria uma instalação do utilizador)",
+      "lido_com": "specify --version (a versão do specify-cli instalado)",
+      "origem": "https://github.com/github/spec-kit/tree/v1.4.1"
+    },
+    {
+      "nome": "spec-kit",
+      "tipo": "skill",
+      "fonte": "specify init --here --force --non-interactive --integration claude --script sh|ps --ignore-agent-tools (github github/spec-kit; specify-cli 1.4.1: a opção --ai do 1.x antigo passou a --integration)",
+      "versao": "1.4.1",
+      "licenca": "MIT",
+      "acao": "instalar-no-projeto",
+      "notas": "escreve .specify/ e as skills speckit-* no projeto",
+      "lido_com": "specify --version (a versão do specify-cli instalado)",
+      "origem": "https://github.com/github/spec-kit/tree/v1.4.1",
+      "instalar": {
+        "comando": [
+          "specify",
+          "init",
+          "--here",
+          "--force",
+          "--non-interactive",
+          "--integration",
+          "claude",
+          "--script",
+          "{script}",
+          "--ignore-agent-tools"
+        ],
+        "marca": ".specify"
+      }
+    },
+    {
+      "nome": "ponytail",
+      "tipo": "plugin",
+      "fonte": "plugin ponytail@ponytail (github DietrichGebert/ponytail)",
+      "versao": "5.3.3",
+      "licenca": "MIT",
+      "acao": "instalar-no-projeto",
+      "notas": "ponytail ao escrever código, ponytail-review na revisão",
+      "lido_com": "campo version do .claude-plugin/plugin.json do plugin ponytail@ponytail instalado",
+      "origem": "https://github.com/DietrichGebert/ponytail/tree/v5.3.3",
+      "instalar": {
+        "plugin": "ponytail@ponytail",
+        "marketplace": "DietrichGebert/ponytail"
+      }
+    },
+    {
+      "nome": "humanizer",
+      "tipo": "skill",
+      "fonte": "github blader/humanizer (cópia do ADS Claude em 88dadca5, .claude/skills/humanizer)",
+      "versao": "3.1.0",
+      "licenca": "MIT",
+      "acao": "instalar-no-projeto",
+      "lido_com": "campo metadata.version do SKILL.md copiado em terceiros/skills/humanizer/ (igual byte a byte à cópia do ADS em 88dadca5)",
+      "origem": "https://github.com/blader/humanizer",
+      "notas": "fixada na 3.1.0, que proíbe acrescentar factos; a 4.0.0 não entra sem essa proibição (regra 10 do ADS). Copiada com a licença e declarada no NOTICE",
+      "instalar": {
+        "copia": "terceiros/skills/humanizer"
+      }
+    },
+    {
+      "nome": "ai-memory",
+      "tipo": "mcp",
+      "fonte": "binário ai-memory (o caminho vem de pastas.ai_memory_binario do perfil) + servidor MCP por projeto",
+      "versao": "3.3.0",
+      "licenca": "MIT",
+      "acao": "instalar-no-projeto",
+      "notas": "continuidade (decisão 8 do brief, ADR-0006): o binário confere-se; os hooks e o MCP escrevem-se só em ficheiros ignorados do projeto",
+      "lido_com": "ai-memory --version (o binário que o perfil do responsável aponta)",
+      "origem": "https://github.com/akitaonrails/ai-memory/tree/v3.3.0"
+    }
+  ]
+}

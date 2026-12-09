@@ -1,0 +1,18 @@
+{
+ "nota": "Oráculo fechado da re-corrida seletiva (ADS #478 critério 2), sobre o projeto sintético do apoio/mv-repo.mjs (grupos backend em api/ e frontend em web/, documentos em docs/) com o campo `partilhados` do mapa = [\"web/*.config.*\", \"api/migrations/**\"]. É a mesma forma do corpus do ADS (diffs reais do SC, que passa ao oráculo do perfil do SC, P19): `inclui`/`exclui` são grupos do manifesto; 'todas' = corrida completa; `sem_grupo` = só as suítes sem grupo. Cada caso traz a classe de origem no ADS.",
+ "partilhados_do_mapa": ["web/*.config.*", "api/migrations/**"],
+ "casos": [
+  { "nome": "fix-475 (um módulo do backend + 2 testes): só o backend", "ficheiros": ["api/app/pesquisador/trabalho.py", "api/tests/test_custo.py", "api/tests/test_trabalho.py"], "inclui": ["backend"], "exclui": ["frontend"] },
+  { "nome": "fix-lote-p13-2b-c (uma página + 2 specs E2E): só o frontend", "ficheiros": ["web/app/oportunidades/detalhe.tsx", "web/e2e/oportunidades.spec.ts", "web/e2e/faixa.spec.ts"], "inclui": ["frontend"], "exclui": ["backend"] },
+  { "nome": "conftest do backend (partilhado por zona, #478 seguimento 1): todo o backend e nada do frontend", "ficheiros": ["api/tests/critico/conftest.py"], "inclui": ["backend"], "exclui": ["frontend"] },
+  { "nome": "apoio do E2E (partilhado por zona): todo o frontend e nada do backend", "ficheiros": ["web/e2e-support/semear.ts"], "inclui": ["frontend"], "exclui": ["backend"] },
+  { "nome": "lockfile do frontend: todas", "ficheiros": ["web/package-lock.json"], "esperado": "todas" },
+  { "nome": "lock do Python: todas", "ficheiros": ["api/requirements-dev.lock"], "esperado": "todas" },
+  { "nome": "manifesto das suítes (forge/): todas", "ficheiros": ["forge/suites.json"], "esperado": "todas" },
+  { "nome": "configuração do Forge: todas", "ficheiros": ["forge.config.json"], "esperado": "todas" },
+  { "nome": "workflow do CI: todas", "ficheiros": [".github/workflows/ci.yml"], "esperado": "todas" },
+  { "nome": "migração (partilhado pelo mapa): todas", "ficheiros": ["api/migrations/0160_detalhe.sql"], "esperado": "todas" },
+  { "nome": "configuração do bundler (partilhado pelo mapa): todas", "ficheiros": ["web/next.config.mjs"], "esperado": "todas" },
+  { "nome": "só documentação que nenhum teste lê (#478 seguimento 2): só as sem grupo, nunca a completa", "ficheiros": ["docs/adr/0001-x.md", "docs/guia.md"], "esperado": "sem_grupo" }
+ ]
+}

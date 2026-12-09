@@ -1,0 +1,21 @@
+diff --git a/tests/FalhaTest.php b/tests/FalhaTest.php
+new file mode 100644
+index 0000000..edd6b3a
+--- /dev/null
++++ b/tests/FalhaTest.php
+@@ -0,0 +1,15 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Prova\Testes;
++
++use PHPUnit\Framework\TestCase;
++
++final class FalhaTest extends TestCase
++{
++    public function testSomaErrada(): void
++    {
++        $this->assertSame(5, \Prova\Soma::soma(2, 2));
++    }
++}

@@ -1,0 +1,10 @@
+#!/bin/sh
+# pre-commit do Forge (porte do ADS): barra o commit que leva a senha ou a MASTER_KEY sintéticas do ambiente de testes (.forge/ambiente-teste.json).
+# Ativado por `core.hooksPath=.githooks`, que o instalador põe na configuração do repositório (forge/hooks-git/instalar-hooks.mjs).
+# O verificador lê o repositório do diretório onde o git corre o hook (a worktree do commit), não o de onde o script está.
+raiz=$(cd "$(dirname "$0")/.." && pwd) || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node não está no PATH; a checagem de segredos de teste não correu; o commit fica barrado" >&2
+  exit 1
+fi
+exec node "$raiz/forge/hooks-git/segredos-no-commit.mjs"

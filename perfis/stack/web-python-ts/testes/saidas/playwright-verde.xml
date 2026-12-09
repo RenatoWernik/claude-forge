@@ -1,0 +1,10 @@
+<testsuites id="" name="" tests="3" failures="0" skipped="0" errors="0" time="6.741697">
+<testsuite name="itens.spec.ts" timestamp="2026-12-09T06:46:41.713Z" hostname="desktop" tests="3" failures="0" skipped="0" time="1.33" errors="0">
+<testcase name="acrescentar um item mostra-o na lista" classname="itens.spec.ts" time="0.496">
+</testcase>
+<testcase name="um item repetido mostra o aviso e não entra duas vezes" classname="itens.spec.ts" time="0.565">
+</testcase>
+<testcase name="mostra «A carregar…» enquanto a lista não chega" classname="itens.spec.ts" time="0.269">
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,24 @@
+{
+  "_leia": "Marcadores dos modelos de texto (P18). Forma: {{<fonte>:<caminho>}}. fonte = config (forge.config.json, com os defaults do esquema) ou responsavel (perfil do responsável junto ao NEUTRO de nucleo/perfil.mjs). O forge init troca cada marcador pelo valor (String do escalar) ou, quando o valor é null ou falta, pelo texto de sem_valor. Só escalares; nunca contas, nomes de pessoas nem caminhos da máquina (ADR-0014). Este ficheiro não vai para os projetos.",
+  "marcadores": [
+    { "marcador": "config:projeto.nome", "descricao": "o nome do projeto" },
+    { "marcador": "config:ramos.principal", "descricao": "o ramo principal" },
+    { "marcador": "config:ramos.prefixo_lote", "descricao": "o prefixo dos ramos de integração por lote" },
+    { "marcador": "config:orquestrador.nome", "descricao": "o papel do orquestrador; o checkpoint dele é .checkpoints/<nome>.md" },
+    { "marcador": "config:vigia.papel_implementador", "descricao": "o papel do checkpoint de cada implementador" },
+    { "marcador": "config:manifesto.falhas", "descricao": "a lista das falhas conhecidas (só encolhe)" },
+    { "marcador": "config:achados.pasta", "descricao": "a pasta dos fecho-<lote>/achados.md" },
+    { "marcador": "config:achados.rotulo", "descricao": "o rótulo das issues dos achados que nenhuma checagem apanhou" },
+    { "marcador": "config:dora.velocidade", "descricao": "o .md da velocidade dos tickets, onde o fecho de cada lote escreve a secção DORA (P15)" },
+    { "marcador": "config:modelos.orquestrador", "descricao": "o modelo do orquestrador (ADR-0017)", "sem_valor": "inherit" },
+    { "marcador": "config:modelos.implementador", "descricao": "o modelo do implementador (ADR-0017)", "sem_valor": "inherit" },
+    { "marcador": "config:modelos.merge", "descricao": "o modelo do subagente de merge (ADR-0017)", "sem_valor": "inherit" },
+    { "marcador": "config:modelos.revisores", "descricao": "o modelo dos revisores do fecho do lote (ADR-0017)", "sem_valor": "inherit" },
+    { "marcador": "config:modelos.observador", "descricao": "o modelo do observador do observatório opcional (ADR-0010, ADR-0017); usado em observatorio/observador.md", "sem_valor": "inherit" },
+    { "marcador": "responsavel:lingua", "descricao": "a língua dos textos para pessoas («sistema» = a do sistema operativo)" },
+    { "marcador": "responsavel:perguntas.modo", "descricao": "como as perguntas chegam ao responsável: chat ou formulario" },
+    { "marcador": "responsavel:explicacoes.skill", "descricao": "a skill com que o orquestrador explica ao responsável", "sem_valor": "nenhuma" },
+    { "marcador": "responsavel:escrita.skill", "descricao": "a skill de escrita aplicada aos textos para pessoas", "sem_valor": "nenhuma" },
+    { "marcador": "responsavel:teto_de_prova.usd_por_ticket", "descricao": "o teto, em USD, das chamadas pagas de prova por ticket" }
+  ]
+}

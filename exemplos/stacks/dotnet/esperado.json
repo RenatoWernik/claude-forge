@@ -1,0 +1,46 @@
+{
+  "proposta": [
+    {
+      "perfil": "dotnet",
+      "variante": "dotnet",
+      "pasta": ".",
+      "avisos": []
+    }
+  ],
+  "avisos": [
+    "AVISO perfil de stack dotnet: forge/perfis/dotnet/perfil.json: sem entrega (o perfil não declara como se entrega em produção). Correção: acrescente o campo entrega ao perfil quando houver produção (ADR-0009)",
+    "AVISO ai-memory: sem pastas.ai_memory_binario no perfil do responsável: o projeto fica sem memória entre sessões. Correção: ponha o caminho do binário no perfil do responsável e corra forge memoria --aplicar"
+  ],
+  "main": {
+    "testes": {
+      "pass": 1,
+      "fail": 0,
+      "skip": 0
+    }
+  },
+  "tickets": {
+    "t1": {
+      "saida": 0,
+      "suites": {
+        "testes": {
+          "pass": 2,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    "t2": {
+      "saida": 0,
+      "suites": {
+        "testes": {
+          "pass": 3,
+          "fail": 0,
+          "skip": 0
+        }
+      }
+    },
+    "t3": {
+      "saida": 1
+    }
+  }
+}

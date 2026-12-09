@@ -1,0 +1,63 @@
+{
+  "versao": 1,
+  "nome": "php",
+  "descricao": "PHP (Composer): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "composer.json"
+    ],
+    "ignorar": [
+      "vendor"
+    ]
+  },
+  "comandos": {
+    "php": {
+      "instalar": "composer install --no-interaction",
+      "testar": "vendor/bin/phpunit"
+    }
+  },
+  "formatos": {
+    "phpunit": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "^OK \\((?<passados>\\d+) tests?",
+        "Tests: (?<total>\\d+)",
+        "Failures: (?<falhados>\\d+)",
+        "Errors: (?<erros>\\d+)",
+        "Skipped: (?<saltados>\\d+)"
+      ],
+      "linha": "^(?:OK \\(\\d+ tests?|Tests: \\d+)",
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "php",
+    "composer"
+  ],
+  "ci_preparacoes": [
+    "{ php -v 2>/dev/null | grep -qF 'PHP 8.3.' && php -r 'exit(extension_loaded(\"mbstring\") && extension_loaded(\"dom\") && extension_loaded(\"xmlwriter\") ? 0 : 1);'; } || { sudo apt-get update -qq && sudo apt-get install -y -qq php8.3-cli php8.3-xml php8.3-mbstring; }",
+    "sudo curl -fsSL https://getcomposer.org/download/2.8.4/composer.phar -o /usr/local/bin/composer && sudo chmod +x /usr/local/bin/composer",
+    "php -v | grep -F 'PHP 8.3.' && composer --version | grep -F '2.8.4'"
+  ],
+  "partilhados": [
+    "**/composer.json",
+    "**/composer.lock"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.php$"
+    ],
+    "teste": [
+      "Test\\.php$"
+    ],
+    "salto": [
+      "\\$this->markTestSkipped\\s*\\(|@group\\s+skip\\b"
+    ],
+    "supressao": [
+      "@phpstan-ignore|@psalm-suppress"
+    ]
+  }
+}

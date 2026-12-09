@@ -1,0 +1,5 @@
+{
+  "versao": 1,
+  "nota": "Vermelhos conhecidos do DESTINO de um merge. Só encolhe: cada entrada leva o teste (o id que o merge verificado imprime), o motivo, a issue que o corrige, o dono e a data; uma entrada nova só entra com uma issue nova (node forge/motor/falhas-conhecidas.mjs). Um vermelho fora desta lista só é pré-existente se o merge verificado o reproduzir no destino.",
+  "falhas": []
+}

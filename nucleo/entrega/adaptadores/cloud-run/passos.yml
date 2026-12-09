@@ -1,0 +1,10 @@
+# Passos do adaptador cloud-run no workflow da entrega (o forge init insere-os no marcador # forge:adaptador-passos).
+- name: autenticação na Google Cloud (OIDC, Workload Identity Federation)
+  uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed # v2.1.13
+  with:
+    workload_identity_provider: ${{ secrets.GCP_WIF_PROVEDOR }}
+    service_account: ${{ secrets.GCP_CONTA_SERVICO }}
+- name: gcloud
+  uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f # v2.2.1
+- name: docker no Artifact Registry
+  run: gcloud auth configure-docker "$GCP_REGIAO-docker.pkg.dev" --quiet

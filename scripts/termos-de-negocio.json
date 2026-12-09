@@ -1,0 +1,19 @@
+{
+  "descricao": "Conteúdo de negócio que nunca sai na árvore pública (scripts/exportar-publico.mjs). Citar a origem do método é permitido; o negócio, as contas, os valores e as pessoas não. Cada termo escreve-se de forma que este ficheiro não se apanhe a si próprio (uma letra entre parênteses retos; o símbolo do euro como \\u20ac), e o caso monta-se pelas partes. Um falso positivo corrige-se no termo, com o caso no teste.",
+  "termos": [
+    { "id": "regra-de-autorizacao", "re": "\\bMand[a]tos?\\b", "flags": "", "caso": ["o Man", "dato aprovado"], "em_vez": "a regra de autorização de gasto de um projeto: fora do Forge" },
+    { "id": "proposta-aprovada", "re": "\\bPropostas?\\s+apr[o]vadas?\\b", "flags": "i", "caso": ["uma Proposta apr", "ovada pelo dono"], "em_vez": "o fluxo de aprovação de um projeto: fora do Forge" },
+    { "id": "conta-de-publicidade", "re": "\\bcontas?\\s+(?:de\\s+)?an[úu]ncios\\b|\\bad\\s?acc[o]unts?\\b", "flags": "i", "caso": ["escreve na conta de an", "úncios"], "em_vez": "contas de publicidade de um projeto: fora do Forge" },
+    { "id": "id-de-conta-meta", "re": "\\bact_\\d{5,}\\b", "flags": "", "caso": ["act_", "1234567890"], "em_vez": "um id de conta real: nunca no repositório" },
+    { "id": "id-de-cliente-google", "re": "\\b\\d{3}-\\d{3}-\\d{4}\\b", "flags": "", "caso": ["cliente 123-", "456-7890"], "em_vez": "um id de conta real: nunca no repositório" },
+    { "id": "id-numerico-longo", "re": "(?<![\\w.-])\\d{14,19}(?![\\w.-])", "flags": "", "caso": ["business ", "12345678", "90123456"], "em_vez": "um id de conta, de página ou de pixel: nunca no repositório" },
+    { "id": "pixel-com-id", "re": "\\bpixel(?:_?id)?\\s*[:=]\\s*\\d{6,}", "flags": "i", "caso": ["pixel_id=", "123456789"], "em_vez": "um id de conta, de página ou de pixel: nunca no repositório" },
+    { "id": "valor-em-euros", "re": "\\u20ac\\s?\\d|\\d[\\d.,]*\\s?\\u20ac|\\bEUR\\s?\\d|\\b\\d+(?:[.,]\\d+)?\\s?eur[o]s?\\b", "flags": "i", "caso": ["custa 29", " €"], "em_vez": "preços e valores de um projeto: nas fixtures, números neutros sem moeda" },
+    { "id": "orcamento-de-campanha", "re": "\\bor[çc]amento\\s+(?:di[áa]rio|m[áa]ximo|de\\s+an[úu]ncios|de\\s+campanha)\\b|\\b(?:daily|lifetime)\\s+budg[e]t\\b", "flags": "i", "caso": ["o orçamento di", "ário"], "em_vez": "orçamentos de um projeto: fora do Forge" },
+    { "id": "metrica-com-valor", "re": "\\b(?:R[O]AS|C[P]A|C[P]C|C[P]M|C[T]R)\\s*(?:de\\s*)?[:=]?\\s*\\d", "flags": "", "caso": ["ROAS ", "3.2"], "em_vez": "resultados de um projeto: fora do Forge" },
+    { "id": "produto-do-projeto-de-origem", "re": "\\b(?:J[a]rvis|Op[e]nBots?|Sent[i]nela|Rai[o]-X|Atlas de V[e]ndas|Est[úu]dio de cr[i]ativos|Gu[i]lda|minic[u]rso)\\b", "flags": "i", "caso": ["o Jar", "vis responde"], "em_vez": "um produto do projeto de origem: fora do Forge" },
+    { "id": "cliente-ou-projeto", "re": "\\b(?:K[e]yrus|K[r]iti)\\b", "flags": "i", "caso": ["no projeto Kri", "ti"], "em_vez": "«num projeto anterior»" },
+    { "id": "pessoa", "re": "\\bR[e]nato\\b|\\bW[e]rnik\\b", "flags": "i", "caso": ["pergunta ao Ren", "ato"], "em_vez": "«o responsável»" },
+    { "id": "pasta-da-maquina-de-origem", "re": "\\bAID[a]ta\\b", "flags": "i", "caso": ["a pasta AID", "ata do disco"], "em_vez": "uma pasta genérica (ex.: Dados) ou a do perfil do responsável" }
+  ]
+}

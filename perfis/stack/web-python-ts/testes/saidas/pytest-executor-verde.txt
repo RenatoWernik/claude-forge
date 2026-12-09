@@ -1,0 +1,32 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /tmp/projeto-minimo-web/backend
+plugins: anyio-4.16.0
+collected 6 items
+
+tests/test_banco.py .                                                    [ 16%]
+tests/test_itens.py ....                                                 [ 83%]
+tests/test_saude.py .                                                    [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /tmp/projeto-minimo-web/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /tmp/projeto-minimo-web/.forge/relatorios/backend-01.xml -
+============================= slowest 15 durations =============================
+0.04s setup    tests/test_itens.py::test_a_lista_comeca_vazia
+0.04s call     tests/test_itens.py::test_acrescenta_e_lista
+0.03s setup    tests/test_banco.py::test_o_banco_de_testes_e_o_do_compose_do_perfil
+0.03s setup    tests/test_itens.py::test_um_nome_repetido_da_409
+0.03s call     tests/test_itens.py::test_um_nome_repetido_da_409
+0.02s setup    tests/test_itens.py::test_acrescenta_e_lista
+0.02s setup    tests/test_saude.py::test_a_saude_responde
+0.02s teardown tests/test_saude.py::test_a_saude_responde
+0.02s setup    tests/test_itens.py::test_um_nome_vazio_da_422
+0.01s call     tests/test_itens.py::test_a_lista_comeca_vazia
+0.01s call     tests/test_banco.py::test_o_banco_de_testes_e_o_do_compose_do_perfil
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+========================= 6 passed, 1 warning in 0.28s =========================

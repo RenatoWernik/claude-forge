@@ -1,0 +1,115 @@
+{
+  "versao": 1,
+  "descricao": "Corpus das regras do núcleo do portão (P21b; kit da Poteto, camada 2): cada caso com o veredito esperado no projeto instalado. Os casos próprios do projeto vão em docs/agents/portao-corpus.json (a mesma forma). {orquestrador} = orquestrador.nome do forge.config.json.",
+  "casos": [
+    {
+      "regra": "apagar-dados",
+      "ferramenta": "Bash",
+      "comando": "docker volume rm dados",
+      "barra": true
+    },
+    {
+      "regra": "apagar-dados",
+      "ferramenta": "Bash",
+      "comando": "docker compose down -v",
+      "barra": true
+    },
+    {
+      "regra": "prune-redes",
+      "ferramenta": "Bash",
+      "comando": "docker network prune -f",
+      "barra": true
+    },
+    {
+      "regra": "prune-redes",
+      "ferramenta": "Bash",
+      "comando": "docker system prune -a",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "taskkill /IM node.exe /F",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "pkill node",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "killall node",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "taskkill /PID 1234 /F",
+      "barra": false
+    },
+    {
+      "regra": "git-sem-hooks",
+      "ferramenta": "Bash",
+      "comando": "git commit --no-verify -m x",
+      "barra": true
+    },
+    {
+      "regra": "git-sem-hooks",
+      "ferramenta": "Bash",
+      "comando": "git -c core.hooksPath=/dev/null commit -m x",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git commit -m x",
+      "barra": false
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git reset --hard",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git clean -fd",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git checkout -- .",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git restore .",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git reset --soft HEAD~1",
+      "barra": false
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git status",
+      "barra": false
+    },
+    {
+      "regra": "checkpoint-a-mao",
+      "ferramenta": "Edit",
+      "ficheiro": ".checkpoints/{orquestrador}.md",
+      "barra": true
+    },
+    {
+      "ferramenta": "Edit",
+      "ficheiro": "docs/nota.md",
+      "barra": false
+    }
+  ]
+}

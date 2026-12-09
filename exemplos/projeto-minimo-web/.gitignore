@@ -1,0 +1,11 @@
+# sem barra no fim: a ligação do .venv (e do node_modules, noutros modos) é um symlink, que o git não vê como pasta
+node_modules
+.venv
+__pycache__
+.pytest_cache
+.next
+next-env.d.ts
+*.tsbuildinfo
+test-results
+playwright-report
+.forge

@@ -1,0 +1,290 @@
+# CI do próprio Forge v2 (pacote P01): os testes node e as três checagens do repositório em cada push e PR.
+# Runner: a variável do repositório FORGE_RUNNER (ex.: ubicloud-standard-2, quando a app da Ubicloud estiver instalada no
+# repositório); sem ela, o runner normal do GitHub (ADR-0007). Sem segredos: só lê o repositório.
+# Um PR vindo de um fork corre sempre no runner normal do GitHub, nunca no de FORGE_RUNNER: código de fora não usa o runner pago.
+name: forge
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: testes (node --test; falha também com testes saltados ou por fazer)
+        run: node scripts/testes-sem-saltados.mjs --fase suite
+      - name: desempenho (os *.serial.mjs, sozinhos e depois da suíte; mesma fasquia)
+        run: node scripts/testes-sem-saltados.mjs --fase desempenho
+      - name: dados pessoais e segredos nos ficheiros
+        run: node scripts/verificar-dados-pessoais.mjs
+      - name: dados pessoais e segredos nas mensagens dos commits
+        shell: bash
+        env:
+          ANTES: ${{ github.event.before }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+          CABECA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -n "$BASE_PR" ]; then
+            intervalo="$BASE_PR..$CABECA"
+          elif [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            intervalo="$ANTES..$CABECA"
+          else
+            intervalo="$CABECA"
+          fi
+          echo "intervalo: $intervalo"
+          node scripts/verificar-dados-pessoais.mjs --mensagens "$intervalo"
+      - name: específicos do SC
+        run: node scripts/verificar-especificos.mjs
+      - name: NOTICE (atribuições de terceiros)
+        run: node scripts/verificar-notice.mjs
+      # P25: os evals de roteamento (pedido → skill ou papel), com ratchet; o modo com modelo é pago e só corre à mão.
+      - name: evals de roteamento (sem modelo; a pontuação nunca desce)
+        run: node evals/correr.mjs --sem-modelo
+      # P19b (ADR-0020): o 4.º verificador. O núcleo nunca nomeia uma linguagem; a lista de pendentes só encolhe (uma entrada nova ou que cresce
+      # desde a base pede `Limiar-revisto: #<issue>` no commit). Base: a do PR, o push anterior, ou o ponto de partida na origin/main.
+      - name: agnóstico (o núcleo sem linguagem; a lista de pendentes só encolhe)
+        shell: bash
+        env:
+          ANTES: ${{ github.event.before }}
+          BASE_PR: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$BASE_PR" ]; then
+            base="$BASE_PR"
+          elif [ -n "$ANTES" ] && ! echo "$ANTES" | grep -qE '^0+$' && git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            base="$ANTES"
+          else
+            base=$(git merge-base origin/main HEAD 2>/dev/null || git rev-parse HEAD)
+          fi
+          echo "base: $base"
+          node scripts/verificar-agnostico.mjs --base "$base"
+
+  # Integração cedo (P03b): forge init + doctor num projeto de rascunho, e a checagem de cada pacote entregue a correr lá.
+  instalacao-linux:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: instalação no projeto de rascunho
+        run: node --test nucleo/testes/instalacao-rascunho.test.mjs
+      # P25: o plugin instalado pelo Claude Code (versão fixada; sem login) numa configuração temporária, e o forge init --sim + doctor
+      # corridos a partir da cópia instalada numa pasta nova.
+      - name: Claude Code (versão fixada)
+        run: npm install -g @anthropic-ai/claude-code@2.1.337
+      - name: plugin instalado + forge init --sim + forge doctor numa pasta nova
+        run: node evals/prova-plugin.mjs
+
+  # P19-CI (critérios 1 e 3 do P19): o perfil web-python-ts num projeto real (exemplos/projeto-minimo-web), com Postgres pelo compose do perfil
+  # (300 ligações, tmpfs) e Playwright. Docker e Playwright correm só aqui, nunca no PC (PLANO 6.1). Os passos: testes/ci/projeto-minimo.sh do perfil.
+  perfil-web-python-ts:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      PROJETO: /tmp/projeto-minimo-web
+      SAIDAS: /tmp/saidas-perfil-web
+      FORGE_MIN_DISCO_GB: '5'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: forge init --perfil web-python-ts no projeto mínimo, manifesto e mapa modelo, doctor
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh preparar
+      - name: dependências pelo cache-deps do perfil e o browser do Playwright
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh deps
+      - name: preflight (banco do compose do perfil com 300 ligações)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh preflight
+      - name: suíte pelo executor (suite.mjs; repete com --continuar enquanto sai 3)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh suite
+      - name: paridade (os mesmos testes corridos diretamente contam o mesmo que o executor)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh diretos
+      - name: oráculo real do next build (node_modules cópia da cache)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh next-build
+      - name: configuração do Playwright do projeto (c1, reuseExistingServer, modo externo, modo lote)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh config
+      - name: modo lote (FORGE_MODO_LOTE=1; relatório JSON do E2E e o gancho flaky)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh modo-lote
+      - name: saídas reais vermelhas para os formatos do perfil
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh vermelhos
+      - name: limpar-testes real (Docker)
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh limpar
+      - name: afetadas de um diff só do backend
+        run: bash perfis/stack/web-python-ts/testes/ci/projeto-minimo.sh afetadas
+      - name: saídas para versionar (ronda 2 do P19-CI)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: saidas-perfil-web
+          path: /tmp/saidas-perfil-web
+          if-no-files-found: warn
+
+  # P25b (ADR-0020): a matriz de prova por stack. Uma entrada por pasta de exemplos/stacks/ (o workflow não nomeia nenhuma stack): a preparação são os
+  # ci_preparacoes dos perfis da proposta (versões fixadas; corridos com `source` para o PATH chegar ao forge e ao executor) e a prova é o
+  # evals/prova-stack.mjs (forge init --sim → doctor → main → lote de 3 tickets → fecho). Linux só (ADR-0007).
+  stacks-da-matriz:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      stacks: ${{ steps.lista.outputs.stacks }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - id: lista
+        run: echo "stacks=$(ls -1 exemplos/stacks | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  prova-stacks:
+    needs: stacks-da-matriz
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: ${{ fromJSON(needs.stacks-da-matriz.outputs.stacks) }}
+    env:
+      STACK: ${{ matrix.stack }}
+      FORGE_MIN_DISCO_GB: '5' # o runner tem ~20 GB livres; as fixtures são mínimas (o mesmo do perfil-web-python-ts)
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: preparação (ci_preparacoes dos perfis) e prova da stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          node evals/prova-stack.mjs "exemplos/stacks/$STACK" --preparacoes > /tmp/preparar.sh
+          echo "::group::preparação"
+          cat /tmp/preparar.sh
+          set -x
+          source /tmp/preparar.sh
+          set +x
+          echo "::endgroup::"
+          node evals/prova-stack.mjs "exemplos/stacks/$STACK" --saidas "/tmp/prova-stack/saidas"
+      - name: saídas reais (as versionadas em perfis/stack/<perfil>/saidas/ vieram daqui)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: prova-stack-${{ matrix.stack }}
+          path: /tmp/prova-stack
+          if-no-files-found: warn
+
+  # P26a (decisões E1–E3 do orquestrador, 09/12): um projeto NOVO pelo forge init e um lote de 2 tickets pelo fluxo inteiro do AGENTS.md instalado
+  # (spec, tickets, implementador por ticket, merge verificado, CI = este job, fecho com achados.md, DORA). Papéis de modelo e GitHub falsos; os
+  # scripts do Forge a sério. A evidência de cada passo (comando, papel, veredito do portão, código, saída) vai no artefacto prova-lote.
+  prova-lote:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      PROVA: /tmp/prova-lote
+      SAIDAS: /tmp/saidas-prova-lote
+      FORGE_MIN_DISCO_GB: '5'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: projeto novo (forge init --perfil web-python-ts), origin bare e gh falso
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs preparar
+      - name: dependências pelo cache-deps e o browser do Playwright
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs deps
+      - name: orquestrador - spec 001 em main, 2 issues, ramo do lote
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs spec
+      - name: implementadores dos 2 tickets (worktree, commits, Ronda 0, push)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs implementar
+      - name: merge verificado do ticket 1 no lote (verde) e draft PR
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs juntar-1
+      - name: merge verificado do ticket 2 no lote (NOVA FALHA de integração, recusado)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs juntar-2
+      - name: o ticket 2 volta ao implementador (ponta do lote, correção, Ronda 0)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs corrigir-2
+      - name: merge verificado do ticket 2 no lote (verde, --lote-pronto)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs juntar-2b
+      - name: fecho do lote (achados.md, contador, verificar, suíte completa 1x)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs fecho
+      - name: lote na principal (ensaio com DORA, merge --no-ff, push, limpeza)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs principal
+      - name: prova (dora.mjs --sem-escrever com o oráculo fechado; fecho-achados verificar)
+        run: node perfis/stack/web-python-ts/testes/ci/prova-lote/prova-lote.mjs prova
+      - name: evidência de cada passo
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: prova-lote
+          path: /tmp/saidas-prova-lote
+          if-no-files-found: warn
+
+  # P26b (emenda §6.4): o forge aterrar num repositório que JÁ EXISTE, de uma stack que não é Python nem TypeScript (Go, com história e CI próprias):
+  # o mapa sem mudar a árvore, o --aplicar sem substituir ficheiros do projeto, o doctor e os testes originais verdes, e um ticket pelo merge
+  # verificado. A evidência de cada passo vai no artefacto prova-aterrar.
+  prova-aterrar:
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 30
+    env:
+      PROVA: /tmp/prova-aterrar
+      SAIDAS: /tmp/saidas-prova-aterrar
+      FORGE_MIN_DISCO_GB: '5'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: '1.22'
+          cache: false
+      - name: repositório Go existente com história própria, origin bare, testes originais verdes (linha de base)
+        run: node evals/prova-aterrar/prova-aterrar.mjs preparar
+      - name: forge aterrar sem --aplicar (só o mapa; a árvore com o .git igual; oráculo do mapa)
+        run: node evals/prova-aterrar/prova-aterrar.mjs mapa
+      - name: forge aterrar --aplicar --sim, forge doctor e os testes originais verdes
+        run: node evals/prova-aterrar/prova-aterrar.mjs aplicar
+      - name: um ticket pelo fluxo instalado (Ronda 0, merge verificado no lote, testes no lote)
+        run: node evals/prova-aterrar/prova-aterrar.mjs ticket
+      - name: evidência de cada passo
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: prova-aterrar
+          path: /tmp/saidas-prova-aterrar
+          if-no-files-found: warn
+
+  # O mesmo em Windows, só com a variável FORGE_CI_WINDOWS=true: a Ubicloud não tem Windows e o runner do GitHub gasta os
+  # minutos do repositório (custo por decidir pelo responsável). Em Windows, o teste corre também no PC de quem desenvolve.
+  instalacao-windows:
+    if: ${{ vars.FORGE_CI_WINDOWS == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: instalação no projeto de rascunho
+        run: node --test nucleo/testes/instalacao-rascunho.test.mjs
+      - name: Claude Code (versão fixada)
+        run: npm install -g @anthropic-ai/claude-code@2.1.337
+      - name: plugin instalado + forge init --sim + forge doctor numa pasta nova
+        run: node evals/prova-plugin.mjs

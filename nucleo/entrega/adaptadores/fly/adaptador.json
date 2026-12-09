@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "nome": "fly",
+  "descricao": "Fly.io: a imagem vai para o registo da Fly e a app passa a ela com flyctl deploy --image. A Fly não tem OIDC para a CI: o token de deploy fica no cofre do GitHub (FLY_API_TOKEN).",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "precisa": {
+    "variaveis": ["FLY_APP"],
+    "segredos": ["FLY_API_TOKEN"]
+  },
+  "imagem": "registry.fly.io/${FLY_APP}",
+  "comandos": {
+    "atual": "flyctl image show --app \"$FLY_APP\" --json 2>/dev/null | jq -r 'if type == \"array\" then .[0] else . end | .Registry + \"/\" + .Repository + \":\" + .Tag' 2>/dev/null || true",
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && flyctl deploy --app \"$FLY_APP\" --image \"$FORGE_ENTREGA_IMAGEM\"",
+    "verificar": "curl -fsS --retry 5 --retry-delay 5 --retry-all-errors \"https://$FLY_APP.fly.dev$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "flyctl deploy --app \"$FLY_APP\" --image \"$FORGE_ENTREGA_ANTERIOR\""
+  }
+}

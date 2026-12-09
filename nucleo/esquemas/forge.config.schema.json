@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "forge.config.schema.json",
+  "title": "forge.config.json: a configuração do Forge num projeto",
+  "description": "O único sítio que diz ao núcleo onde estão as coisas do projeto. Sem caminhos absolutos (ADR-0014): tudo relativo à raiz do repositório.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "projeto", "perfil_stack"],
+  "properties": {
+    "versao": { "const": 1, "x-correcao": "use \"versao\": 1" },
+    "projeto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nome"],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+          "x-correcao": "minúsculas, dígitos e hífen, até 40 caracteres (ex.: \"loja-online\"); serve de prefixo por omissão"
+        }
+      }
+    },
+    "perfil_stack": {
+      "type": ["string", "array"],
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "minItems": 1,
+      "x-correcao": "o nome de uma pasta de perfis/stack/ do Forge (ex.: \"generico\"), ou uma lista com um perfil por pasta: [{ \"perfil\": \"<nome>\", \"pasta\": \"<relativa à raiz, ou .>\", \"variante\": \"<variante>\" }] (ADR-0020, decisão 5)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["perfil", "pasta"],
+        "properties": {
+          "perfil": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "x-correcao": "o nome de uma pasta de perfis/stack/ do Forge" },
+          "pasta": { "type": "string", "pattern": "^(?:\\.|(?![\\\\/])(?![A-Za-z]:)(?!.*\\\\)(?!(?:.*/)?\\.\\.?(?:/|$))[^/]+(?:/[^/]+)*)$", "x-correcao": "a pasta do perfil, relativa à raiz, com / e sem / no fim (ex.: \"web\" ou \"servicos/api\"; a raiz é \".\")" },
+          "variante": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "x-correcao": "uma das variantes do perfil (ex.: a do detetor)" }
+        }
+      }
+    },
+    "modo": {
+      "enum": ["lotes", "direto"],
+      "default": "lotes",
+      "x-correcao": "\"lotes\" (ramo de integração por lote, ADR-0008) ou \"direto\" (cada ticket direto na main)"
+    },
+    "ramos": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "principal": { "type": "string", "pattern": "^[A-Za-z0-9._/-]+$", "default": "main", "x-correcao": "o nome do ramo principal (ex.: \"main\")" },
+        "prefixo_lote": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*-$", "default": "lote-", "x-correcao": "um prefixo que acaba em hífen (ex.: \"lote-\")" }
+      }
+    },
+    "manifesto": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "suites": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+          "default": "forge/suites.json",
+          "x-correcao": "caminho relativo à raiz do repositório, sem \"..\", a acabar em .json (ex.: \"forge/suites.json\")"
+        },
+        "mapa": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+          "default": "forge/mapa-suites.json",
+          "x-correcao": "caminho relativo à raiz do repositório, sem \"..\", a acabar em .json (ex.: \"forge/mapa-suites.json\")"
+        },
+        "falhas": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+          "default": "forge/falhas-conhecidas.json",
+          "x-correcao": "a lista das falhas conhecidas (só encolhe), relativa à raiz do repositório (ex.: \"forge/falhas-conhecidas.json\")"
+        },
+        "windows_sensivel": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+          "default": "forge/windows-sensivel.json",
+          "x-correcao": "a lista dos globs de código sensível ao Windows ({\"globs\": [{\"glob\", \"motivo\"}]}): o merge verificado com o CI só corre o complemento Windows no PC quando a união toca num deles; relativa à raiz (ex.: \"forge/windows-sensivel.json\")"
+        }
+      }
+    },
+    "ci": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "a CI das suítes (P13): {\"workflow\": \".github/workflows/suite.yml\"}",
+      "properties": {
+        "workflow": {
+          "type": "string",
+          "pattern": "^\\.github/workflows/[A-Za-z0-9._-]+\\.ya?ml$",
+          "default": ".github/workflows/suite.yml",
+          "x-correcao": "o workflow da suíte, em .github/workflows/ (ex.: \".github/workflows/suite.yml\"); o merge verificado e o suite-ci despacham-no pelo nome"
+        }
+      }
+    },
+    "compose": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "prefixo": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,29}$",
+          "x-correcao": "minúsculas, dígitos e hífen (ex.: \"loja\"); os projetos compose de teste chamam-se <prefixo>-teste-<worktree>; sem ele, usa projeto.nome"
+        }
+      }
+    },
+    "orquestrador": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "properties": {
+        "nome": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "default": "orquestrador",
+          "x-correcao": "minúsculas, dígitos e hífen; o checkpoint dele é .checkpoints/<nome>.md"
+        }
+      }
+    },
+    "modelos": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "um modelo por papel, confirmado no forge init (ADR-0017)",
+      "properties": {
+        "orquestrador": { "type": "string", "minLength": 1 },
+        "implementador": { "type": "string", "minLength": 1 },
+        "merge": { "type": "string", "minLength": 1 },
+        "revisores": { "type": "string", "minLength": 1 },
+        "observador": { "type": "string", "minLength": 1 }
+      }
+    },
+    "observatorio": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "o observatório opcional (ADR-0010): {\"ligado\": true} instala o agente observador no próximo forge init; {\"issues\": true} deixa-o abrir issues com o rótulo dos achados",
+      "properties": {
+        "ligado": { "type": "boolean", "default": false, "x-correcao": "true ou false (desligado por omissão)" },
+        "issues": { "type": "boolean", "default": false, "x-correcao": "true ou false; só o responsável o liga" }
+      }
+    },
+    "prompts": {
+      "type": "array",
+      "default": [],
+      "uniqueItems": true,
+      "x-correcao": "lista de globs relativos (ex.: [\"app/prompts/**\"]); uma linha mudada aí pede o trailer Prompt-revisto",
+      "items": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$" }
+    },
+    "achados": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "a pasta dos fechos e o rótulo das issues dos achados (regra dos achados do portão, P08)",
+      "properties": {
+        "pasta": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$",
+          "default": ".forge/fechos",
+          "x-correcao": "a pasta dos fecho-<lote>/achados.md, relativa ao checkout principal (comum às worktrees), sem \"..\" (ex.: \".forge/fechos\")"
+        },
+        "rotulo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._:/-]*$",
+          "default": "virar-checagem",
+          "x-correcao": "o rótulo das issues do GitHub com os achados que nenhuma checagem apanhou (ex.: \"virar-checagem\"); letras, dígitos, espaço e . _ : / -"
+        }
+      }
+    },
+    "vigia": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "o vigia de agentes parados (P16): o limite por omissão de cada tipo de agente, usado enquanto as corridas passadas não dão amostras, e o papel do checkpoint do implementador",
+      "properties": {
+        "limites_padrao_s": {
+          "type": "object",
+          "additionalProperties": false,
+          "default": {},
+          "x-correcao": "segundos sem nenhum efeito (commit, push, ficheiro, checkpoint, log) até um agente ser dado por parado, por tipo; inteiros ≥ 60 (ex.: {\"implementador\": 1800})",
+          "properties": {
+            "implementador": { "type": "integer", "minimum": 60, "default": 1800 },
+            "merge": { "type": "integer", "minimum": 60, "default": 1200 },
+            "suite": { "type": "integer", "minimum": 60, "default": 1200 },
+            "revisor": { "type": "integer", "minimum": 60, "default": 1800 }
+          }
+        },
+        "papel_implementador": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "default": "implementador",
+          "x-correcao": "minúsculas, dígitos e hífen; o checkpoint de cada implementador é .checkpoints/<papel>-<tarefa>.md, com <tarefa> a acabar no nome do ramo"
+        }
+      }
+    },
+    "dora": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "as métricas DORA do fecho de cada lote (P15): onde se escrevem e, se houver, a linha de base medida e o preço do minuto de CI",
+      "properties": {
+        "velocidade": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.md$",
+          "default": "docs/agents/velocidade.md",
+          "x-correcao": "o .md onde a secção DORA de cada lote se escreve entre marcadores, relativo à raiz, sem \"..\" (ex.: \"docs/agents/velocidade.md\")"
+        },
+        "pasta": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$",
+          "default": "docs/agents/dora",
+          "x-correcao": "a pasta do <lote>.json de cada fecho, relativa à raiz, sem \"..\" (ex.: \"docs/agents/dora\")"
+        },
+        "linha_de_base": {
+          "type": ["string", "null"],
+          "default": null,
+          "x-correcao": "uma linha com a linha de base MEDIDA do projeto (com a fonte e a data), citada no topo de cada secção; null = nenhuma (nunca um número inventado)"
+        },
+        "preco_min_usd": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "default": null,
+          "x-correcao": "o preço de um minuto de CI em US$, para o custo; null = «sem dados»"
+        }
+      }
+    },
+    "entrega_e2e": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "o registo de entrega do implementador com o campo E2E (P15, ADS #591): a junção ticket → lote recusa sem <pasta>/<ticket>.json com os specs afetados corridos ou \"nao_aplicavel\" com o motivo",
+      "properties": {
+        "ligado": { "type": "boolean", "default": false, "x-correcao": "true liga a exigência (lida na ponta do ticket ou na do destino)" },
+        "pasta": {
+          "type": "string",
+          "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$))[^*?]+$",
+          "default": "entregas",
+          "x-correcao": "a pasta dos registos <ticket>.json, relativa à raiz, sem \"..\" nem globs (ex.: \"entregas\")"
+        },
+        "specs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "default": [], "x-correcao": "globs dos specs E2E, a partir da raiz (ex.: [\"web/e2e/**/*.spec.*\"])" },
+        "apoios": { "type": "array", "items": { "type": "string", "minLength": 1 }, "default": [], "x-correcao": "globs dos ficheiros de apoio que os specs importam; um apoio tocado leva os specs que o importam, direta ou transitivamente (ex.: [\"web/e2e/apoio/**\"])" },
+        "exercita": { "type": "array", "items": { "type": "string", "minLength": 1 }, "default": [], "x-correcao": "globs do que o E2E exercita (o front-end, a configuração e as dependências dele, o backend que ele conduz): tocar num recusa \"nao_aplicavel\" (ex.: [\"web/app/**\", \"web/<manifesto de pacotes>\"])" },
+        "relativo_a": {
+          "type": "string",
+          "pattern": "^$|^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).*/$",
+          "default": "",
+          "x-correcao": "a pasta de onde se escrevem os specs no registo e nas mensagens (o cwd do runner E2E), a acabar em \"/\" (ex.: \"web/\"); \"\" = a raiz"
+        }
+      }
+    },
+    "entrega": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "a entrega em produção (P20, ADR-0009): o adaptador escolhido para este projeto",
+      "properties": {
+        "adaptador": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "default": null,
+          "x-correcao": "o nome de uma pasta de forge/entrega/adaptadores/ ou de entrega/adaptadores/ do projeto (cloud-run, fly, railway, render, vps, outro); null = o do perfil do responsável, senão cloud-run"
+        }
+      }
+    }
+  }
+}

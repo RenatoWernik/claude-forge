@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "php",
+      "variante": "php",
+      "pasta": ".",
+      "evidencias": [
+        "composer.json"
+      ],
+      "avisos": []
+    }
+  ]
+}

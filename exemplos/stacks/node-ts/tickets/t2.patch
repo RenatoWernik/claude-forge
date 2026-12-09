@@ -1,0 +1,20 @@
+diff --git a/src/triplo.mjs b/src/triplo.mjs
+new file mode 100644
+index 0000000..19995f7
+--- /dev/null
++++ b/src/triplo.mjs
+@@ -0,0 +1 @@
++export const triplo = (x) => x * 3;
+diff --git a/testes/triplo.mjs b/testes/triplo.mjs
+new file mode 100644
+index 0000000..4c3f00f
+--- /dev/null
++++ b/testes/triplo.mjs
+@@ -0,0 +1,7 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { triplo } from '../src/triplo.mjs';
++
++test('triplo de dois', () => {
++  assert.equal(triplo(2), 6);
++});

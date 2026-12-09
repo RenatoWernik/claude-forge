@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "dart",
+      "variante": "dart",
+      "pasta": ".",
+      "evidencias": [
+        "pubspec.yaml"
+      ],
+      "avisos": []
+    }
+  ]
+}

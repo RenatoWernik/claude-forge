@@ -1,0 +1,25 @@
+diff --git a/triplo.go b/triplo.go
+new file mode 100644
+index 0000000..17a5cad
+--- /dev/null
++++ b/triplo.go
+@@ -0,0 +1,4 @@
++package prova
++
++// Triplo é a função do ticket.
++func Triplo(x int) int { return x * 3 }
+diff --git a/triplo_test.go b/triplo_test.go
+new file mode 100644
+index 0000000..5de4b89
+--- /dev/null
++++ b/triplo_test.go
+@@ -0,0 +1,9 @@
++package prova
++
++import "testing"
++
++func TestTriplo(t *testing.T) {
++	if got := Triplo(2); got != 6 {
++		t.Fatalf("Triplo(2) = %d, esperado 6", got)
++	}
++}

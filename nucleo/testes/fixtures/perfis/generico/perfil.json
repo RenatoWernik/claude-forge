@@ -1,0 +1,1 @@
+{ "versao": 1, "nome": "generico", "descricao": "fixture do perfil da stack desconhecida (ADR-0020, decisao 6)", "suites": "suites.json", "mapa": "mapa-suites.json", "comandos": { "instalar": null, "testar": null }, "formatos": { "codigo": { "verificado": false } } }

@@ -1,0 +1,6 @@
+=== RUN   TestDobro
+--- PASS: TestDobro (0.00s)
+=== RUN   TestSoma
+--- PASS: TestSoma (0.00s)
+PASS
+ok  	prova/api	0.001s

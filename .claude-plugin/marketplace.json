@@ -1,0 +1,8 @@
+{
+  "name": "forge",
+  "owner": { "name": "forge contributors" },
+  "description": "O Forge v2 como plugin do Claude Code (ADR-0001).",
+  "plugins": [
+    { "name": "forge", "source": "./", "description": "/forge:forge-init e /forge:forge-doctor chamam o CLI bin/forge.mjs.", "category": "development" }
+  ]
+}

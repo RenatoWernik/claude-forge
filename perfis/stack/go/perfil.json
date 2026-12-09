@@ -1,0 +1,66 @@
+{
+  "versao": 1,
+  "nome": "go",
+  "descricao": "Go (módulos e workspaces): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "go.mod",
+      "go.work"
+    ],
+    "ignorar": [
+      "vendor"
+    ]
+  },
+  "comandos": {
+    "go": {
+      "instalar": "go mod download",
+      "testar": "go test -v ./..."
+    }
+  },
+  "formatos": {
+    "go-test": {
+      "tipo": "resumo",
+      "modo": "ocorrencias",
+      "expressoes": [
+        "^\\s*--- (?<passados>PASS):",
+        "^\\s*--- (?<falhados>FAIL):",
+        "^\\s*--- (?<saltados>SKIP):"
+      ],
+      "falha_id": {
+        "expressao": "^\\s*--- FAIL: (?<id>\\S+)",
+        "limpar": []
+      },
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "go"
+  ],
+  "ci_preparacoes": [
+    "curl -fsSL https://go.dev/dl/go1.23.4.linux-amd64.tar.gz -o /tmp/go1.23.4.tgz && sudo mkdir -p /opt/go1.23.4 && sudo tar -C /opt/go1.23.4 --strip-components=1 -xzf /tmp/go1.23.4.tgz",
+    "export PATH=\"/opt/go1.23.4/bin:$PATH\" GOTOOLCHAIN=local",
+    "go version | grep -F 'go1.23.4 '"
+  ],
+  "partilhados": [
+    "**/go.mod",
+    "**/go.sum",
+    "**/go.work",
+    "**/go.work.sum"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.go$"
+    ],
+    "teste": [
+      "_test\\.go$"
+    ],
+    "salto": [
+      "\\bt\\.Skip(?:f|Now)?\\s*\\("
+    ],
+    "supressao": [
+      "//\\s*nolint\\b"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "versao": 1,
+  "nome": "vps",
+  "descricao": "Um servidor próprio com Docker Compose: a imagem vai para o registo do GitHub e, por SSH, o compose da pasta VPS_PASTA passa a ela (a variável FORGE_IMAGEM do compose). A chave SSH e a linha do known_hosts ficam no cofre.",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "permissoes": { "packages": "write" },
+  "precisa": {
+    "variaveis": ["VPS_HOST", "VPS_UTILIZADOR", "VPS_PASTA", "VPS_URL"],
+    "segredos": ["VPS_CHAVE_SSH", "VPS_KNOWN_HOSTS"]
+  },
+  "imagem": "ghcr.io/${GITHUB_REPOSITORY}",
+  "comandos": {
+    "atual": "ssh \"$VPS_UTILIZADOR@$VPS_HOST\" \"cat '$VPS_PASTA/.forge-imagem'\" 2>/dev/null || true",
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && ssh \"$VPS_UTILIZADOR@$VPS_HOST\" \"cd '$VPS_PASTA' && export FORGE_IMAGEM='$FORGE_ENTREGA_IMAGEM' && docker compose pull && docker compose up -d --wait && echo \\\"\\$FORGE_IMAGEM\\\" > .forge-imagem\"",
+    "verificar": "curl -fsS --retry 5 --retry-delay 5 --retry-all-errors \"$VPS_URL$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "ssh \"$VPS_UTILIZADOR@$VPS_HOST\" \"cd '$VPS_PASTA' && export FORGE_IMAGEM='$FORGE_ENTREGA_ANTERIOR' && docker compose pull && docker compose up -d --wait && echo \\\"\\$FORGE_IMAGEM\\\" > .forge-imagem\""
+  }
+}

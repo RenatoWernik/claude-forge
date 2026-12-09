@@ -1,0 +1,21 @@
+{
+  "versao": 1,
+  "nome": "railway",
+  "descricao": "Railway com o serviço configurado (uma vez, pelo utilizador) para a imagem <registo do GitHub>/<repositório>:producao. Publicar = empurrar a imagem com a versão e com a etiqueta producao, e pedir o redeploy. Sem OIDC: o token do projeto fica no cofre (RAILWAY_TOKEN).",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "permissoes": { "packages": "write" },
+  "precisa": {
+    "variaveis": ["RAILWAY_SERVICO", "RAILWAY_URL"],
+    "segredos": ["RAILWAY_TOKEN"]
+  },
+  "imagem": "ghcr.io/${GITHUB_REPOSITORY}",
+  "comandos": {
+    "atual": "docker buildx imagetools inspect \"$FORGE_ENTREGA_REPOSITORIO:producao\" --format '{{.Manifest.Digest}}' 2>/dev/null | sed \"s|^|$FORGE_ENTREGA_REPOSITORIO@|\" || true",
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && docker buildx imagetools create -t \"$FORGE_ENTREGA_REPOSITORIO:producao\" \"$FORGE_ENTREGA_IMAGEM\" && railway redeploy --service \"$RAILWAY_SERVICO\" --yes",
+    "verificar": "curl -fsS --retry 10 --retry-delay 10 --retry-all-errors \"$RAILWAY_URL$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "docker buildx imagetools create -t \"$FORGE_ENTREGA_REPOSITORIO:producao\" \"$FORGE_ENTREGA_ANTERIOR\" && railway redeploy --service \"$RAILWAY_SERVICO\" --yes"
+  }
+}

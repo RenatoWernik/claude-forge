@@ -1,0 +1,110 @@
+{
+  "versao": 1,
+  "nome": "python",
+  "descricao": "Python (pip, uv, poetry): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "pyproject.toml",
+      "requirements*.txt",
+      "setup.py"
+    ],
+    "variantes": [
+      {
+        "nome": "uv",
+        "marcadores": [
+          "uv.lock"
+        ]
+      },
+      {
+        "nome": "poetry",
+        "marcadores": [
+          "poetry.lock"
+        ]
+      },
+      {
+        "nome": "pip",
+        "marcadores": [
+          "requirements*.txt"
+        ]
+      }
+    ],
+    "ignorar": [
+      ".venv",
+      "venv",
+      "__pycache__",
+      ".tox",
+      ".mypy_cache",
+      ".pytest_cache"
+    ]
+  },
+  "comandos": {
+    "uv": {
+      "instalar": "uv sync --frozen",
+      "testar": "uv run pytest -rA"
+    },
+    "poetry": {
+      "instalar": "poetry install --no-interaction",
+      "testar": "poetry run pytest -rA"
+    },
+    "pip": {
+      "instalar": "python3 -m pip install -r requirements.txt",
+      "testar": "python3 -m pytest -rA"
+    }
+  },
+  "formatos": {
+    "pytest": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "(?<passados>\\d+) (?:passed|xpassed)\\b",
+        "(?<falhados>\\d+) failed\\b",
+        "(?<erros>\\d+) errors?\\b",
+        "(?<saltados>\\d+) (?:skipped|xfailed)\\b"
+      ],
+      "linha": "\\d+ (passed|failed|skipped|errors?|xfailed|xpassed)\\b.* in [\\d.]+s",
+      "falha_id": {
+        "expressao": "^(?:FAILED|ERROR) (?<id>\\S.*)$",
+        "limpar": [
+          " - .*$"
+        ]
+      },
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "python3"
+  ],
+  "ci_preparacoes": [
+    "python3.12 -m venv \"$HOME/prova-python3.12\" || { sudo apt-get update -qq && sudo apt-get install -y -qq python3.12-venv && python3.12 -m venv \"$HOME/prova-python3.12\"; }",
+    "export PATH=\"$HOME/prova-python3.12/bin:$PATH\"",
+    "python3 --version | grep -F 'Python 3.12.'"
+  ],
+  "partilhados": [
+    "**/pyproject.toml",
+    "**/requirements*.txt",
+    "**/setup.py",
+    "**/uv.lock",
+    "**/poetry.lock"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.pyi?$"
+    ],
+    "teste": [
+      "(?:^|\\/)(?:test_[^/]*|[^/]*_test|conftest)\\.py$"
+    ],
+    "config_teste": [
+      "(?:^|\\/)(?:pytest\\.ini|pyproject\\.toml|setup\\.cfg|tox\\.ini|\\.coveragerc)$"
+    ],
+    "supressao": [
+      "#\\s*(?:noqa|type:\\s*ignore|pyright:\\s*ignore|pylint:\\s*disable|nosec|pragma:\\s*no cover)\\b"
+    ],
+    "salto": [
+      "\\bpytest\\.(?:mark\\.(?:skip|skipif|xfail)|skip|xfail|importorskip)\\b",
+      "@(?:unittest\\.)?skip(?:If|Unless)?\\b",
+      "\\bself\\.skipTest\\b"
+    ]
+  }
+}

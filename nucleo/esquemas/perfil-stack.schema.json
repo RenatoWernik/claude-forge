@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "perfil-stack.schema.json",
+  "title": "perfil.json de um perfil de stack",
+  "description": "O perfil declara; o núcleo executa (ADR-0004). Todos os caminhos são relativos à pasta do perfil, salvo os de dependencias (lock, manifesto, ligacao), relativos à raiz do repositório.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["versao", "nome", "suites", "mapa"],
+  "properties": {
+    "versao": { "const": 1, "x-correcao": "use \"versao\": 1" },
+    "nome": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "x-correcao": "o nome da pasta do perfil (ex.: \"generico\")" },
+    "descricao": { "type": "string" },
+    "suites": {
+      "type": "string",
+      "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+      "x-correcao": "o manifesto modelo das suítes, relativo à pasta do perfil (ex.: \"suites.json\")"
+    },
+    "mapa": {
+      "type": "string",
+      "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.json$",
+      "x-correcao": "o mapa modelo (globs → grupos e «sempre»), relativo à pasta do perfil (ex.: \"mapa-suites.json\")"
+    },
+    "ambiente": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "compose": { "type": "string", "x-correcao": "o ficheiro compose com o banco de testes" },
+        "servico": { "type": "string", "x-correcao": "o serviço do compose que cria o banco de testes" },
+        "gancho": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.mjs$", "x-correcao": "o .mjs (relativo à pasta do perfil) que exporta ambiente({ raiz, projeto, estado, garantePorta, env }) → { env, problemas }, chamado pelo forge/motor/suite.mjs" },
+        "variaveis_sinteticas": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "x-correcao": "nomes das variáveis que o Forge gera por worktree (valores sintéticos, nunca reais)"
+        }
+      }
+    },
+    "dependencias": {
+      "type": "array",
+      "x-correcao": "as dependências que o forge/motor/cache-deps.mjs instala uma vez por hash do lock; caminhos relativos à RAIZ do repositório",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["tipo", "lock", "ligacao"],
+        "properties": {
+          "tipo": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "x-correcao": "o tipo que o instalador_deps conhece (ex.: \"deps\")" },
+          "lock": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$", "x-correcao": "o lockfile, relativo à raiz (ex.: \"web/<lockfile>\")" },
+          "manifesto": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$", "x-correcao": "o manifesto que o instalador também precisa, relativo à raiz (ex.: \"web/<manifesto de pacotes>\")" },
+          "ligacao": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+$", "x-correcao": "onde a worktree vê a instalação, relativo à raiz (ex.: \"web/<pasta das dependências>\")" },
+          "modo": { "enum": ["ligacao", "copia"], "default": "ligacao", "x-correcao": "\"ligacao\" (junction/symlink para a cache) ou \"copia\" (pasta real na worktree, para builds que resolvem o caminho real)" },
+          "exige": { "type": "array", "items": { "type": "string" }, "x-correcao": "caminhos dentro da instalação dos quais pelo menos um tem de existir para a cache valer (ex.: [\"Scripts/<executável>.exe\", \"bin/<executável>\"])" }
+        }
+      }
+    },
+    "formatos": {
+      "type": "object",
+      "x-correcao": "os formatos de resultado do perfil, por nome: { \"<nome>\": { \"tipo\": \"resumo\", \"modo\": \"ultima|soma|ocorrencias\", \"expressoes\": [\"…(?<passados>\\\\d+)…\"] } } ; opcionais: \"linha\", \"falha_id\": { \"expressao\": \"…(?<id>…)…\", \"limpar\": [] }, \"isolar\": \"<script .mjs>\", \"repetivel\", \"relatorio\", \"id_alvo\", \"verificado\" (booleanos) e \"salto_plataforma\": { \"ficheiros\", \"expressao\", \"flags\", \"alvos\", \"tirar\" } (ADR-0020; validados pelo forge/motor/formatos.mjs)"
+    },
+    "ci_traducoes": {
+      "type": "array",
+      "x-correcao": "as traduções de um comando do cmd.exe para Linux na CI: [{ \"de\": \"<regex>\", \"para\": \"<texto com $1…>\", \"barras\": true }]",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["de", "para"],
+        "properties": { "de": { "type": "string", "minLength": 1 }, "para": { "type": "string" }, "barras": { "type": "boolean" } }
+      }
+    },
+    "partilhados": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "x-correcao": "globs dos ficheiros da stack que pedem a corrida completa no merge verificado (manifestos e lockfiles; ex.: [\"**/<manifesto de pacotes>\"])"
+    },
+    "windows_sensivel": {
+      "type": "array",
+      "x-correcao": "os globs que pedem o complemento local no Windows (#710): [{ \"glob\": \"**/*.ps1\", \"motivo\": \"…\" }]",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["glob", "motivo"],
+        "properties": { "glob": { "type": "string", "minLength": 1 }, "motivo": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "instalador_deps": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.mjs$", "x-correcao": "o .mjs que instala uma dependência: node <instalador> <tipo> <pasta-a-encher> <lock> [manifesto]" },
+    "preflight": { "type": "string", "x-correcao": "módulo .mjs com as verificações do perfil" },
+    "fasquias": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "os marcadores de stack que o floor-guard lê (P19b, ADR-0020): listas de expressões regulares em texto, juntas à base neutra do núcleo",
+      "properties": {
+        "codigo": { "type": "array", "items": { "type": "string" } },
+        "teste": { "type": "array", "items": { "type": "string" } },
+        "config_teste": { "type": "array", "items": { "type": "string" } },
+        "supressao": { "type": "array", "items": { "type": "string" } },
+        "supressao_de_estilo": { "type": "array", "items": { "type": "string" } },
+        "salto": { "type": "array", "items": { "type": "string" } },
+        "salto_permitido": { "type": "array", "items": { "type": "string" } },
+        "salto_config": { "type": "array", "items": { "type": "string" } },
+        "avaliacao_prompt": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "portao_dados": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "os dados de stack das regras do núcleo do portão (P19b): apagar_dados (comandos destrutivos da stack) e ficheiros_teste (o que conta como teste na regra do fix)",
+      "properties": {
+        "apagar_dados": { "type": "array", "items": { "type": "string" } },
+        "ficheiros_teste": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "janelas": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "os dados de stack da checagem das janelas escondidas (#6, forge/portao/janelas-escondidas.mjs): as pastas que a varredura salta e as linguagens da stack que lançam processos",
+      "properties": {
+        "ignorar": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "x-correcao": "nomes de pastas que a varredura salta (as dependências instaladas, as caches e as saídas da stack)" },
+        "linguagens": {
+          "type": "array",
+          "x-correcao": "uma entrada por linguagem da stack que lança processos, além do runtime do Forge",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "ficheiros", "comentario", "chamadas", "escondida", "dica"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "ficheiros": { "type": "string", "minLength": 1, "x-correcao": "expressão regular sobre o caminho dos ficheiros desta linguagem" },
+              "comentario": { "type": "string", "minLength": 1, "x-correcao": "o marcador de comentário de linha (o resto da linha não conta)" },
+              "aspas_triplas": { "type": "boolean", "x-correcao": "true se a linguagem tem textos entre três aspas, que podem ter várias linhas" },
+              "chamadas": { "type": "string", "minLength": 1, "x-correcao": "expressão regular de um lançamento que aceita a opção de esconder a janela; o grupo 1 é o nome e o fim do encontro é o parêntese que abre os argumentos" },
+              "nunca": { "type": "string", "minLength": 1, "x-correcao": "expressão regular, com a mesma forma, de um lançamento que não aceita a opção (é sempre um achado)" },
+              "escondida": { "type": "string", "minLength": 1, "x-correcao": "expressão regular que, nos argumentos da chamada, prova a janela escondida" },
+              "dica": { "type": "string", "minLength": 1, "x-correcao": "o que a mensagem do achado manda juntar" }
+            }
+          }
+        }
+      }
+    },
+    "portao": { "type": "string", "x-correcao": "módulo .mjs com as regras do portão do perfil" },
+    "entrada_fila": { "type": "string", "x-correcao": "módulo .mjs ou .json com as classes baratas da entrada da fila" },
+    "check_ticket": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$)).+\\.mjs$", "x-correcao": "o .mjs dos passos de linguagem do check-ticket, relativo à pasta do perfil: exporta ambiente/migracoes/locks(ctx) → [problemas] e ataques(ctx) → [globs], todos opcionais (ex.: \"check-ticket.mjs\")" },
+    "e2e": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "servidor": { "type": "string" },
+        "comando": { "type": "string" }
+      }
+    },
+    "entrega": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workflow": { "type": "string" },
+        "variavel_ativacao": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" },
+        "saude": { "type": "string", "pattern": "^/", "x-correcao": "o caminho que o teste de fumo pede depois da entrega (ex.: \"/saude\")" },
+        "imagem": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dockerfile"],
+          "x-correcao": "o artefacto da entrega (ADR-0020, decisão 7): { \"dockerfile\": \"<caminho>\", \"contexto\": \"<pasta>\" }, relativos à pasta do perfil no projeto",
+          "properties": { "dockerfile": { "type": "string", "minLength": 1 }, "contexto": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "detecao": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-correcao": "como o detetor reconhece o perfil numa pasta (ADR-0020, decisão 4): marcadores (globs relativos à pasta; basta um), todos (globs; têm de bater todos), contem ([{ ficheiro, expressao }]: um ficheiro cujo texto bate na expressão), variantes ([{ nome, marcadores, contem }] por precedência; a última é a por omissão; sem variantes, a variante é o nome do perfil) e ignorar (pastas que o detetor nunca percorre)",
+      "properties": {
+        "marcadores": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "todos": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "contem": {
+          "type": "array",
+          "items": { "type": "object", "additionalProperties": false, "required": ["ficheiro", "expressao"], "properties": { "ficheiro": { "type": "string", "minLength": 1 }, "expressao": { "type": "string", "minLength": 1 } } }
+        },
+        "variantes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome"],
+            "properties": {
+              "nome": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "marcadores": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+              "contem": {
+                "type": "array",
+                "items": { "type": "object", "additionalProperties": false, "required": ["ficheiro", "expressao"], "properties": { "ficheiro": { "type": "string", "minLength": 1 }, "expressao": { "type": "string", "minLength": 1 } } }
+              }
+            }
+          }
+        },
+        "ignorar": { "type": "array", "items": { "type": "string", "pattern": "^[^\\\\/*?]+$" } }
+      }
+    },
+    "comandos": {
+      "type": "object",
+      "x-correcao": "os comandos por variante: { \"<variante>\": { \"instalar\", \"testar\", \"lint\", \"build\", \"e2e\" } }, cada um texto, lista, { \"posix\", \"windows\" } ou null (por preencher); ausente = não se aplica"
+    },
+    "env": { "type": "object", "x-correcao": "as variáveis por omissão das suítes: { \"NOME\": \"valor\" }" },
+    "ferramentas": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" }, "x-correcao": "os executáveis que o forge doctor procura no PATH (ex.: [\"git\"])" },
+    "ci_preparacoes": { "type": "array", "items": { "type": "string", "minLength": 1 }, "x-correcao": "os passos bash da CI que preparam a stack, com as versões fixadas" }
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "versao": 1,
+  "nome": "web-python-ts",
+  "descricao": "Perfil completo de uma app web com API em Python (pytest, banco Postgres de testes por compose) e front em TypeScript (ESLint, tsc, Playwright). O primeiro perfil completo pelo esquema da ADR-0020: só dados, mais os ganchos da lista fechada.",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "todos": [
+      "backend/requirements-dev.lock",
+      "frontend/package.json"
+    ],
+    "ignorar": [
+      "node_modules",
+      ".next",
+      ".venv",
+      "venv",
+      "__pycache__",
+      ".pytest_cache",
+      "test-results",
+      "playwright-report"
+    ]
+  },
+  "comandos": {
+    "web-python-ts": {
+      "instalar": "node forge/motor/cache-deps.mjs --raiz .",
+      "testar": "node forge/motor/executor.mjs --todas",
+      "lint": "npm --prefix frontend run lint",
+      "build": "npm --prefix frontend run build",
+      "e2e": "npm --prefix frontend run e2e"
+    }
+  },
+  "env": {
+    "FORGE_LIVE": "0",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "ferramentas": [
+    "node",
+    "npm",
+    "python3",
+    "docker"
+  ],
+  "ci_preparacoes": [
+    "python3 -m venv backend/.venv && backend/.venv/bin/python -m pip install -r backend/requirements-dev.lock",
+    "npm --prefix frontend ci --no-audit --no-fund",
+    "cd frontend && npx playwright install --with-deps chromium"
+  ],
+  "ambiente": {
+    "compose": "compose-teste.yml",
+    "servico": "banco-teste",
+    "gancho": "ambiente.mjs",
+    "variaveis_sinteticas": [
+      "FORGE_TEST_SENHA"
+    ]
+  },
+  "dependencias": [
+    {
+      "tipo": "node",
+      "lock": "frontend/package-lock.json",
+      "manifesto": "frontend/package.json",
+      "ligacao": "frontend/node_modules",
+      "modo": "copia"
+    },
+    {
+      "tipo": "python",
+      "lock": "backend/requirements-dev.lock",
+      "ligacao": "backend/.venv",
+      "exige": [
+        "Scripts/python.exe",
+        "bin/python"
+      ]
+    }
+  ],
+  "instalador_deps": "instalar-deps.mjs",
+  "preflight": "preflight.mjs",
+  "formatos": {
+    "pytest": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "linha": "\\d+ (passed|failed|skipped|errors?|xfailed|xpassed)\\b.* in [\\d.]+s",
+      "expressoes": [
+        "(?<passados>\\d+) (?:passed|xpassed)\\b",
+        "(?<falhados>\\d+) failed\\b",
+        "(?<erros>\\d+) errors?\\b",
+        "(?<saltados>\\d+) (?:skipped|xfailed)\\b"
+      ],
+      "falha_id": {
+        "expressao": "^(?:FAILED|ERROR) (?<id>\\S.*)$",
+        "limpar": [
+          " - .*$"
+        ]
+      },
+      "isolar": "isolar-pytest.mjs",
+      "repetivel": true,
+      "id_alvo": true,
+      "salto_plataforma": {
+        "ficheiros": "tests/**/*.py",
+        "expressao": "skip.*(sys\\.platform|os\\.name)\\s*[!=]=?\\s*[\"'](win32|nt)[\"']|pytest\\.skip\\(.*(só Windows|Windows PowerShell)",
+        "flags": "im",
+        "alvos": "tests/",
+        "tirar": [
+          "--junitxml="
+        ]
+      },
+      "verificado": true
+    },
+    "playwright": {
+      "tipo": "resumo",
+      "modo": "soma",
+      "expressoes": [
+        "^\\s*(?<passados>\\d+) (?:passed|flaky)\\b",
+        "^\\s*(?<falhados>\\d+) (?:failed|interrupted)\\b",
+        "^\\s*(?<saltados>\\d+) (?:skipped|did not run)\\b"
+      ],
+      "falha_id": {
+        "expressao": "^\\s+\\d+\\) (?<id>\\[.+?)(?:\\s+─+)?\\s*$",
+        "limpar": [
+          ":\\d+:\\d+"
+        ]
+      },
+      "isolar": "isolar-playwright.mjs",
+      "relatorio": true,
+      "verificado": true
+    }
+  },
+  "ci_traducoes": [
+    {
+      "de": "^cd /d (\\S+) && node_modules\\\\\\.bin\\\\([\\w.-]+)\\.cmd ",
+      "para": "cd $1 && npx $2 ",
+      "barras": true
+    }
+  ],
+  "partilhados": [
+    "**/package.json",
+    "**/package-lock.json",
+    "**/requirements*",
+    "**/pyproject.toml"
+  ],
+  "windows_sensivel": [
+    {
+      "glob": "**/*.ps1",
+      "motivo": "scripts PowerShell"
+    }
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.(?:py|[cm]?[jt]sx?)$"
+    ],
+    "teste": [
+      "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+      "(?:^|\\/)(?:test_[^/]*|conftest)\\.py$"
+    ],
+    "config_teste": [
+      "(?:^|\\/)(?:playwright\\.config\\.[cm]?[jt]s|pytest\\.ini|pyproject\\.toml|setup\\.cfg|\\.coveragerc|(?:vitest|jest)\\.config\\.[cm]?[jt]s|package\\.json)$"
+    ],
+    "supressao": [
+      "#\\s*(?:noqa|type:\\s*ignore|pyright:\\s*ignore|pylint:\\s*disable|nosec|pragma:\\s*no cover)\\b|\\beslint-disable\\b|@ts-(?:ignore|nocheck|expect-error)\\b|\\b(?:istanbul|c8|v8) ignore\\b"
+    ],
+    "supressao_de_estilo": [
+      "#\\s*noqa:\\s*((?:[EW]\\d+|F401|F811)(?:\\s*,\\s*(?:[EW]\\d+|F401|F811))*)(?![\\w,])"
+    ],
+    "salto": [
+      "\\bpytest\\.(?:mark\\.(?:skip|skipif|xfail(?!\\(\\s*strict\\s*=\\s*True))|skip|xfail|importorskip)\\b",
+      "@(?:unittest\\.)?skip(?:If|Unless)?\\b",
+      "\\bself\\.skipTest\\b",
+      "\\b(?:test|it|describe|suite|t)(?:\\.\\w+)*\\.fixme\\s*\\("
+    ],
+    "salto_permitido": [
+      "\\btest\\.skip\\(\\s*(?:\\(\\s*\\{[^}]*\\}\\s*\\)\\s*=>\\s*)?(?:!{0,2}\\s*isMobile|(?:browserName|(?:testInfo\\.)?project\\.name)\\s*[!=]==?\\s*\"\")\\s*[,)]"
+    ],
+    "salto_config": [
+      "--deselect\\b|--ignore[= ]|--grep-invert\\b|--passWithNoTests\\b|--testPathIgnorePatterns\\b|\"-k\"\\s*,\\s*\"not\\b|-k\\s+['\"]?not\\b"
+    ],
+    "avaliacao_prompt": [
+      "(?:^|\\/)test_[^/]*prompt[^/]*\\.py$"
+    ]
+  },
+  "portao_dados": {
+    "apagar_dados": [
+      "^(?:(?:npx|pnpm(?:\\s+exec)?|bunx|yarn)\\s+)?prisma\\s+(?:migrate\\s+reset\\b|db\\s+push\\b.*--(?:force-reset|accept-data-loss)\\b)",
+      "^(?:pnpm|npm|bun|yarn)(?:\\s+(?:-C|--dir|--filter|--prefix)\\s+\\S+)*\\s+(?:run\\s+)?db:(?:reset\\b|push\\b.*--(?:force-reset|accept-data-loss)\\b)"
+    ],
+    "ficheiros_teste": [
+      "\\.(?:test|spec)\\.[cm]?[jt]sx?$",
+      "(^|\\/)eslint\\.config\\.[cm]?js$"
+    ]
+  },
+  "portao": "portao.mjs",
+  "entrada_fila": "entrada-fila.json",
+  "check_ticket": "check-ticket.mjs",
+  "e2e": {
+    "servidor": "e2e-servidor.mjs"
+  },
+  "entrega": {
+    "workflow": ".github/workflows/entrega.yml",
+    "imagem": { "dockerfile": "forge/perfis/web-python-ts/entrega/Dockerfile", "contexto": "backend" },
+    "saude": "/saude"
+  },
+  "janelas": {
+    "ignorar": [
+      "node_modules",
+      ".next",
+      ".venv",
+      "venv",
+      "__pycache__",
+      "site-packages",
+      "test-results"
+    ],
+    "linguagens": [
+      {
+        "nome": "python",
+        "ficheiros": "\\.py$",
+        "comentario": "#",
+        "aspas_triplas": true,
+        "chamadas": "(?<![\\w.])(subprocess\\.(?:run|Popen|call|check_call|check_output|getoutput|getstatusoutput)|asyncio\\.create_subprocess_(?:exec|shell))\\s*\\(",
+        "nunca": "(?<![\\w.])(os\\.(?:system|popen))\\s*\\(",
+        "escondida": "\\bcreationflags\\s*=",
+        "dica": "creationflags=subprocess.CREATE_NO_WINDOW (os.system e os.popen não aceitam a opção: troque por subprocess)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+
+> e2e
+> playwright test
+
+
+Running 3 tests using 1 worker
+
+[1/3] [desktop] › e2e/itens.spec.ts:14:1 › acrescentar um item mostra-o na lista
+[2/3] [desktop] › e2e/itens.spec.ts:22:1 › um item repetido mostra o aviso e não entra duas vezes
+[3/3] [desktop] › e2e/itens.spec.ts:36:1 › mostra «A carregar…» enquanto a lista não chega
+  3 passed (12.2s)

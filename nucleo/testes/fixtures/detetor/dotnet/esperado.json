@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "dotnet",
+      "variante": "dotnet",
+      "pasta": ".",
+      "evidencias": [
+        "App.sln"
+      ],
+      "avisos": []
+    }
+  ]
+}

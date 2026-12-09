@@ -1,0 +1,7 @@
+diff --git a/projeto/frontend/e2e/x.spec.ts b/projeto/frontend/e2e/x.spec.ts
+index 1111111..2222222 100644
+--- a/projeto/frontend/e2e/x.spec.ts
++++ b/projeto/frontend/e2e/x.spec.ts
+@@ -10,2 +10,2 @@
+-await expect(page.locator("[data-x]")).toHaveCount(14, { timeout: 20_000 });
++await expect(page.locator("[data-x]")).toHaveCount(16, { timeout: 20_000 });

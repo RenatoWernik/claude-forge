@@ -1,0 +1,11 @@
+diff --git a/test_falha.py b/test_falha.py
+new file mode 100644
+index 0000000..a7aa39b
+--- /dev/null
++++ b/test_falha.py
+@@ -0,0 +1,5 @@
++from soma import soma
++
++
++def test_soma_errada():
++    assert soma(2, 2) == 5

@@ -1,0 +1,144 @@
+{
+ "config": {
+  "argv": [
+   "C:/Program Files/nodejs/node.exe",
+   "<worktree>/frontend/node_modules/@playwright/test/cli.js",
+   "test"
+  ],
+  "configFile": "<tmp>/pw-c/playwright.config.js",
+  "rootDir": "<tmp>/pw-c",
+  "failOnFlakyTests": false,
+  "forbidOnly": false,
+  "fullyParallel": false,
+  "globalSetup": null,
+  "globalTeardown": null,
+  "globalTimeout": 3000,
+  "grep": {},
+  "grepInvert": null,
+  "maxFailures": 0,
+  "metadata": {
+   "actualWorkers": 1
+  },
+  "preserveOutput": "always",
+  "projects": [
+   {
+    "outputDir": "<tmp>/pw-c/test-results",
+    "repeatEach": 1,
+    "retries": 2,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "id": "",
+    "name": "",
+    "testDir": "<tmp>/pw-c",
+    "testIgnore": [],
+    "testMatch": [
+     "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+    ],
+    "timeout": 60000
+   }
+  ],
+  "filteredProjects": [
+   {
+    "grep": {},
+    "grepInvert": null,
+    "outputDir": "<tmp>/pw-c/test-results",
+    "repeatEach": 1,
+    "retries": 2,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "name": "",
+    "testDir": "<tmp>/pw-c",
+    "snapshotDir": "<tmp>/pw-c",
+    "testIgnore": [],
+    "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+    "timeout": 60000,
+    "use": {},
+    "dependencies": [],
+    "ignoreSnapshots": false,
+    "__projectId": ""
+   }
+  ],
+  "quiet": false,
+  "reporter": [
+   [
+    "json",
+    {
+     "outputFile": "rel.json"
+    }
+   ]
+  ],
+  "reportSlowTests": {
+   "max": 5,
+   "threshold": 300000
+  },
+  "shard": null,
+  "tags": [],
+  "updateSnapshots": "default",
+  "updateSourceMethod": "patch",
+  "version": "1.64.1",
+  "workers": 6,
+  "webServer": null
+ },
+ "suites": [
+  {
+   "title": "x.spec.js",
+   "file": "x.spec.js",
+   "column": 0,
+   "line": 0,
+   "specs": [
+    {
+     "title": "lento e falha",
+     "ok": true,
+     "tags": [],
+     "tests": [
+      {
+       "timeout": 60000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "",
+       "projectName": "",
+       "results": [
+        {
+         "workerIndex": 0,
+         "parallelIndex": 0,
+         "status": "skipped",
+         "duration": 0,
+         "errors": [],
+         "stdout": [],
+         "stderr": [],
+         "retry": 0,
+         "startTime": "2026-11-12T22:41:27.780Z",
+         "annotations": [],
+         "attachments": []
+        }
+       ],
+       "status": "skipped"
+      }
+     ],
+     "id": "a552be56ec154d461f2c-bf2e86d1ff60642d73ae",
+     "file": "x.spec.js",
+     "line": 1,
+     "column": 56
+    }
+   ]
+  }
+ ],
+ "errors": [
+  {
+   "message": "\u001b[31mTimed out waiting 3s for the test suite to run\u001b[39m"
+  },
+  {
+   "message": "\u001b[31mTimed out waiting 3s for the teardown for test suite to run\u001b[39m"
+  }
+ ],
+ "stats": {
+  "startTime": "2026-11-12T22:41:27.024Z",
+  "duration": 3002.346,
+  "expected": 0,
+  "skipped": 1,
+  "unexpected": 0,
+  "flaky": 0
+ }
+}

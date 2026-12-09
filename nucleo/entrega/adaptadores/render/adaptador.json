@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "nome": "render",
+  "descricao": "Render com um serviço que corre uma imagem: a imagem vai para o registo do GitHub e o deploy hook do serviço (no cofre: é uma URL com chave) recebe-a pelo parâmetro imgURL. Sem OIDC.",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "permissoes": { "packages": "write" },
+  "precisa": {
+    "variaveis": ["RENDER_URL"],
+    "segredos": ["RENDER_DEPLOY_HOOK"]
+  },
+  "imagem": "ghcr.io/${GITHUB_REPOSITORY}",
+  "comandos": {
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && curl -fsS -X POST \"$RENDER_DEPLOY_HOOK&imgURL=$(printf %s \"$FORGE_ENTREGA_IMAGEM\" | jq -sRr @uri)\" > /dev/null",
+    "verificar": "sleep 60 && curl -fsS --retry 10 --retry-delay 15 --retry-all-errors \"$RENDER_URL$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "curl -fsS -X POST \"$RENDER_DEPLOY_HOOK&imgURL=$(printf %s \"$FORGE_ENTREGA_ANTERIOR\" | jq -sRr @uri)\" > /dev/null"
+  }
+}

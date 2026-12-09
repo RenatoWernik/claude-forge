@@ -1,0 +1,18 @@
+{
+  "versao": 1,
+  "paralelo": 2,
+  "vagas_globais": 2,
+  "carga_sensivel": 1,
+  "orcamento_s": 1800,
+  "prepara": "{comandos.instalar}",
+  "suites": [
+    {
+      "nome": "testes",
+      "grupo": "principal",
+      "tipo": "comando",
+      "comando": "{comandos.testar}",
+      "formato": "dotnet-test",
+      "limite_s": 900
+    }
+  ]
+}

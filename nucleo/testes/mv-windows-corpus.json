@@ -1,0 +1,33 @@
+{
+  "descricao": "ADS #710: corpus fechado de uniões de ficheiros de um merge com o veredito do complemento Windows, sobre uma lista sintética com a mesma forma da do SC (cujos caminhos são do perfil dele: P19). `windows: true` = tem de correr no PC; false = só no CI.",
+  "lista": {
+    "globs": [
+      { "glob": "**/*.ps1", "motivo": "scripts PowerShell" },
+      { "glob": "**/*.cmd", "motivo": "shims .cmd" },
+      { "glob": "**/*.bat", "motivo": "ficheiros de lote" },
+      { "glob": "forge/**", "motivo": "executor e merge verificado: lançam e matam processos" },
+      { "glob": "tools/**", "motivo": "ganchos e ferramentas do PC" },
+      { "glob": "api/requirements*", "motivo": "locks de Python: rodas do Windows" },
+      { "glob": "api/app/adaptadores/web/**", "motivo": "erro de DNS só no Windows" },
+      { "glob": "api/app/imagem/**", "motivo": "os.replace sobre uma pasta" },
+      { "glob": "api/tests/test_imagem_caos.py", "motivo": "teste só-Windows" }
+    ]
+  },
+  "casos": [
+    { "nome": "executor do PC", "ficheiros": ["forge/motor/executor.mjs"], "windows": true },
+    { "nome": "script PowerShell", "ficheiros": ["scripts/suite.ps1"], "windows": true },
+    { "nome": "ps1 fora de forge/", "ficheiros": ["tools/gh.ps1"], "windows": true },
+    { "nome": "shim .cmd", "ficheiros": ["web/node_modules/.bin/x.cmd"], "windows": true },
+    { "nome": "adaptador web", "ficheiros": ["api/app/adaptadores/web/seguro.py"], "windows": true },
+    { "nome": "imagem (os.replace)", "ficheiros": ["api/app/imagem/arquivos.py"], "windows": true },
+    { "nome": "teste só Windows listado", "ficheiros": ["api/tests/test_imagem_caos.py"], "windows": true },
+    { "nome": "lock do Python", "ficheiros": ["api/requirements.lock"], "windows": true },
+    { "nome": "misto: docs + código sensível", "ficheiros": ["docs/decisoes.md", "web/app/page.tsx", "api/app/imagem/service.py"], "windows": true },
+    { "nome": "só documentação", "ficheiros": ["docs/decisoes.md", "specs/039-x/spec.md"], "windows": false },
+    { "nome": "só front-end", "ficheiros": ["web/app/page.tsx", "web/lib/x.ts"], "windows": false },
+    { "nome": "backend de negócio", "ficheiros": ["api/app/vendas/service.py", "api/migrations/0100_x.sql"], "windows": false },
+    { "nome": "teste de backend que corre no Linux", "ficheiros": ["api/tests/test_vendas.py"], "windows": false },
+    { "nome": "CI e docs", "ficheiros": [".github/workflows/suite.yml", "docs/modulos/testes.md"], "windows": false },
+    { "nome": "união vazia", "ficheiros": [], "windows": false }
+  ]
+}

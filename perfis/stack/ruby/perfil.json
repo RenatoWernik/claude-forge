@@ -1,0 +1,66 @@
+{
+  "versao": 1,
+  "nome": "ruby",
+  "descricao": "Ruby (Bundler): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "Gemfile"
+    ],
+    "ignorar": [
+      "vendor",
+      ".bundle"
+    ]
+  },
+  "comandos": {
+    "ruby": {
+      "instalar": "bundle install",
+      "testar": "bundle exec rspec"
+    }
+  },
+  "formatos": {
+    "rspec": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "(?<total>\\d+) examples?, (?<falhados>\\d+) failures?(?:, (?<saltados>\\d+) pending)?"
+      ],
+      "linha": "^\\d+ examples?, \\d+ failures?",
+      "falha_id": {
+        "expressao": "^rspec (?<id>\\S+)",
+        "limpar": []
+      },
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "ruby",
+    "bundle"
+  ],
+  "ci_preparacoes": [
+    "ruby -v 2>/dev/null | grep -qF 'ruby 3.2.' || { sudo apt-get update -qq && sudo apt-get install -y -qq ruby3.2 ruby3.2-dev; }",
+    "sudo gem install bundler -v 2.5.23 --no-document",
+    "export BUNDLE_PATH=\"$HOME/prova-bundle\" BUNDLER_VERSION=2.5.23",
+    "ruby -v | grep -F 'ruby 3.2.' && bundle -v | grep -F '2.5.23'"
+  ],
+  "partilhados": [
+    "**/Gemfile",
+    "**/Gemfile.lock",
+    "**/*.gemspec"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.rb$"
+    ],
+    "teste": [
+      "(?:_spec|_test)\\.rb$"
+    ],
+    "salto": [
+      "\\b(?:xit|xdescribe|skip|pending)\\b"
+    ],
+    "supressao": [
+      "#\\s*rubocop:disable\\b"
+    ]
+  }
+}

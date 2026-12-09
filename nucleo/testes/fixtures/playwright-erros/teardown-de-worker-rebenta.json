@@ -1,0 +1,148 @@
+{
+ "config": {
+  "argv": [
+   "C:/Program Files/nodejs/node.exe",
+   "<worktree>/frontend/node_modules/@playwright/test/cli.js",
+   "test"
+  ],
+  "configFile": "<tmp>/pw-d/playwright.config.js",
+  "rootDir": "<tmp>/pw-d",
+  "failOnFlakyTests": false,
+  "forbidOnly": false,
+  "fullyParallel": false,
+  "globalSetup": null,
+  "globalTeardown": null,
+  "globalTimeout": 0,
+  "grep": {},
+  "grepInvert": null,
+  "maxFailures": 0,
+  "metadata": {
+   "actualWorkers": 1
+  },
+  "preserveOutput": "always",
+  "projects": [
+   {
+    "outputDir": "<tmp>/pw-d/test-results",
+    "repeatEach": 1,
+    "retries": 2,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "id": "",
+    "name": "",
+    "testDir": "<tmp>/pw-d",
+    "testIgnore": [],
+    "testMatch": [
+     "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+    ],
+    "timeout": 30000
+   }
+  ],
+  "filteredProjects": [
+   {
+    "grep": {},
+    "grepInvert": null,
+    "outputDir": "<tmp>/pw-d/test-results",
+    "repeatEach": 1,
+    "retries": 2,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "name": "",
+    "testDir": "<tmp>/pw-d",
+    "snapshotDir": "<tmp>/pw-d",
+    "testIgnore": [],
+    "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+    "timeout": 30000,
+    "use": {},
+    "dependencies": [],
+    "ignoreSnapshots": false,
+    "__projectId": ""
+   }
+  ],
+  "quiet": false,
+  "reporter": [
+   [
+    "json",
+    {
+     "outputFile": "rel.json"
+    }
+   ]
+  ],
+  "reportSlowTests": {
+   "max": 5,
+   "threshold": 300000
+  },
+  "shard": null,
+  "tags": [],
+  "updateSnapshots": "default",
+  "updateSourceMethod": "patch",
+  "version": "1.64.1",
+  "workers": 6,
+  "webServer": null
+ },
+ "suites": [
+  {
+   "title": "x.spec.js",
+   "file": "x.spec.js",
+   "column": 0,
+   "line": 0,
+   "specs": [
+    {
+     "title": "usa o recurso",
+     "ok": true,
+     "tags": [],
+     "tests": [
+      {
+       "timeout": 30000,
+       "annotations": [],
+       "expectedStatus": "passed",
+       "projectId": "",
+       "projectName": "",
+       "results": [
+        {
+         "workerIndex": 0,
+         "parallelIndex": 0,
+         "status": "passed",
+         "duration": 9,
+         "errors": [],
+         "stdout": [],
+         "stderr": [],
+         "retry": 0,
+         "startTime": "2026-11-12T22:41:31.766Z",
+         "annotations": [],
+         "attachments": []
+        }
+       ],
+       "status": "expected"
+      }
+     ],
+     "id": "a552be56ec154d461f2c-5715e5b97e6af696fa3c",
+     "file": "x.spec.js",
+     "line": 3,
+     "column": 1
+    }
+   ]
+  }
+ ],
+ "errors": [
+  {
+   "message": "Error: teardown do worker rebentou\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nx.spec.js:3:1 › usa o recurso",
+   "stack": "Error: teardown do worker rebentou\n\n\u001b[31mFailed worker ran 1 test:\u001b[39m\nx.spec.js:3:1 › usa o recurso\n    at Object.base.test.extend.recurso.scope (<tmp>/pw-d/x.spec.js:2:84)",
+   "location": {
+    "file": "<tmp>/pw-d/x.spec.js",
+    "column": 84,
+    "line": 2
+   },
+   "snippet": "\u001b[90m   at \u001b[39mx.spec.js:2\n\n  1 | ﻿const base = require('@playwright/test');\n> 2 | const test = base.test.extend({ recurso: [async ({}, use) => { await use(1); throw new Error('teardown do worker rebentou'); }, { scope: 'worker' }] });\n    |                                                                                    ^\n  3 | test('usa o recurso', ({ recurso }) => { base.expect(recurso).toBe(1); });\n  4 |"
+  }
+ ],
+ "stats": {
+  "startTime": "2026-11-12T22:41:31.018Z",
+  "duration": 835.0100000000001,
+  "expected": 1,
+  "skipped": 0,
+  "unexpected": 0,
+  "flaky": 0
+ }
+}

@@ -1,0 +1,146 @@
+# Suíte do projeto na CI (Forge, pacote P13; porta do suite.yml do ADS): as unidades do manifesto das suítes em paralelo, em Linux, fora do PC.
+# A lista de unidades sai do próprio manifesto (forge/motor/ci-matriz.mjs): um job por unidade, o MESMO comando passado para Linux. As unidades só
+# locais ficam de fora com o motivo no campo `so_local` do manifesto e aparecem no resumo.
+# Runner (ADR-0007): a variável do repositório FORGE_RUNNER (ex.: o runner mais barato que passe, de um fornecedor externo); sem ela, o runner normal
+# do GitHub, que num repositório privado gasta os minutos pagos da conta (o forge doctor avisa quando a variável falta). O input `runner` do disparo à mão mede outro tipo sem editar o ficheiro; `ci_runner` no manifesto põe uma unidade num tipo maior.
+# Um PR vindo de um fork corre sempre no ubuntu-latest, nunca no runner do input, do manifesto ou de FORGE_RUNNER: código de fora não usa o runner pago.
+# Segredos: nenhum real. Os de teste (ambiente.variaveis_sinteticas do perfil de stack) geram-se aleatórios em cada job; só o GITHUB_TOKEN do Actions.
+# A preparação de cada unidade (dependências, banco de testes) é o `ci_preparar` do manifesto (comandos em `ci_preparacoes`).
+# Disparos: à mão (com unidades opcionais; é assim que o merge verificado e o suite-ci a despacham), push num ramo de lote e PR para a principal.
+# Nunca em cada push de ticket (custo).
+name: suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      unidades:
+        description: 'Unidades separadas por vírgula (ex.: tipos,backend-01); vazio = todas'
+        required: false
+        default: ''
+      runner:
+        description: 'Runner só desta corrida (vazio = vars.FORGE_RUNNER, ou o do GitHub)'
+        required: false
+        default: ''
+      alvos:
+        description: 'JSON dos ficheiros de teste escolhidos (forge/motor/testes-ci.mjs): {"ficheiros":["api/tests/x::t","web/e2e/z.spec"]}; vazio = nenhum; `{}` = só as `unidades` (o testes-ci manda sempre `alvos`, para o grupo de concorrência ser único por run). Sem `unidades`, corre só estes'
+        required: false
+        default: ''
+  push:
+    branches: ['{{config:ramos.prefixo_lote}}*']
+  pull_request:
+    branches: ['{{config:ramos.principal}}']
+
+# uma corrida nova do mesmo ramo cancela a anterior; os disparos com `alvos` (os testes de um implementador, vários seguidos no mesmo ramo) nunca se
+# cancelam entre si
+concurrency:
+  group: suite-${{ github.ref }}${{ github.event.inputs.alvos != '' && format('-alvos-{0}', github.run_id) || '' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  matriz:
+    name: matriz
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      matriz: ${{ steps.m.outputs.matriz }}
+      fora: ${{ steps.m.outputs.fora }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - id: m
+        env:
+          UNIDADES: ${{ github.event.inputs.unidades }}
+          ALVOS: ${{ github.event.inputs.alvos }}
+        run: node forge/motor/ci-matriz.mjs --unidades "$UNIDADES" --alvos "$ALVOS"
+
+  unidade:
+    name: 'unidade: ${{ matrix.nome }}'
+    needs: matriz
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || matrix.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.matriz.outputs.matriz) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0  # as afetadas e os testes de migração leem commits e ramos antigos
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Segredos de teste (sintéticos, gerados neste job)
+        if: matrix.sinteticas != ''
+        env:
+          NOMES: ${{ matrix.sinteticas }}
+        run: |
+          for n in $NOMES; do
+            v=$(openssl rand -hex 24)
+            echo "::add-mask::$v"
+            echo "$n=$v" >> "$GITHUB_ENV"
+          done
+
+      - name: Preparação da unidade (ci_preparar do manifesto)
+        if: matrix.preparar != ''
+        env:
+          PREPARAR: ${{ matrix.preparar }}
+        run: bash -eo pipefail -c "$PREPARAR"
+
+      - name: Ambiente da unidade
+        if: matrix.env != ''
+        env:
+          ENV_UNIDADE: ${{ matrix.env }}
+        run: printf '%s\n' "$ENV_UNIDADE" >> "$GITHUB_ENV"
+
+      # o nome do passo é o da unidade: o forge/motor/mv-ci.mjs só lê o log de um job cujo passo com esse nome correu (senão a unidade volta ao PC);
+      # num job de alvos, a linha `forge-alvos:` diz que ficheiros correram (o runDeCi do forge/motor/mv-ci.mjs)
+      - name: ${{ matrix.nome }}
+        env:
+          CMD: ${{ matrix.cmd }}
+          ALVOS: ${{ matrix.alvos }}
+        run: |
+          echo "+ $CMD"
+          if [ -n "$ALVOS" ]; then echo "forge-alvos: $ALVOS"; fi
+          bash -eo pipefail -c "$CMD"
+        # P19c-2: a suíte de um perfil numa pasta corre nela (o campo `pasta` da suíte no manifesto)
+        working-directory: ${{ matrix.pasta || '.' }}
+
+      - name: Resultados (só se falhar)
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: falha-${{ matrix.nome }}
+          path: .forge/relatorios
+          include-hidden-files: true
+          retention-days: 3
+          if-no-files-found: ignore
+
+  resumo:
+    name: resumo
+    needs: [matriz, unidade]
+    if: always() && needs.matriz.result == 'success'
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || github.event.inputs.runner || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORA: ${{ needs.matriz.outputs.fora }}
+        run: node forge/motor/ci-resumo.mjs
