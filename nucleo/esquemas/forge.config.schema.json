@@ -227,6 +227,30 @@
         }
       }
     },
+    "pre_entrega": {
+      "type": "object",
+      "additionalProperties": false,
+      "default": {},
+      "x-correcao": "as checagens baratas antes da entrega e do merge verificado (forge pre-entrega, v2.1.0): as numerações que dois ramos não podem repetir",
+      "properties": {
+        "numeracoes": {
+          "type": "array",
+          "default": [{ "nome": "decisão", "ficheiro": "docs/agents/decisoes.md", "expressao": "^## (D-\\d+)\\b" }],
+          "x-correcao": "[{ \"nome\", \"pasta\" ou \"ficheiro\", \"expressao\" com um grupo de captura }]: com \"pasta\", o número sai do nome de cada ficheiro direto dela (ex.: { \"nome\": \"migração\", \"pasta\": \"db/migracoes\", \"expressao\": \"^(\\\\d+)_\" }); com \"ficheiro\", de cada linha dele",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nome", "expressao"],
+            "properties": {
+              "nome": { "type": "string", "minLength": 1 },
+              "pasta": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$))[^*?]+$" },
+              "ficheiro": { "type": "string", "pattern": "^(?![\\\\/])(?![A-Za-z]:)(?!(?:.*[\\\\/])?\\.\\.(?:[\\\\/]|$))[^*?]+$" },
+              "expressao": { "type": "string", "minLength": 3 }
+            }
+          }
+        }
+      }
+    },
     "entrega_e2e": {
       "type": "object",
       "additionalProperties": false,

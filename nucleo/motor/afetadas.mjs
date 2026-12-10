@@ -9,7 +9,9 @@
 //   1. um ficheiro de CATÁLOGO (`catalogos` do mapa) dá ainda as suítes dos testes que o leem, de qualquer grupo (ADS #448);
 //   2. o seletor do perfil, quando conhece o ficheiro, dá as suítes finas (ex.: o bloco de testes do ficheiro e os dos testes que o importam);
 //   3. senão, um ficheiro dentro da `raiz` de um grupo dá todas as suítes desse grupo;
-//   4. um ficheiro de uma pasta `neutros` (ex.: forge/) só dá as suítes sem grupo;
+//   4. um ficheiro de uma pasta `neutros` (ex.: forge/) só dá as suítes sem grupo; o registo de entrega do implementador (`<entrega_e2e.pasta>/<ticket>.json`
+//      do forge.config.json, com `entrega_e2e.ligado`) também: é obrigatório em todo o ticket e não é código do projeto (ADS #744: só ele ligava TODAS
+//      as suítes; 5 corridas de um diff só de scripts + o registo, ~1 300 min de CI). Outro ficheiro nessa pasta (aninhado, não .json) segue as regras;
 //   5. um DOCUMENTO (`documentos`: pastas e ficheiros) dá as suítes dos ficheiros que o nomeiam (ADS #478);
 //   6. qualquer outro ficheiro dá TODAS as suítes.
 //   node forge/motor/afetadas.mjs --base <ref> [--raiz <dir>]          diff contra `git merge-base HEAD <ref>`
@@ -17,7 +19,7 @@
 // Imprime, por suíte, a regra e o ficheiro que a trouxeram. Saída: 0; 2 uso ou erro de leitura.
 import { spawnSync } from 'node:child_process';
 import { globSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerConfig } from '../config.mjs';
 import { exigirGanchos } from '../ganchos.mjs';
@@ -79,10 +81,17 @@ export async function preparar(raiz) {
     seletor = mod.criarSeletor({ raiz, suites, mapa });
     for (const c of mapa.catalogos) for (const t of c.leitores) seletor.validarLeitor?.(t);
   }
-  return { raiz, suites, mapa, seletor };
+  return { raiz, suites, mapa, seletor, registoEntrega: eRegistoDeEntrega(config.entrega_e2e) };
 }
 
-export function afetadas(ficheiros, { raiz, suites, mapa, seletor }) {
+// ADS #744: o registo de entrega (`<pasta>/<ticket>.json`, diretamente na pasta; a mesma forma do entrega-e2e.mjs) → (f) => bool; desligado, nenhum
+export function eRegistoDeEntrega(cfg) {
+  if (!cfg?.ligado) return () => false;
+  const pasta = cfg.pasta.replaceAll('\\', '/').replace(/\/+$/, '');
+  return (f) => posix.dirname(f) === pasta && f.endsWith('.json');
+}
+
+export function afetadas(ficheiros, { raiz, suites, mapa, seletor, registoEntrega = () => false }) {
   const nomes = suites.map((s) => s.nome);
   const porque = {};
   const junta = (s, regra, ficheiro) => (porque[s.nome ?? s] ??= []).push({ regra, ficheiro });
@@ -108,6 +117,7 @@ export function afetadas(ficheiros, { raiz, suites, mapa, seletor }) {
   };
   for (const f of ficheiros) for (const c of mapa.catalogos) if (c.ficheiros.includes(f)) for (const t of c.leitores) for (const s of doLeitor(t)) junta(s, `catálogo: lido por ${t}`, f);
   for (const f of ficheiros) {
+    if (registoEntrega(f)) continue; // antes dos grupos: o registo é o mesmo dentro da raiz de um grupo
     const fino = seletor?.suitesDoFicheiro(f);
     const g = grupoDe(f);
     if (fino) for (const x of fino) junta(x.suite, x.regra, x.ficheiro);

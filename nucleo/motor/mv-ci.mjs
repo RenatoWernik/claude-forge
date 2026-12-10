@@ -179,7 +179,7 @@ const segundos = (j) => (j.startedAt && j.completedAt ? Math.max(0, Math.round((
 const PIOR = ['fail', 'limite', 'erro', 'pass'];
 const arg = (argv, n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
 
-export async function executaCi(argv, { direto = null, vigia = null, saida = console.log, gh = ghPadrao, executaLocal, preparaLocal = () => {}, complementoEnv = () => process.env, fluxo = null, forcado = false, dorme = (ms) => new Promise((r) => setTimeout(r, ms)), sondaMs = 30000, arranqueMs = 180000, maxMs = 3 * 3600000 } = {}) {
+export async function executaCi(argv, { direto = null, vigia = null, saida = console.log, gh = ghPadrao, executaLocal, preparaLocal = () => {}, complementoEnv = () => process.env, repeteComplemento = null, fluxo = null, forcado = false, dorme = (ms) => new Promise((r) => setTimeout(r, ms)), sondaMs = 30000, arranqueMs = 180000, maxMs = 3 * 3600000 } = {}) {
   const w = arg(argv, '--raiz'), pedidas = arg(argv, '--suites').split(',').filter(Boolean);
   const FLUXO = fluxoDe(w), nomeFluxo = basename(FLUXO), man = lerConfig(w).manifesto.suites;
   const porNome = new Map(lerProjeto(w).manifesto.suites.map((s) => [s.nome, s])), formatos = formatosDe(w);
@@ -187,7 +187,8 @@ export async function executaCi(argv, { direto = null, vigia = null, saida = con
   const compl = complementosLocais(w, pedidas), emCi = pedidas.filter((n) => !eComplemento(n) && !porNome.get(n)?.so_local);
   if (compl.length) await preparaLocal(w, [...new Set(compl.map((c) => c.base))]); // o PC precisa das dependências e do ambiente de testes para o complemento
   let complementosAcabaram = !compl.length;
-  const complementos = Promise.all(compl.map((c) => correComplemento(w, c, { env: complementoEnv(w, c.suite) }))).finally(() => { complementosAcabaram = true; }); // em paralelo com a CI
+  // em paralelo com a CI; (v2.1.0, L4) um complemento vermelho repete isolados os seus vermelhos (`repeteComplemento`, do merge-verificado) antes de contar
+  const complementos = Promise.all(compl.map((c) => correComplemento(w, c, { env: complementoEnv(w, c.suite) }).then((u) => (repeteComplemento ? repeteComplemento(w, c, u) : u)))).finally(() => { complementosAcabaram = true; });
   const corridas = new Map(); // suite → unidade com o resultado da CI
   let ci = null;
 

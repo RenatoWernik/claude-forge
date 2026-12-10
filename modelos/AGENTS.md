@@ -83,6 +83,10 @@ Regras e o que as impõe. Uma regra com «só texto» é a próxima candidata a 
 | Segredos de teste fora do commit | pre-commit `forge/hooks-git/segredos-no-commit.mjs` |
 | `git merge` direto num ramo de lote | portão, regra `merge-em-lote` |
 | Lote atrás do principal, ou ticket sem registo de entrega E2E, não entra | merge verificado (saída 2; recusa da junção) |
+| Antes de entregar, as recusas baratas (principal por juntar, floor-guard, registo de entrega e a idade do `ci_run`, ponta do lote, conflito, numerações repetidas em `pre_entrega.numeracoes` contra o principal e todos os lotes abertos) | `node forge/motor/pre-entrega.mjs <ramo> <lote>` (saída 1 com a lista inteira), exigido pelo agente `desenvolvedor`; o merge verificado corre-as primeiro (saída 2), menos a ponta do lote e o conflito, que vê na sua junção (saída 1) |
+| Um merge de cada vez; um ticket recusado volta à fila com um commit novo no ramo; o principal entra em cada lote aberto depois de cada avanço | `node forge/motor/fila.mjs corre` (`forge fila`): um só corredor por repositório (um segundo sai 5), estado em `.forge/fila/estado.json` e log em `.forge/fila/fila.log` |
+| Um vermelho do complemento Windows que passa isolado é intermitente, nunca NOVA FALHA | merge verificado (repete-o isolado até 2 vezes; `FORGE_REPETIR=0` desliga) |
+| O registo de entrega não liga todas as suítes afetadas | `forge/motor/afetadas.mjs` (conta como pasta neutra) |
 | Testes no ambiente de testes próprio do perfil de stack, nunca no da preview | preflight do perfil (saída 4; o preflight do perfil pode barrar aí o ambiente da preview); uma falha de ambiente nova vira verificação lá |
 | Uma suíte de cada vez na máquina | vagas do executor; `forge/motor/suite.mjs` saída 5; `forge/motor/lotes-prontos.mjs verificar` |
 | Trabalhos pesados dentro do `pesados_max` do perfil do responsável | `node forge/motor/guarda-recursos.mjs` mede a folga da máquina antes de cada um; a contagem contra o `pesados_max` é só texto |

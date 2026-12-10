@@ -36,7 +36,19 @@ export function validarConfig(config) {
   if (p.length) throw new ErroConfig(p.map((x) => `forge.config.json: perfil_stack: ${x}`).join('\n'));
   const c = comPadroes(ESQUEMA_CONFIG, config);
   c.compose.prefixo ??= c.projeto.nome;
+  const n = problemasDasNumeracoes(c.pre_entrega.numeracoes);
+  if (n.length) throw new ErroConfig(n.map((x) => `forge.config.json: pre_entrega.numeracoes${x}`).join('\n'));
   return c;
+}
+
+// v2.1.0 (pre-entrega): cada regra tem exatamente um de pasta/ficheiro e uma expressão que compila, com um grupo de captura (o número)
+function problemasDasNumeracoes(regras) {
+  const r = [];
+  regras.forEach((x, i) => {
+    if (('pasta' in x) === ('ficheiro' in x)) r.push(`[${i}]: tem de ter exatamente um de "pasta" ou "ficheiro". Correção: "pasta" para os nomes dos ficheiros dela, "ficheiro" para as linhas dele`);
+    try { if (!/\((?!\?)|\(\?<[A-Za-z]/.test(x.expressao)) throw new Error('sem grupo de captura'); new RegExp(x.expressao, 'm'); } catch (e) { r.push(`[${i}].expressao: ${e.message}. Correção: uma expressão regular com um grupo de captura à volta do número`); }
+  });
+  return r;
 }
 
 // P19c-2: uma pasta por entrada; o mesmo perfil não se repete numa pasta dentro de outra (o workspace tem a raiz na raiz: ADR-0020, decisão 4)

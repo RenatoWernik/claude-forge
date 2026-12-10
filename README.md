@@ -16,6 +16,12 @@ idea → spec (Spec Kit) → tickets in a dependency graph → one fresh impleme
 
 The verified merge joins each ticket into its batch in a throwaway worktree and runs only the suites affected by either side. It refuses a new failure (printed as NOVA FALHA): a red test only counts as pre-existing if it is on the destination's known-failures list or also fails there.
 
+Since v2.1.0 the wait between a refusal and the next green run is code too:
+
+- `forge pre-entrega <ramo> <lote>` lists, in seconds, every refusal the verified merge would give that needs no suite: the principal branch not yet in the batch, a lowered test bar, the delivery record (and a CI run older than the code), the batch tip not merged, a conflict, and numbers reused across open batches (decisions by default, migrations when you configure `pre_entrega.numeracoes`). The developer agent delivers only with exit 0.
+- `forge fila` is the merge queue: one runner per repository, one merge at a time. A refused ticket goes back to the queue by itself when its branch gets a new commit. After the principal branch moves, the runner merges it into every open batch through the same verified merge.
+- The delivery record no longer selects every suite, and a red test in the Windows complement is retried in isolation (up to 2 times) before it counts as a failure, in any test format the stack profile can isolate.
+
 The gate is a PreToolUse hook. Before each command or edit an agent makes, it checks it against 13 rules plus the stack profile's own, then lets it through or blocks it with the reason. It blocks, for example, deleting databases, killing processes by name, skipping git hooks, throwing away uncommitted work and, on a push, lowering a test's bar without declaring it.
 
 Continuity warns at 85% of the context and asks for the checkpoint and the handoff at 90%. A new session resumes without asking. A watcher judges each agent by its effects (commits, files, checkpoints); the status text the agent writes does not count.
@@ -43,7 +49,7 @@ claude plugin install forge@forge --scope user
 
 Then, in your project, run `/forge:forge-init` (new project) or `/forge:forge-aterrar` (existing repository). The skill shows the proposal (the stack profile and one model per role), writes only after your yes and finishes with `/forge:forge-doctor`. Requirements and the CLI are under [Install](#install), and what v2.0 does not do yet under [What v2.0 does not do](#what-v20-does-not-do).
 
-**Status: v2.0.3.** MIT license ([`LICENSE`](LICENSE)); third-party credits are in [`NOTICE.md`](NOTICE.md). Public repository: [RenatoWernik/claude-forge](https://github.com/RenatoWernik/claude-forge), exported from the private development repository with a fresh, clean history (ADR-0018). What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
+**Status: v2.1.0.** MIT license ([`LICENSE`](LICENSE)); third-party credits are in [`NOTICE.md`](NOTICE.md). Public repository: [RenatoWernik/claude-forge](https://github.com/RenatoWernik/claude-forge), exported from the private development repository with a fresh, clean history (ADR-0018). What changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## How it works
 
@@ -100,6 +106,10 @@ node bin/forge.mjs doctor <pasta> [--catalogo <pasta>]
 node bin/forge.mjs sync-hooks <pasta>
 node bin/forge.mjs memoria --plano
 node bin/forge.mjs memoria --aplicar --raiz <pasta>
+node bin/forge.mjs fila poe <ramo> <lote> [--lote-pronto] [--raiz <pasta>]
+node bin/forge.mjs fila corre [--uma] [--intervalo <s>] [--raiz <pasta>]
+node bin/forge.mjs fila estado [--raiz <pasta>]
+node bin/forge.mjs pre-entrega <ramo> <lote> [--raiz <pasta>]
 ```
 
 Exit codes: 0 done (warnings do not change it); 1 something missing, a conflict or an error, always with the fix; 2 wrong usage or a proposal waiting for confirmation.

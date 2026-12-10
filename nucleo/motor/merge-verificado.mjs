@@ -50,6 +50,7 @@ import { preflight as preflightCompleto } from './preflight.mjs';
 import { desfazLigacoes } from './limpar-testes.mjs';
 import { casa, comSensiveisDoPerfil, decideWindows, lerLista } from './mv-windows.mjs';
 import { PACOTE, carregaSeams } from './mv-seams.mjs';
+import { colisoes, problemasDaEntrega } from './pre-entrega.mjs';
 import { avaliaFloorGuard, commitsDe, relatorioFloorGuard } from '../portao/floor-guard.mjs';
 import { fasquiasDoProjeto } from '../portao/fasquias.mjs';
 import { issuesVirarChecagem, pastaDosFechos, problemasDeFecho } from '../portao/regras/achados.mjs';
@@ -233,9 +234,12 @@ export function vermelhos(w, resultado) {
     const s = manifesto.get(baseDe(u.suite)) ?? {}, formato = u.formato ?? (s.tipo === 'node-test' ? 'tap' : s.formato);
     const ler = (rel) => { const f = rel ? join(w, rel) : ''; return f && existsSync(f) ? readFileSync(f, 'utf8') : ''; };
     const texto = ler(u.tap), err = ler(u.tap ? `${u.tap}.err` : ''), falhados = u.fail ?? 0;
-    const ids = u.estado === 'pass' ? [`unidade:${u.suite}`] : falhasDeSaida({ formato, nome: u.suite }, texto, formatos);
+    const intermitentes = new Set((u.flakies ?? []).map((f) => f.teste)); // L4: um vermelho que passou isolado é INTERMITENTE, nunca NOVA FALHA
+    const lidos = u.estado === 'pass' ? [`unidade:${u.suite}`] : falhasDeSaida({ formato, nome: u.suite }, texto, formatos);
+    const ids = lidos.filter((i) => !intermitentes.has(i));
+    if (!ids.length) ids.push(`unidade:${u.suite}`);
     // o executor contou mais vermelhos do que os ids lidos (saída cortada): o que sobra fica no id da unidade, que só a lista absolve
-    if (formatos[formato]?.tipo === 'resumo' && ids.length < falhados && !ids.includes(`unidade:${u.suite}`)) ids.push(`unidade:${u.suite}`);
+    if (formatos[formato]?.tipo === 'resumo' && lidos.length < falhados && !ids.includes(`unidade:${u.suite}`)) ids.push(`unidade:${u.suite}`);
     fora.push({ suite: u.suite, estado: u.estado, falhados, ids, texto: err ? `${texto}\n--- stderr ---\n${err}` : texto, tap: u.tap });
   }
   return fora;
@@ -257,7 +261,7 @@ function guardaLogs(raiz, w, id, rotulo) {
 }
 
 // ADS #460: nenhum lote recebe trabalho novo com a principal atrasada. A origin/<principal> atualiza-se primeiro e falha fechada (sem rede, nada).
-function exigeMainNoLote(raiz, o, A, B, R) {
+export function exigeMainNoLote(raiz, o, A, B, R) {
   if (!R.eLote(o.destino)) return;
   const f = git(raiz, 'fetch', '-q', 'origin', R.principal);
   if (f.status !== 0) throw new Uso(`${o.destino} é um lote e não consegui atualizar ${R.MAIN} (${(f.stderr || f.stdout).trim().split('\n')[0]}): sem a principal mais recente o lote não recebe nada; repita com rede`);
@@ -331,19 +335,21 @@ const IDS_COM_PROJETO = /^\[(.+?)\] › (.+?) › (.+)$/; // `[projeto] › fich
 function formatosDe(w) { try { return lerFormatos(w); } catch { return { formatos: {}, pasta: null }; } }
 // A linha de comando da PRÓPRIA unidade, restrita ao id; null se o formato não deixa isolar. tap: --test-name-pattern ANTES dos ficheiros; um formato `resumo`:
 // o gancho `isolar` do perfil (um script: { comando, id } na entrada, { comando } ou null na saída, em JSON).
-export function comandoIsolado(w, nomeSuite, id) {
-  const s = manifestoDe(w).get(nomeSuite), formato = s?.tipo === 'node-test' ? 'tap' : s?.formato, c = s?.comando;
-  if (formato === 'tap' && Array.isArray(c) && id.includes('::')) {
+// `comando` (v2.1.0, L4): a linha de outra unidade com as regras desta suíte (o complemento Windows `<x>@windows`, que corre na raiz da worktree)
+export function comandoIsolado(w, nomeSuite, id, comando = null) {
+  const s = manifestoDe(w).get(nomeSuite), formato = s?.tipo === 'node-test' ? 'tap' : s?.formato, c = comando ?? s?.comando;
+  const cwd = comando ? w : cwdDe(w, s?.pasta);
+  if (formato === 'tap' && Array.isArray(c) && c.includes('--test') && id.includes('::')) {
     const titulo = id.slice(id.indexOf('::') + 2).split(' > ').pop(), args = [...c.slice(1)];
     args.splice(args.indexOf('--test') + 1, 0, '--test-name-pattern', `^${escapaRegex(titulo)}$`);
-    return { comando: [c[0], ...args], suite: s, formato, titulo, cwd: cwdDe(w, s.pasta) };
+    return { comando: [c[0], ...args], suite: s, formato, titulo, cwd };
   }
   const { formatos, pasta } = s && formato !== 'tap' && formato !== 'codigo' ? formatosDe(w) : { formatos: {} }, d = formatos[formato];
   if (!d?.isolar || c === undefined) return null;
   const r = spawnSync(process.execPath, [join(d.dir ?? pasta, d.isolar)], { cwd: w, input: JSON.stringify({ comando: c, id }), encoding: 'utf8', windowsHide: true, timeout: 60000 });
   let o = null;
   try { o = r.status === 0 ? JSON.parse(r.stdout) : null; } catch { o = null; }
-  return o?.comando ? { comando: o.comando, suite: s, formato, cwd: cwdDe(w, s.pasta) } : null;
+  return o?.comando ? { comando: o.comando, suite: s, formato, cwd } : null;
 }
 // o ambiente que o executor dá a uma unidade: o do processo + `env` do manifesto e da suíte (`@real` = o do processo), sem os tokens do gh
 export function envIsolado(w, suite) {
@@ -357,8 +363,8 @@ export function envIsolado(w, suite) {
   return env;
 }
 // passou isolado? Um erro, um limite ou um formato sem comando contam como «não passou»
-export function isolarPadrao(w, nomeSuite, id) {
-  const c = comandoIsolado(w, nomeSuite, id);
+export function isolarPadrao(w, nomeSuite, id, comando = null) {
+  const c = comandoIsolado(w, nomeSuite, id, comando);
   if (!c) return false;
   const env = envIsolado(w, c.suite);
   let l;
@@ -371,6 +377,39 @@ export function isolarPadrao(w, nomeSuite, id) {
 export async function passaIsolado3(w, nomeSuite, id, isolar = isolarPadrao) {
   for (let i = 0; i < 3; i++) if (!(await isolar(w, nomeSuite, id))) return false;
   return true;
+}
+
+// v2.1.0, L4 (porta do ADS #745, generalizada): o complemento Windows (`<x>@windows`, que corre no PC ao lado da CI) repete isolados, até 2 vezes, os seus
+// testes vermelhos antes de os dar como falha, como o executor faz pelo gancho `repetidor` (ADS #452, #719); em QUALQUER formato que se isole (tap, ou um
+// formato do perfil com `isolar`), pelo mesmo comandoIsolado do CARGA, sobre a linha do complemento. Caso de origem (ADS, 09/12, R1, R8, R16): 74 min de
+// recusas falsas, cada uma por UM teste do complemento que depois passou 3× isolado. Passou numa repetição → FLAKY (issue `flaky`), fora das NOVAS; falhou
+// nas 3 tentativas → continua vermelho. Um vermelho ao nível da unidade (nada lido) nunca se repete. FORGE_REPETIR=0 desliga (como no executor).
+// → a unidade (a mesma, ou verde com `flakies` se todos passaram; com `flakies` e vermelha se algum falhou sempre)
+export const REPETIR_MAX = 5;
+export async function repeteComplemento(w, c, u, { isolar = isolarPadrao, registaFlaky = registarFlaky, saida = () => {}, env = process.env } = {}) {
+  if (u.estado !== 'fail' || env.FORGE_REPETIR === '0') return u;
+  let texto = ''; try { texto = readFileSync(join(w, u.tap), 'utf8'); } catch { return u; }
+  const ids = falhasDeSaida({ formato: u.formato, nome: u.suite }, texto, formatosDe(w).formatos);
+  if (ids.some((i) => i.startsWith('unidade:')) || !comandoIsolado(w, c.base, ids[0], c.comando)) return u;
+  // muitos vermelhos não são intermitência (os casos de origem eram UM teste cada): sem repetição, para não prender a máquina de merge com 2 corridas por teste
+  if (ids.length > REPETIR_MAX) { saida(`merge-verificado: complemento ${c.nome}: ${ids.length} vermelhos (> ${REPETIR_MAX}): não se repetem isolados`); return u; }
+  const passaram = [];
+  for (const id of ids) {
+    for (let k = 1; k < TENTATIVAS; k++) if (await isolar(w, c.base, id, c.comando)) { passaram.push({ id, tentativa: k + 1 }); break; }
+  }
+  if (!passaram.length) return u;
+  const flakies = [];
+  const regista = (p, estado, numero) => flakies.push({ estado, numero: numero ?? '?', tentativa: p.tentativa, teste: p.id });
+  const entradas = passaram.map((p) => ({ ...partesDoId(p.id), log: `COMPLEMENTO ${c.nome} (merge verificado): falhou e passou isolado à tentativa ${p.tentativa} de ${TENTATIVAS}.\n${texto.slice(-3000)}`, p }));
+  const deEntrada = (f) => entradas.find((e) => e === f || (e.ficheiro === f.ficheiro && e.titulo === f.titulo))?.p;
+  const vistos = new Set();
+  try {
+    registaFlaky(entradas, { aviso: (m) => saida(`  ${m}`), registo: (f, r) => { const p = deEntrada(f); if (p && !vistos.has(p)) { vistos.add(p); regista(p, r.estado, r.numero); } } });
+  } catch (e) { saida(`  flaky não registado: ${e.message}`); }
+  for (const p of passaram) if (!vistos.has(p)) regista(p, 'sem-issue', null); // o gh falhou: à vista, nunca em silêncio
+  const todos = passaram.length === ids.length;
+  saida(`merge-verificado: complemento ${c.nome}: ${passaram.length} de ${ids.length} vermelho(s) passaram isolados (intermitentes)${todos ? '; o complemento fica verde' : ''}`);
+  return { ...u, ...(todos ? { estado: 'pass', pass: (u.pass ?? 0) + (u.fail ?? 0), fail: 0 } : {}), flakies: [...(u.flakies ?? []), ...flakies] };
 }
 export function partesDoId(id) {
   const pw = IDS_COM_PROJETO.exec(id);
@@ -459,7 +498,7 @@ async function verifica(o, raiz, { saida = (l) => console.log(l), isolar = isola
   if (recusa) throw new Uso(recusa);
   if (o.grupo) { // ADS #550 (P12): cada corrida do grupo é uma corrida normal sobre o commit do grupo
     const verificar = (ref, extra = {}) => mergeVerificado([ref, o.destino, ...o.resto], { saida, isolar, registaFlaky, executar, ci, entrada, seams, preflight, gh, cadeadoTomado: true, ...extra });
-    const preChecks = (t) => { try { exigeLimiaresRevistos(raiz, { origem: t, destino: o.destino }, saida, R); exigeEntregaE2E(raiz, { origem: t, destino: o.destino }, R, { entrega: s.entrega, gh }); return null; } catch (e) { if (e instanceof Uso) return e.message; throw e; } };
+    const preChecks = (t) => { try { exigeLimiaresRevistos(raiz, { origem: t, destino: o.destino }, saida, R); exigeEntregaE2E(raiz, { origem: t, destino: o.destino }, R, { entrega: s.entrega, gh }); const c = colisoes(raiz, { origem: t, destino: o.destino }, R); return c.length ? c.join('\n') : null; } catch (e) { if (e instanceof Uso) return e.message; throw e; } };
     return s.grupo.emGrupo({ raiz, destino: o.destino, tickets: o.tickets, aplicar: o.aplicar, eTicket: (r) => !R.eLote(r) && !R.ePrincipal(r) }, { verificar, preChecks, saida, lerProva: s.grupo.lerProvaDe(pastaProva(raiz)),
       intermitencia: ({ ids, grupo }) => { // ADS #612: o grupo reprovou e as duas metades passaram → flaky
         const testes = ids.filter((i) => !i.startsWith('unidade:'));
@@ -500,15 +539,17 @@ async function verifica(o, raiz, { saida = (l) => console.log(l), isolar = isola
   };
   const fluxoCi = usaCi ? o.ciFluxo ?? s.ci.fluxoDaMain(raiz) : null;
   const executarEf = usaCi ? async (a, p) => {
-    try { return await s.ci.executaCi(a, { ...ci, ...p, executaLocal: local, forcado: o.modo === 'ci', fluxo: fluxoCi, complementoEnv: (w, su) => envIsolado(w, su), preparaLocal: (w, ss) => prepara(w, ss) }); }
+    try { return await s.ci.executaCi(a, { ...ci, ...p, executaLocal: local, forcado: o.modo === 'ci', fluxo: fluxoCi, complementoEnv: (w, su) => envIsolado(w, su), preparaLocal: (w, ss) => prepara(w, ss),
+      repeteComplemento: (w, c, u) => repeteComplemento(w, c, u, { isolar, registaFlaky, saida }) }); }
     catch (e) { throw e instanceof s.ci.CiIndisponivel ? new Uso(`--ci: ${e.message}`) : e; }
   } : local;
   if (o.lotePronto) { try { s.lotes.lerEstado(raiz); } catch (e) { throw new Uso(e.message); } } // um estado ilegível falha já, antes das horas de testes
   if (git(raiz, 'merge-base', '--is-ancestor', B, A).status === 0) { saida(`merge-verificado: ${o.origem} já está contida em ${o.destino}: nada a verificar`); return 0; }
   exigeFechoDoLote(raiz, o, R, gh);
-  exigeMainNoLote(raiz, o, A, B, R);
-  exigeLimiaresRevistos(raiz, o, saida, R);
-  exigeEntregaE2E(raiz, o, R, { entrega: s.entrega, gh });
+  // v2.1.0 (L2): as checagens baratas são as do pre-entrega.mjs (o mesmo que o implementador corre antes de entregar), todas de uma vez, antes de qualquer
+  // worktree; sem a ponta do lote (o lote avança enquanto o ticket espera) nem o merge-tree (o conflito vê-se já a seguir, com a prova)
+  const pre = problemasDaEntrega(raiz, o, { R, A, B, saida, entrega: s.entrega, gh, pontaDoLote: false, conflito: false });
+  if (pre.length) throw new Uso(pre.join('\n'));
   const uniao = uniaoDeFicheiros(raiz, A, B), dirs = [];
   const prova = { origem: { ref: o.origem, sha: B }, destino: { ref: o.destino, sha: A }, uniao, suites: [], falhas: [], conflitos: [], commit_verificado: null };
   const grava = (codigo) => gravaProva(raiz, id, prova, codigo, inicio);

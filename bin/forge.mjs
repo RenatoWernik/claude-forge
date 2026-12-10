@@ -34,7 +34,7 @@ import { estadoDoItem, instalarCamadas } from '../nucleo/camadas.mjs';
 import { skillsDoProjeto } from '../nucleo/skills.mjs';
 import { compila as compilaFasquias, fasquiasDoProjeto } from '../nucleo/portao/fasquias.mjs';
 
-export const VERSAO_FORGE = '2.0.3';
+export const VERSAO_FORGE = '2.1.0';
 const RAIZ_FORGE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NUCLEO = join(RAIZ_FORGE, 'nucleo');
 const MODELOS = join(RAIZ_FORGE, 'modelos');
@@ -962,7 +962,9 @@ export function avisoDoRunner(pasta, config, { gh = ghPadrao } = {}) {
 
 export const USO = 'uso: forge.mjs init <pasta> [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--sim] [--modelo <papel>=<modelo>]... [--catalogo <pasta>] [--forcar-hooks]\n'
   + '     forge.mjs doctor <pasta> [--catalogo <pasta>] | forge.mjs sync-hooks [<pasta>] | forge.mjs memoria --plano|--aplicar [--raiz <pasta>]\n'
-  + '     forge.mjs aterrar <pasta> [--aplicar] [--sim] [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>]... [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n';
+  + '     forge.mjs aterrar <pasta> [--aplicar] [--sim] [--nome <nome>] [--perfil <nome>[@<pasta>]]... [--modelo <papel>=<modelo>]... [--catalogo <pasta>]... [--transcricoes <pasta>] [--juntar-hooks] [--forcar-hooks]\n'
+  + '     forge.mjs fila poe <ramo> <lote> [--lote-pronto] [--raiz <pasta>] | forge.mjs fila corre [--uma] [--intervalo <s>] [--raiz <pasta>] | forge.mjs fila estado [--raiz <pasta>]\n'
+  + '     forge.mjs pre-entrega <ramo> <lote> [--raiz <pasta>]\n';
 
 // As opções do init e do doctor (o que vem depois da pasta) → { opcoes } ou { mau: <o argumento recusado> }.
 export function lerOpcoes(comando, resto) {
@@ -993,6 +995,9 @@ export function main(argv, opcoesDoMain = {}) {
   // P22: forge aterrar (bin/aterrar.mjs; assíncrono, como o memoria); os injetáveis dos testes passam tal e qual
   if (argv[0] === 'aterrar') return import('./aterrar.mjs').then((m) => m.main(argv.slice(1), { ...opcoesDoMain, escrever, erro }));
   if (argv[0] === 'memoria') return memoria(argv.slice(1), { escrever: (t) => escrever(t + '\n') }); // assíncrono: devolve a promessa do código
+  // v2.1.0: a fila de merges (L1) e a pré-entrega (L2), do núcleo; assíncronos, como o memoria
+  if (argv[0] === 'fila') return import('../nucleo/motor/fila.mjs').then((m) => m.main(argv.slice(1), { escrever, erro }));
+  if (argv[0] === 'pre-entrega') return import('../nucleo/motor/pre-entrega.mjs').then((m) => m.main(argv.slice(1), { escrever, erro, ...(gh && { gh }) }));
   if (argv[0] === 'sync-hooks' && argv.length <= 2 && !argv[1]?.startsWith('--')) return syncHooks(['--raiz', resolve(argv[1] ?? '.')], { escrever, erro });
   const [comando, pasta, ...resto] = argv;
   if (!['init', 'doctor'].includes(comando) || !pasta || pasta.startsWith('--')) {

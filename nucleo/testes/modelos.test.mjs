@@ -35,7 +35,7 @@ const MDS = FICHEIROS.filter((f) => f.endsWith('.md'));
 
 // ---- 1. citações (oráculo em apoio/oraculos-de-texto.mjs, partilhado com os guias e o observador) --------------------------------
 test('o oráculo das citações lê o bin/forge.mjs real e apanha o que não existe', () => {
-  assert.deepEqual([...COMANDOS].sort(), ['aterrar', 'doctor', 'init', 'memoria', 'sync-hooks']); // P21: o subcomando sync-hooks; P22: o aterrar
+  assert.deepEqual([...COMANDOS].sort(), ['aterrar', 'doctor', 'fila', 'init', 'memoria', 'pre-entrega', 'sync-hooks']); // P21: o subcomando sync-hooks; P22: o aterrar; v2.1.0: a fila e a pre-entrega
   assert.deepEqual(GERADOS, ['VERSAO', 'MANIFESTO.json']);
   assert.deepEqual(problemasDeCitacao('`node forge/continuidade/checkpoint.mjs "x"`, `forge memoria`, `forge/VERSAO`, `.forge/lotes-prontos.json`'), []);
   for (const [texto, esperado] of [

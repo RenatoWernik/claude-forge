@@ -13,6 +13,8 @@ import { join, relative } from 'node:path';
 import { USO as USO_FORGE, lerOpcoes as opcoesForge, main } from '../../bin/forge.mjs';
 import { USO as USO_ATERRAR, lerOpcoes as opcoesAterrar } from '../../bin/aterrar.mjs';
 import { USO as USO_MEMORIA, lerOpcoes as opcoesMemoria } from '../memoria/memoria.mjs';
+import { lerArgs as argsFila } from '../motor/fila.mjs';
+import { lerArgs as argsPreEntrega } from '../motor/pre-entrega.mjs';
 import { COMANDOS, RAIZ } from './apoio/oraculos-de-texto.mjs';
 
 const ler = (...p) => readFileSync(join(RAIZ, ...p), 'utf8');
@@ -40,8 +42,11 @@ const ACEITA = {
   memoria: (args) => opcoesMemoria(args) !== null,
   // o sync-hooks só aceita a pasta: com uma opção, o main sai 2 antes de correr o que quer que seja
   'sync-hooks': (args) => main(['sync-hooks', TMP, ...args], { escrever: () => {}, erro: () => {} }) !== 2,
+  // v2.1.0: a fila aceita a opção se um dos seus subcomandos a aceita; a pré-entrega, depois do ramo e do lote
+  fila: (args) => [['poe', 'r', 'l'], ['corre'], ['estado']].some((c) => argsFila([...c, ...args]) !== null),
+  'pre-entrega': (args) => argsPreEntrega(['r', 'l', ...args]) !== null,
 };
-const VALOR = { '--perfil': 'rascunho', '--modelo': 'merge=m1' };
+const VALOR = { '--perfil': 'rascunho', '--modelo': 'merge=m1', '--intervalo': '30' };
 const aceita = (comando, opcao) => ACEITA[comando]([opcao]) || ACEITA[comando]([opcao, VALOR[opcao] ?? 'x']);
 
 const FONTES_CLI = [['bin', 'forge.mjs'], ['bin', 'aterrar.mjs'], ['nucleo', 'memoria', 'memoria.mjs']];
@@ -53,8 +58,8 @@ const CANDIDATAS = [...new Set([
 ])].sort();
 
 test('oráculo 1: em cada texto de uso, cada subcomando nomeia exatamente as opções que o parser dele aceita', () => {
-  assert.deepEqual(Object.keys(usoPorComando(USO_FORGE)).sort(), ['aterrar', 'doctor', 'init', 'memoria', 'sync-hooks'], 'o USO do bin/forge.mjs cobre os cinco comandos');
-  assert.deepEqual(Object.keys(usoPorComando(README_CLI)).sort(), ['aterrar', 'doctor', 'init', 'memoria', 'sync-hooks'], 'o README cobre os cinco comandos');
+  assert.deepEqual(Object.keys(usoPorComando(USO_FORGE)).sort(), ['aterrar', 'doctor', 'fila', 'init', 'memoria', 'pre-entrega', 'sync-hooks'], 'o USO do bin/forge.mjs cobre os sete comandos');
+  assert.deepEqual(Object.keys(usoPorComando(README_CLI)).sort(), ['aterrar', 'doctor', 'fila', 'init', 'memoria', 'pre-entrega', 'sync-hooks'], 'o README cobre os sete comandos');
   const problemas = [];
   for (const [onde, texto] of USOS) {
     for (const [comando, nomeadas] of Object.entries(usoPorComando(texto))) {

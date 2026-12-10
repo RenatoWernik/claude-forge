@@ -1,6 +1,6 @@
 {
   "name": "forge",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "description": "Forge v2: instala num projeto o método de fábrica de software (spec, tickets, implementador por ticket, merge verificado, CI, fecho de lote). As skills só chamam o CLI bin/forge.mjs (ADR-0001). Projeto da comunidade, não oficial, sem ligação à Anthropic.",
   "license": "MIT",
   "homepage": "https://github.com/RenatoWernik/claude-forge",
