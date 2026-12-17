@@ -1,0 +1,14 @@
+{
+  "propostas": [
+    {
+      "perfil": "node-ts",
+      "variante": "pnpm",
+      "pasta": ".",
+      "evidencias": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "avisos": []
+    }
+  ]
+}

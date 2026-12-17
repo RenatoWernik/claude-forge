@@ -1,0 +1,20 @@
+diff --git a/web/src/dobro.mjs b/web/src/dobro.mjs
+new file mode 100644
+index 0000000..991b093
+--- /dev/null
++++ b/web/src/dobro.mjs
+@@ -0,0 +1 @@
++export const dobro = (x) => x * 2;
+diff --git a/web/testes/dobro.mjs b/web/testes/dobro.mjs
+new file mode 100644
+index 0000000..f2a94a7
+--- /dev/null
++++ b/web/testes/dobro.mjs
+@@ -0,0 +1,7 @@
++import { test } from 'node:test';
++import assert from 'node:assert/strict';
++import { dobro } from '../src/dobro.mjs';
++
++test('dobro de três', () => {
++  assert.equal(dobro(3), 6);
++});

@@ -1,0 +1,32 @@
+{
+  "propostas": [
+    {
+      "perfil": "go",
+      "variante": "go",
+      "pasta": "api",
+      "evidencias": [
+        "api/go.mod"
+      ],
+      "avisos": []
+    },
+    {
+      "perfil": "python",
+      "variante": "pip",
+      "pasta": "scripts",
+      "evidencias": [
+        "scripts/requirements.txt"
+      ],
+      "avisos": []
+    },
+    {
+      "perfil": "node-ts",
+      "variante": "npm",
+      "pasta": "web",
+      "evidencias": [
+        "web/package-lock.json",
+        "web/package.json"
+      ],
+      "avisos": []
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "versao": 1,
+  "nome": "php",
+  "descricao": "PHP (Composer): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "composer.json"
+    ],
+    "ignorar": [
+      "vendor"
+    ]
+  },
+  "comandos": {
+    "php": {
+      "instalar": "composer install --no-interaction",
+      "testar": "vendor/bin/phpunit"
+    }
+  },
+  "formatos": {
+    "phpunit": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "^OK \\((?<passados>\\d+) tests?",
+        "Tests: (?<total>\\d+)",
+        "Failures: (?<falhados>\\d+)",
+        "Errors: (?<erros>\\d+)",
+        "Skipped: (?<saltados>\\d+)"
+      ],
+      "linha": "^(?:OK \\(\\d+ tests?|Tests: \\d+)",
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "php",
+    "composer"
+  ],
+  "ci_acoes": [
+    { "uses": "shivammathur/setup-php", "with": { "php-version": "8.3", "extensions": "mbstring, dom, xmlwriter", "tools": "composer:2.8.4", "coverage": "none" } }
+  ],
+  "ci_preparacoes": [
+    "php -r 'exit(extension_loaded(\"mbstring\") && extension_loaded(\"dom\") && extension_loaded(\"xmlwriter\") ? 0 : 1);'",
+    "php -v | grep -F 'PHP 8.3.' && composer --version | grep -F '2.8.4'"
+  ],
+  "partilhados": [
+    "**/composer.json",
+    "**/composer.lock"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.php$"
+    ],
+    "teste": [
+      "Test\\.php$"
+    ],
+    "salto": [
+      "\\$this->markTestSkipped\\s*\\(|@group\\s+skip\\b"
+    ],
+    "supressao": [
+      "@phpstan-ignore|@psalm-suppress"
+    ]
+  }
+}

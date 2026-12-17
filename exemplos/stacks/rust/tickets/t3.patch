@@ -1,0 +1,10 @@
+diff --git a/tests/falha.rs b/tests/falha.rs
+new file mode 100644
+index 0000000..57207b9
+--- /dev/null
++++ b/tests/falha.rs
+@@ -0,0 +1,4 @@
++#[test]
++fn soma_errada() {
++    assert_eq!(prova::soma(2, 2), 5);
++}

@@ -1,0 +1,90 @@
+{
+  "versao": 1,
+  "nome": "jvm",
+  "descricao": "Java/Kotlin (Maven, Gradle): perfil base do catálogo (ADR-0020). O Gradle fica no formato codigo (sem contagens) até à matriz",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "pom.xml",
+      "build.gradle",
+      "build.gradle.kts",
+      "settings.gradle",
+      "settings.gradle.kts"
+    ],
+    "variantes": [
+      {
+        "nome": "maven",
+        "marcadores": [
+          "pom.xml"
+        ]
+      },
+      {
+        "nome": "gradle",
+        "marcadores": [
+          "build.gradle",
+          "build.gradle.kts",
+          "settings.gradle",
+          "settings.gradle.kts"
+        ]
+      }
+    ],
+    "ignorar": [
+      "target",
+      "build",
+      ".gradle"
+    ]
+  },
+  "comandos": {
+    "maven": {
+      "instalar": "mvn -B -q dependency:go-offline",
+      "testar": "mvn -B test"
+    },
+    "gradle": {
+      "instalar": "gradle --no-daemon -q dependencies",
+      "testar": "gradle --no-daemon test"
+    }
+  },
+  "formatos": {
+    "maven": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "Tests run: (?<total>\\d+), Failures: (?<falhados>\\d+), Errors: (?<erros>\\d+), Skipped: (?<saltados>\\d+)"
+      ],
+      "linha": "^\\[\\w+\\] Tests run: \\d+, Failures: \\d+, Errors: \\d+, Skipped: \\d+\\s*$",
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "java"
+  ],
+  "ci_preparacoes": [
+    "curl -fsSL https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.13%2B11/OpenJDK17U-jdk_x64_linux_hotspot_17.0.13_11.tar.gz -o /tmp/jdk-17.0.13.tgz && sudo mkdir -p /opt/jdk-17.0.13 && sudo tar -C /opt/jdk-17.0.13 --strip-components=1 -xzf /tmp/jdk-17.0.13.tgz",
+    "curl -fsSL https://archive.apache.org/dist/maven/maven-3/3.9.9/binaries/apache-maven-3.9.9-bin.tar.gz -o /tmp/maven-3.9.9.tgz && sudo mkdir -p /opt/maven-3.9.9 && sudo tar -C /opt/maven-3.9.9 --strip-components=1 -xzf /tmp/maven-3.9.9.tgz",
+    "export JAVA_HOME=/opt/jdk-17.0.13 && export PATH=\"/opt/jdk-17.0.13/bin:/opt/maven-3.9.9/bin:$PATH\"",
+    "java -version 2>&1 | grep -F '17.0.13' && mvn -v | grep -F 'Apache Maven 3.9.9'"
+  ],
+  "partilhados": [
+    "**/pom.xml",
+    "**/build.gradle",
+    "**/build.gradle.kts",
+    "**/settings.gradle",
+    "**/settings.gradle.kts",
+    "**/gradle.lockfile"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.(?:java|kts?)$"
+    ],
+    "teste": [
+      "(?:^|\\/)src\\/test\\/"
+    ],
+    "salto": [
+      "@(?:Disabled|Ignore)\\b"
+    ],
+    "supressao": [
+      "@SuppressWarnings\\b"
+    ]
+  }
+}

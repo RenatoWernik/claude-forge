@@ -1,0 +1,51 @@
+{
+  "versao": 1,
+  "nome": "elixir",
+  "descricao": "Elixir (Mix): perfil base do catálogo (ADR-0020); só reconhecido até à matriz",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "mix.exs"
+    ],
+    "ignorar": [
+      "deps",
+      "_build"
+    ]
+  },
+  "comandos": {
+    "elixir": {
+      "instalar": "mix deps.get",
+      "testar": "mix test"
+    }
+  },
+  "formatos": {
+    "exunit": {
+      "tipo": "resumo",
+      "modo": "ultima",
+      "expressoes": [
+        "(?<total>\\d+) tests?, (?<falhados>\\d+) failures?(?:, (?<saltados>\\d+) (?:skipped|excluded))?"
+      ],
+      "linha": "^\\d+ tests?, \\d+ failures?",
+      "verificado": false
+    }
+  },
+  "ferramentas": [
+    "mix"
+  ],
+  "partilhados": [
+    "**/mix.exs",
+    "**/mix.lock"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.exs?$"
+    ],
+    "teste": [
+      "_test\\.exs$"
+    ],
+    "salto": [
+      "@tag\\s+:skip\\b|@moduletag\\s+:skip\\b"
+    ]
+  }
+}

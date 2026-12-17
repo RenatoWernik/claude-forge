@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "jvm",
+      "variante": "maven",
+      "pasta": ".",
+      "evidencias": [
+        "pom.xml"
+      ],
+      "avisos": []
+    }
+  ]
+}

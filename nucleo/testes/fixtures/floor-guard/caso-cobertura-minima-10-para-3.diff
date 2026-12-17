@@ -1,0 +1,15 @@
+diff --git a/projeto/backend/tests/test_propriedades_do_motor.py b/projeto/backend/tests/test_propriedades_do_motor.py
+index 3c3c3c3..4d4d4d4 100644
+--- a/projeto/backend/tests/test_propriedades_do_motor.py
++++ b/projeto/backend/tests/test_propriedades_do_motor.py
+@@ -538,8 +538,8 @@ COBERTURA_MINIMA = {"ciclos_ligados": 100, "subida:executada": 30, "descida:executada": 20,
+                     # 29–55 falhas injetadas, 7–17 segundas e 1–11 terceiras tentativas, 4–31 bloqueios resolvidos e 8–103 reaberturas com facto novo
+                     "falhas_injetadas": 15, "retentativa:2": 3, "retentativa:3": 1, "bloqueio_resolvido": 3, "bloqueio_reaberto_com_facto_novo": 5,
+                     "itens_reativados": 2, "reativado_na_populacao": 20,
+-                    # cenário misto: a corrida de 10 fatias deu por fatia 28 e 34 decisões com o item mau já fechado
+-                    "misto:decisao_com_fechado": 10}
++                    # cenário misto: a corrida das 10 fatias deu 6 a 37 decisões por fatia (fatia 7: 6; fatia 9: 8) com o item mau já fechado
++                    "misto:decisao_com_fechado": 3}
+
+
+ @pytest.mark.lento  # ~8 min com -n 2: só com --lentos; a suíte completa corre-o na unidade `backend-motor`

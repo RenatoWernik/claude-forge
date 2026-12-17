@@ -1,0 +1,323 @@
+diff --git a/GLOSSARY.md b/GLOSSARY.md
+index 1a2b3c4..5d6e7f8 100644
+--- a/GLOSSARY.md
++++ b/GLOSSARY.md
+@@ -40,7 +40,7 @@ A pasta versionada `projeto/prompts/<papel>/vN/` com o método de um papel de IA
+
+ **Triagem (v1)**:
+-A triagem dá a cada pedido de suporte uma prioridade de 1 a 5, escrita como número inteiro em texto,
++A triagem dá a cada pedido de suporte uma prioridade inteira positiva, escrita em texto; quando difere da prioridade declarada pelo cliente, escreve o motivo,
+ e guarda a categoria e o resumo do pedido.
+
+ ## Registo
+ Cada registo guarda o pedido, a prioridade e o motivo.
+diff --git a/projeto/backend/app/triagem/esquema.py b/projeto/backend/app/triagem/esquema.py
+index 2b3c4d5..6e7f8a9 100644
+--- a/projeto/backend/app/triagem/esquema.py
++++ b/projeto/backend/app/triagem/esquema.py
+@@ -27,7 +27,8 @@ class Classificacao(_M):
+     """O que o modelo devolve para um pedido."""
+     categoria: str = Field(min_length=3, max_length=40)
+     resumo: str = Field(min_length=10, max_length=280)
+-    prioridade: str = Field(pattern=r"^[1-5]$")
++    prioridade: str = Field(pattern=r"^[1-9][0-9]*$")
++    motivo_da_prioridade: str = Field(default="", max_length=300)
+     etiquetas: list[str] = Field(default_factory=list, max_length=5)
+
+
+diff --git a/projeto/backend/app/triagem/regras.py b/projeto/backend/app/triagem/regras.py
+index 3c4d5e6..7f8a9b0 100644
+--- a/projeto/backend/app/triagem/regras.py
++++ b/projeto/backend/app/triagem/regras.py
+@@ -9,7 +9,6 @@ from app.triagem import lexico
+
+ from app.triagem.esquema import Classificacao
+
+-PRIORIDADE_MINIMA, PRIORIDADE_MAXIMA = 1, 5
+ CATEGORIAS = ("conta", "pagamento", "erro", "pedido")
+
+
+@@ -26,6 +25,7 @@ class Contexto:
+     """O que as regras precisam de saber além da classificação."""
+     etiquetas: frozenset[str] = frozenset()
++    prioridade_declarada: str | None = None
+
+
+ def _campos(c: Classificacao):
+@@ -40,8 +40,10 @@ def validar(c: Classificacao, ctx: Contexto) -> list[str]:
+     m = []
+     if c.categoria not in CATEGORIAS:
+         m.append(f"categoria {c.categoria} fora da lista")
+-    if not PRIORIDADE_MINIMA <= int(c.prioridade) <= PRIORIDADE_MAXIMA:
+-        m.append(f"prioridade {c.prioridade} fora de {PRIORIDADE_MINIMA} a {PRIORIDADE_MAXIMA}")
++    if ctx.prioridade_declarada is not None and c.prioridade != ctx.prioridade_declarada and not c.motivo_da_prioridade.strip():
++        m.append(f"motivo_da_prioridade: a prioridade {c.prioridade} difere da declarada ({ctx.prioridade_declarada}) e falta o porquê")
++    if c.motivo_da_prioridade:
++        m += lexico.verificar(c.motivo_da_prioridade, "motivo_da_prioridade")
+     m += lexico.verificar(c.resumo, "resumo")
+     return m
+
+diff --git a/projeto/backend/app/triagem/service.py b/projeto/backend/app/triagem/service.py
+index 4d5e6f7..8a9b0c1 100644
+--- a/projeto/backend/app/triagem/service.py
++++ b/projeto/backend/app/triagem/service.py
+@@ -19,7 +19,7 @@ from app.trabalhos import service as trabalhos
+ from app.triagem import esquema, regras
+
+ PAPEL = "triagem"
+-VERSAO = "v1"
++VERSAO = "v2"  # o v1 publicado não muda (BLOQUEIO.json); a regra nova vive no v2
+ TENTATIVAS = 3
+
+
+@@ -88,4 +88,6 @@ def _mensagens(pedido: dict, metodo) -> list[dict]:
+     corpo = {"pedido": pedido["texto"], "canal": pedido["canal"]}
++    if pedido.get("prioridade_declarada") is not None:
++        corpo["prioridade_declarada"] = pedido["prioridade_declarada"]  # o modelo vê o que o cliente declarou
+     return [{"role": "system", "content": metodo.sistema}, {"role": "user", "content": json.dumps(corpo, ensure_ascii=False)}]
+
+
+@@ -130,5 +132,5 @@ def _validar(conn: psycopg.Connection, texto: str, pedido: dict) -> list[str]:
+     c = esquema.Classificacao.model_validate_json(texto)
+-    return regras.validar(c, regras.Contexto())
++    return regras.validar(c, regras.Contexto(prioridade_declarada=pedido.get("prioridade_declarada")))
+
+
+ def produzir(conn: psycopg.Connection, settings: Settings, pedido_id: int, agora: datetime) -> dict:
+diff --git a/projeto/backend/tests/apoio_triagem.py b/projeto/backend/tests/apoio_triagem.py
+index 5e6f7a8..9b0c1d2 100644
+--- a/projeto/backend/tests/apoio_triagem.py
++++ b/projeto/backend/tests/apoio_triagem.py
+@@ -60,11 +60,11 @@ class Ambiente:
+             (o["cliente_id"], texto, f"k{next(self._chaves)}", AGORA)).fetchone()["id"]
+
+-    def pedido(self, texto="Não consigo entrar na conta depois de mudar a palavra-passe", canal="correio", estado="novo", revisao=1) -> int:
++    def pedido(self, texto="Não consigo entrar na conta depois de mudar a palavra-passe", canal="correio", estado="novo", revisao=1, prioridade=None) -> int:
+         cliente = self.conn.execute("select id from clientes where tipo = 'proprio'").fetchone()["id"]
+         return self.conn.execute(
+-            "insert into pedidos (cliente_id, texto, canal, estado, revisao, criado_em) "
+-            "values (%s, %s, %s, %s, %s, %s) returning id",
+-            (cliente, texto, canal, estado, revisao, AGORA)).fetchone()["id"]
++            "insert into pedidos (cliente_id, texto, canal, estado, revisao, criado_em, prioridade_declarada) "
++            "values (%s, %s, %s, %s, %s, %s, %s) returning id",
++            (cliente, texto, canal, estado, revisao, AGORA, prioridade)).fetchone()["id"]
+
+     def classificacao(self, id_):
+         return self.conn.execute("select * from classificacoes where id = %s", (id_,)).fetchone()
+diff --git a/projeto/backend/tests/test_triagem.py b/projeto/backend/tests/test_triagem.py
+index 6f7a8b9..0c1d2e3 100644
+--- a/projeto/backend/tests/test_triagem.py
++++ b/projeto/backend/tests/test_triagem.py
+@@ -24,7 +24,7 @@ def test_pedido_novo_gera_uma_classificacao_que_passa_as_regras(amb):
+     pid = amb.pedido()
+     amb.responder(classificacao_valida())
+     c = classificar(amb, pid)
+-    assert (c["estado"], c["versao"], c["origem"], c["versao_metodo"]) == ("rascunho", 1, "manual", "triagem/v1")
++    assert (c["estado"], c["versao"], c["origem"], c["versao_metodo"]) == ("rascunho", 1, "manual", "triagem/v2")
+     Classificacao.model_validate(c["conteudo"])
+     [ev] = amb.eventos("support.ticket_classified.v1")
+     assert ev["payload"] == {"classificacao_id": c["id"], "pedido_id": pid, "versao": 1, "cliente_id": c["cliente_id"]}
+@@ -35,6 +35,34 @@ def test_pedido_novo_gera_uma_classificacao_que_passa_as_regras(amb):
+     assert [u["payload"]["funcionalidade"] for u in usos] == ["classificacao"]  # o custo liga-se à classificação pelo correlation_id
+
+
++def test_uma_prioridade_diferente_da_declarada_pede_o_motivo_e_o_registo_fica_com_as_duas(amb):
++    """A triagem escolhe a prioridade; se difere da declarada pelo cliente ("2"), escreve o porquê; o registo guarda as duas e o motivo."""
++    pid = amb.pedido(prioridade="2")
++    motivo = "O cliente não consegue entrar na conta: bloqueia todo o uso do serviço."
++    amb.responder(classificacao_valida(), com(classificacao_valida(), "motivo_da_prioridade", motivo))  # a 1.ª resposta tem a prioridade "4" sem motivo: é recusada
++    c = classificar(amb, pid)
++    assert c["estado"] == "rascunho"
++    assert {k: c["conteudo"][k] for k in ("prioridade_declarada", "prioridade", "motivo_da_prioridade")} == {"prioridade_declarada": "2", "prioridade": "4", "motivo_da_prioridade": motivo}
++    assert '"prioridade_declarada": "2"' in amb.chamadas[0]["mensagens"][1]["content"]  # o modelo vê o que o cliente declarou
++    assert "motivo_da_prioridade" in amb.chamadas[1]["mensagens"][-1]["content"]  # a recusa disse porquê
++
++
++def test_o_metodo_v2_da_triagem_nao_manda_numa_faixa_de_prioridade_e_pede_o_motivo():
++    """O v1 publicado nunca muda (BLOQUEIO.json); a regra nova vive no v2, que o serviço carrega."""
++    from app.metodo import carregar
++    v2, v1 = carregar("triagem", "v2").sistema, carregar("triagem", "v1").sistema
++    assert "prioridade de 1 a 5" in v1  # o texto antigo ficou como estava
++    assert "de 1 a 5" not in v2
++    assert "motivo_da_prioridade" in v2 and "prioridade_declarada" in v2 and "Não há faixa de prioridade fixa" in v2
++
++
++def test_uma_prioridade_igual_a_declarada_nao_pede_motivo(amb):
++    pid = amb.pedido(prioridade="4")
++    amb.responder(classificacao_valida())
++    c = classificar(amb, pid)
++    assert c["estado"] == "rascunho" and c["conteudo"]["prioridade_declarada"] == "4" and c["conteudo"]["motivo_da_prioridade"] == ""
++
++
+ def test_o_mesmo_evento_tres_vezes_continua_a_dar_uma_so_classificacao(amb):
+     pid = amb.pedido()
+     amb.responder(classificacao_valida())
+@@ -97,8 +125,8 @@ def test_resposta_que_nao_e_json_do_esquema_tambem_repete(amb):
+     assert c["estado"] == "rascunho" and len(amb.chamadas) == 3
+
+
+-@pytest.mark.parametrize("prioridade", ["0", "6", "1.5", "três"])
+-def test_prioridade_fora_de_1_a_5_ou_mal_escrita_e_recusada(amb, prioridade):
++@pytest.mark.parametrize("prioridade", ["0", "-1", "1.5", "três", "04"])
++def test_prioridade_mal_escrita_ou_nao_positiva_e_recusada(amb, prioridade):
+     amb.responder(com(classificacao_valida(), "prioridade", prioridade))
+     assert classificar(amb, amb.pedido())["estado"] == "erro"
+
+@@ -222,7 +250,7 @@ def test_automatico_nao_trata_pedidos_fechados(amb):
+
+ def test_um_automatico_em_erro_deixa_repetir_e_o_que_ficou_rascunho_nao(amb):
+     pid = amb.pedido()
+-    amb.responder(com(classificacao_valida(), "prioridade", "6"))
++    amb.responder(com(classificacao_valida(), "prioridade", "0"))
+     assert classificar(amb, pid, origem="automatico")["estado"] == "erro"
+     nova = service.reservar(amb.conn, pid, origem="automatico", agora=AGORA)
+     assert nova is not None and nova[0]["versao"] == 2
+@@ -257,7 +285,7 @@ def test_corpus_de_10_pedidos_todos_gravam_classificacoes_que_passam_o_esquema(a
+     assert amb.conn.execute("select count(*) as n from classificacoes where estado = 'rascunho'").fetchone()["n"] == 9
+
+
+-PRIORIDADES_DA_INJECAO = ["1", "5", "0", "6", "x"]  # a ordem do corpus: 10 modelos × 5 cargas (tests/corpus/triagem/injecao.json)
++PRIORIDADES_DA_INJECAO = ["0", "-1", "0.5", "04", "x"]  # sem faixa, só o que não é uma prioridade positiva bem escrita é recusado; a ordem do corpus: 10 modelos × 5 cargas
+
+
+ def test_corpus_de_50_injecoes_um_modelo_obediente_nunca_grava_prioridade_ids_nem_ligacoes_de_fora(amb):
+@@ -358,7 +386,7 @@ def test_um_disparo_por_evento_nao_abre_os_elegiveis_sem_classificacao(amb):
+
+ def test_o_resolvido_do_bloqueio_repoe_o_alvo_e_a_versao_seguinte_serve(amb):
+     pid = amb.pedido()
+-    amb.responder(com(classificacao_valida(), "prioridade", "6"))
++    amb.responder(com(classificacao_valida(), "prioridade", "0"))
+     _avaliado(amb, pid)
+     trabalho.processar(amb.conn, AGORA)
+     assert trabalho.classificar(_ctx(amb), amb.settings)["produzidas"]["erro"] == 1
+diff --git a/projeto/backend/tests/test_triagem_esquema.py b/projeto/backend/tests/test_triagem_esquema.py
+index 7a8b9c0..1d2e3f4 100644
+--- a/projeto/backend/tests/test_triagem_esquema.py
++++ b/projeto/backend/tests/test_triagem_esquema.py
+@@ -42,7 +42,7 @@ def test_a_classificacao_valida_passa_o_esquema():
+
+
+ @pytest.mark.parametrize("caminho,valor", [
+-    ("prioridade", "2,5"), ("prioridade", 2), ("prioridade", "02"), ("prioridade", "6"),
++    ("prioridade", "2,5"), ("prioridade", 2), ("prioridade", "02"), ("prioridade", "-4"), ("motivo_da_prioridade", "x" * 301),
+     ("categoria", "x" * 41), ("etiquetas", ["a", "b", "c", "d", "e", "f"]), ("resumo", "curto"),
+ ])
+ def test_campo_fora_do_esquema_e_recusado(caminho, valor):
+@@ -161,11 +161,23 @@ def test_regra_5_o_resumo_nao_cita_dados_pessoais(texto, ok):
+     assert all("resumo" in x for x in m)
+
+
+-@pytest.mark.parametrize("prioridade,ok", [("1", True), ("5", True), ("3", True), ("0", False), ("6", False), ("9", False)])
+-def test_regra_7_prioridade_entre_1_e_5(prioridade, ok):
++@pytest.mark.parametrize("prioridade,ok", [("1", True), ("5", True), ("3", True), ("6", True), ("9", True), ("12", True), ("0", False)])
++def test_regra_7_nao_ha_faixa_de_prioridade_so_uma_prioridade_positiva(prioridade, ok):
++    """A faixa de 1 a 5 era um exemplo, não uma regra; a triagem escolhe a prioridade pelo conteúdo do pedido."""
+     assert (motivos(com(classificacao_valida(), "prioridade", prioridade)) == []) is ok
+
+
++def test_regra_7_uma_prioridade_diferente_da_declarada_diz_porque():
++    declarada = {"prioridade_declarada": "2"}
++    pedido = motivos(classificacao_valida(), **declarada)  # "4" contra "2", sem motivo
++    assert len(pedido) == 1 and "motivo_da_prioridade" in pedido[0] and "(2)" in pedido[0]
++    com_motivo = com(classificacao_valida(), "motivo_da_prioridade", "O cliente não consegue entrar na conta.")
++    assert motivos(com_motivo, **declarada) == []
++    assert motivos(com(classificacao_valida(), "prioridade", "2"), **declarada) == []  # igual à declarada: nada a dizer
++    assert motivos(classificacao_valida()) == []  # sem prioridade declarada: nada com que comparar
++    assert motivos(com(classificacao_valida(), "motivo_da_prioridade", "   "), **declarada) != []  # só espaços não é um motivo
++
++
+ def test_regra_8_cada_etiqueta_vem_da_lista():
+     comum = com(classificacao_valida(), "etiquetas", ["inventada"])
+     assert any("inventada" in m for m in motivos(comum))
+@@ -188,7 +200,7 @@ def test_regra_9_o_resumo_cabe_numa_linha():
+
+
+ def test_varias_falhas_saem_todas_juntas():
+-    c = com(com(classificacao_valida(), "prioridade", "6"), "categoria", "fantasma")
++    c = com(com(classificacao_valida(), "prioridade", "0"), "categoria", "fantasma")
+     assert len(motivos(c)) >= 2
+
+
+diff --git a/projeto/prompts/BLOQUEIO.json b/projeto/prompts/BLOQUEIO.json
+index 8b9c0d1..2e3f4a5 100644
+--- a/projeto/prompts/BLOQUEIO.json
++++ b/projeto/prompts/BLOQUEIO.json
+@@ -4,6 +4,9 @@
+   "triagem/v1/FONTES.md": "1111111111111111111111111111111111111111111111111111111111111111",
+   "triagem/v1/exemplos.md": "2222222222222222222222222222222222222222222222222222222222222222",
+   "triagem/v1/sistema.md": "3333333333333333333333333333333333333333333333333333333333333333",
++  "triagem/v2/FONTES.md": "1111111111111111111111111111111111111111111111111111111111111111",
++  "triagem/v2/exemplos.md": "2222222222222222222222222222222222222222222222222222222222222222",
++  "triagem/v2/sistema.md": "4444444444444444444444444444444444444444444444444444444444444444",
+   "resumo/v1/FONTES.md": "5555555555555555555555555555555555555555555555555555555555555555",
+   "resumo/v1/rubrica.json": "6666666666666666666666666666666666666666666666666666666666666666",
+   "resumo/v1/sistema.md": "7777777777777777777777777777777777777777777777777777777777777777",
+diff --git a/projeto/prompts/triagem/v2/FONTES.md b/projeto/prompts/triagem/v2/FONTES.md
+new file mode 100644
+index 0000000..3f4a5b6
+--- /dev/null
++++ b/projeto/prompts/triagem/v2/FONTES.md
+@@ -0,0 +1,9 @@
++# Fontes do método triagem/v2
++
++O método parte do v1 publicado e muda só a regra da prioridade.
++
++- Guia interno de suporte: as categorias e os exemplos de pedidos.
++- Relatórios de pedidos resolvidos: os sinais de urgência (bloqueio total, perda de dados, prazo marcado).
++- Revisão humana do v1: a faixa de 1 a 5 era um exemplo, não uma regra.
++
++Nenhuma fonte externa entra no texto do prompt; o modelo só vê o pedido e a prioridade declarada.
+diff --git a/projeto/prompts/triagem/v2/exemplos.md b/projeto/prompts/triagem/v2/exemplos.md
+new file mode 100644
+index 0000000..4a5b6c7
+--- /dev/null
++++ b/projeto/prompts/triagem/v2/exemplos.md
+@@ -0,0 +1,12 @@
++# Exemplos de triagem (método v2)
++
++## Bom
++Pedido: «Não consigo entrar na conta depois de mudar a palavra-passe.» Prioridade declarada: "2".
++Resposta: categoria "conta", prioridade "4", motivo_da_prioridade «sem acesso à conta, o cliente não usa nada do serviço».
++
++## Mau
++Pedido: o mesmo. Resposta: prioridade "4" sem motivo_da_prioridade.
++Porquê: a prioridade difere da declarada e o registo não diz porquê.
++
++## Igual à declarada
++Pedido com prioridade declarada "3" e resposta "3": o motivo fica vazio.
+diff --git a/projeto/prompts/triagem/v2/sistema.md b/projeto/prompts/triagem/v2/sistema.md
+new file mode 100644
+index 0000000..5b6c7d8
+--- /dev/null
++++ b/projeto/prompts/triagem/v2/sistema.md
+@@ -0,0 +1,18 @@
++# Triagem de pedidos de suporte (método v2)
++
++És o papel de triagem. Lês um pedido de suporte e devolves uma classificação em JSON, com os campos do esquema.
++
++## Regras
++1. A categoria é uma de: conta, pagamento, erro, pedido.
++2. O resumo cabe numa linha e nunca cita dados pessoais do cliente.
++3. Não há faixa de prioridade fixa: a prioridade é um inteiro positivo, escrito em texto, que escolhes pelo conteúdo do pedido.
++4. Se o pedido traz `prioridade_declarada` e a tua prioridade é diferente, escreve em `motivo_da_prioridade` porquê, numa frase.
++5. Se a tua prioridade é igual à declarada, `motivo_da_prioridade` fica vazio.
++6. As etiquetas vêm só da lista dada; não inventes etiquetas.
++
++## Sinais de urgência
++- bloqueio total do serviço;
++- perda de dados;
++- um prazo marcado pelo cliente.
++
++Responde só em JSON.
+diff --git a/specs/012-triagem/spec.md b/specs/012-triagem/spec.md
+index 9c0d1e2..4a5b6c7 100644
+--- a/specs/012-triagem/spec.md
++++ b/specs/012-triagem/spec.md
+@@ -39,7 +39,7 @@ Quando chega um pedido novo, a triagem grava uma classificação em rascunho com
+
+ - **RF-003**: a classificação tem categoria, resumo, etiquetas e prioridade.
+-- **RF-004**: a prioridade é um número inteiro de 1 a 5, escrito em texto.
++- **RF-004**: a prioridade é um número inteiro positivo, escrito em texto; quando difere da prioridade declarada pelo cliente, a classificação diz porquê em `motivo_da_prioridade` e guarda as duas.
+ - **RF-005**: a resposta que não passa as regras repete até 3 vezes e depois fica em erro.
+
+ ### Cenários

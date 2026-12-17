@@ -1,0 +1,8 @@
+diff --git a/projeto/backend/tests/test_x.py b/projeto/backend/tests/test_x.py
+index 1111111..2222222 100644
+--- a/projeto/backend/tests/test_x.py
++++ b/projeto/backend/tests/test_x.py
+@@ -10,3 +10,3 @@ COBERTURA_MINIMA = {"a": 1}
+ COBERTURA_MINIMA = {"a": 1,
+-                    "b": 20}
++                    "b": 5}

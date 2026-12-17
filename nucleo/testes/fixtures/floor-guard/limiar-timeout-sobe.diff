@@ -1,0 +1,9 @@
+diff --git a/projeto/backend/tests/test_x.py b/projeto/backend/tests/test_x.py
+index 1111111..2222222 100644
+--- a/projeto/backend/tests/test_x.py
++++ b/projeto/backend/tests/test_x.py
+@@ -10,4 +10,4 @@ def test_lento():
+ def test_lento():
+-    r = correr(timeout=30)
++    r = correr(timeout=60)
+     assert r.ok

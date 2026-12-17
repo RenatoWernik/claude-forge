@@ -1,0 +1,11 @@
+{
+  "versao": 1,
+  "orcamento_s": 900,
+  "profundidade": 3,
+  "max_ficheiros": 60,
+  "raizes": ["backend/app/main.py"],
+  "apoio_testes": ["backend/tests/conftest.py"],
+  "grafo": "entrada-fila-grafo.mjs",
+  "python": { "pasta": "backend", "globs": ["app/**/*.py", "tests/**/*.py"] },
+  "fixos": []
+}

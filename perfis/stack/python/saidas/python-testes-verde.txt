@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.5.0
+rootdir: /tmp/forge-stack-/saidas-verde
+collected 3 items
+
+test_dobro.py .                                                          [ 33%]
+test_soma.py .                                                           [ 66%]
+test_triplo.py .                                                         [100%]
+
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_dobro.py::test_dobro_de_tres
+PASSED test_soma.py::test_soma_de_dois
+PASSED test_triplo.py::test_triplo_de_dois
+============================== 3 passed in 0.02s ===============================

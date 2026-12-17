@@ -1,0 +1,15 @@
+{
+  "para": "doctor",
+  "proposta": [
+    { "perfil": "generico", "variante": "generico", "pasta": ".", "avisos": ["o detetor não reconheceu nenhuma stack: perfil generico (comandos por preencher)"] }
+  ],
+  "avisos": [
+    "AVISO perfil de stack generico: forge/perfis/generico/perfil.json: comandos.generico.instalar por preencher (null). Correção: escreva o comando em comandos.generico.instalar (o executor sai 2 enquanto o de testar for null)",
+    "AVISO perfil de stack generico: forge/perfis/generico/perfil.json: comandos.generico.testar por preencher (null). Correção: escreva o comando em comandos.generico.testar (o executor sai 2 enquanto o de testar for null)",
+    "AVISO perfil de stack generico: forge/perfis/generico/perfil.json: sem entrega (o perfil não declara como se entrega em produção). Correção: acrescente o campo entrega ao perfil quando houver produção (ADR-0009)",
+    "AVISO manifesto das suítes: forge/suites.json: a suíte «testes» está por preencher (comando null): o executor sai 2 enquanto o tiver. Correção: escreva o comando da suíte em forge/suites.json (o de testar da stack; no perfil instalado é comandos.<variante>.testar)",
+    "AVISO ai-memory: sem pastas.ai_memory_binario no perfil do responsável: o projeto fica sem memória entre sessões. Correção: ponha o caminho do binário no perfil do responsável e corra forge memoria --aplicar",
+    "AVISO floor-guard: floor-guard sem os marcadores da stack: nenhum perfil instalado em forge/perfis/ declara o campo fasquias, e só corre a base neutra do núcleo. Correção: instale o perfil de stack do projeto (forge/perfis/<perfil_stack>/perfil.json) com o campo fasquias"
+  ],
+  "executor": { "saida": 2, "correcao": "executor: suite testes: comando por preencher (null). Correção: escreva o comando da suíte em forge/suites.json" }
+}

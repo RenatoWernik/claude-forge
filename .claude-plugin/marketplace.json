@@ -1,0 +1,8 @@
+{
+  "name": "forge",
+  "owner": { "name": "forge contributors" },
+  "description": "O Forge v2 como plugin multi-provedor para Claude Code e Antigravity/Gemini (ADR-0001, ADR-0021).",
+  "plugins": [
+    { "name": "forge", "source": "./", "description": "Fábrica de software com merge verificado, fila, provas E2E, verificação de risco assinada na CI e portão PreToolUse (forge-init, forge-aterrar e forge-doctor).", "category": "development" }
+  ]
+}

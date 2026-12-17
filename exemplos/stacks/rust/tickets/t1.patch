@@ -1,0 +1,29 @@
+diff --git a/src/dobro.rs b/src/dobro.rs
+new file mode 100644
+index 0000000..0f394fa
+--- /dev/null
++++ b/src/dobro.rs
+@@ -0,0 +1,13 @@
++pub fn dobro(x: i32) -> i32 {
++    x * 2
++}
++
++#[cfg(test)]
++mod testes {
++    use super::*;
++
++    #[test]
++    fn dobro_de_tres() {
++        assert_eq!(dobro(3), 6);
++    }
++}
+diff --git a/src/lib.rs b/src/lib.rs
+index 3e40fff..fa738f2 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,3 +1,5 @@
++pub mod dobro;
++
+ pub fn soma(a: i32, b: i32) -> i32 {
+     a + b
+ }

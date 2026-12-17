@@ -1,0 +1,20 @@
+.F..
+
+Failures:
+
+  1) soma soma errada (o teste vermelho do t3)
+     Failure/Error: expect(Prova.soma(2, 2)).to eq(5)
+
+       expected: 5
+            got: 4
+
+       (compared using ==)
+     # ./spec/falha_spec.rb:5:in `block (2 levels) in <top (required)>'
+
+Finished in 0.01137 seconds (files took 0.05786 seconds to load)
+4 examples, 1 failure
+
+Failed examples:
+
+rspec ./spec/falha_spec.rb:4 # soma soma errada (o teste vermelho do t3)
+

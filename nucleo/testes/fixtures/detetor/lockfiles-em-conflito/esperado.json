@@ -1,0 +1,16 @@
+{
+  "propostas": [
+    {
+      "perfil": "node-ts",
+      "variante": "yarn",
+      "pasta": ".",
+      "evidencias": [
+        "package.json",
+        "yarn.lock"
+      ],
+      "avisos": [
+        "os marcadores de várias variantes batem em . (yarn: yarn.lock; npm: package-lock.json): escolhi yarn"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# Os hooks do git correm em sh: um CRLF parte-os. Scripts e modelos ficam com LF em todas as máquinas.
+* text=auto eol=lf
+.githooks/* text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+*.ps1 text eol=crlf

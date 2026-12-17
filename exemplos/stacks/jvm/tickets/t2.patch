@@ -1,0 +1,34 @@
+diff --git a/src/main/java/prova/Triplo.java b/src/main/java/prova/Triplo.java
+new file mode 100644
+index 0000000..873d40c
+--- /dev/null
++++ b/src/main/java/prova/Triplo.java
+@@ -0,0 +1,10 @@
++package prova;
++
++public final class Triplo {
++    private Triplo() {
++    }
++
++    public static int triplo(int x) {
++        return x * 3;
++    }
++}
+diff --git a/src/test/java/prova/TriploTest.java b/src/test/java/prova/TriploTest.java
+new file mode 100644
+index 0000000..25a80e9
+--- /dev/null
++++ b/src/test/java/prova/TriploTest.java
+@@ -0,0 +1,12 @@
++package prova;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++
++import org.junit.jupiter.api.Test;
++
++class TriploTest {
++    @Test
++    void triploDeDois() {
++        assertEquals(6, Triplo.triplo(2));
++    }
++}

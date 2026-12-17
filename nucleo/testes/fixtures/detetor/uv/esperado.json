@@ -1,0 +1,14 @@
+{
+  "propostas": [
+    {
+      "perfil": "python",
+      "variante": "uv",
+      "pasta": ".",
+      "evidencias": [
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "avisos": []
+    }
+  ]
+}

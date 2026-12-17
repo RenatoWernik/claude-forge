@@ -1,0 +1,15 @@
+diff --git a/projeto/backend/app/metodo/__init__.py b/projeto/backend/app/metodo/__init__.py
+index 1111111..2222222 100644
+--- a/projeto/backend/app/metodo/__init__.py
++++ b/projeto/backend/app/metodo/__init__.py
+@@ -1,2 +1,2 @@
+-PASTA = "prompts"
++PASTA = "projeto/prompts"
+ def carrega(): ...
+diff --git a/docs/prompts/notas.md b/docs/prompts/notas.md
+index 1111111..2222222 100644
+--- a/docs/prompts/notas.md
++++ b/docs/prompts/notas.md
+@@ -1,1 +1,2 @@
+ # Notas
++Mais uma nota.

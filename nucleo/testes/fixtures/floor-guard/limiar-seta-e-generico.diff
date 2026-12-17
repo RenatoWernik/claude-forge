@@ -1,0 +1,10 @@
+diff --git a/projeto/frontend/e2e/util.ts b/projeto/frontend/e2e/util.ts
+index 1111111..2222222 100644
+--- a/projeto/frontend/e2e/util.ts
++++ b/projeto/frontend/e2e/util.ts
+@@ -10,5 +10,5 @@
+ export const f = (x: number) => 5;
+-const a: Promise<number> = g(10);
++const a: Promise<number> = g(30);
+-const h = () => 6;
++const h = () => 9;

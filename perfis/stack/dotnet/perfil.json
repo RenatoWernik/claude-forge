@@ -1,0 +1,63 @@
+{
+  "versao": 1,
+  "nome": "dotnet",
+  "descricao": ".NET (soluções e projetos): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "*.sln",
+      "*.slnx",
+      "*.csproj",
+      "*.fsproj"
+    ],
+    "ignorar": [
+      "bin",
+      "obj"
+    ]
+  },
+  "comandos": {
+    "dotnet": {
+      "instalar": "dotnet restore",
+      "testar": "dotnet test"
+    }
+  },
+  "formatos": {
+    "dotnet-test": {
+      "tipo": "resumo",
+      "modo": "soma",
+      "expressoes": [
+        "(?:Passed|Failed)!\\s+-\\s+Failed:\\s+(?<falhados>\\d+), Passed:\\s+(?<passados>\\d+), Skipped:\\s+(?<saltados>\\d+), Total:\\s+(?<total>\\d+)"
+      ],
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "dotnet"
+  ],
+  "ci_preparacoes": [
+    "curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh && bash /tmp/dotnet-install.sh --version 8.0.404 --install-dir \"$HOME/dotnet-8.0.404\" --no-path",
+    "export DOTNET_ROOT=\"$HOME/dotnet-8.0.404\" DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 && export PATH=\"$DOTNET_ROOT:$PATH\"",
+    "dotnet --version | grep -Fx '8.0.404'"
+  ],
+  "partilhados": [
+    "**/*.sln",
+    "**/*.slnx",
+    "**/*.csproj",
+    "**/*.fsproj",
+    "**/packages.lock.json",
+    "**/Directory.Build.props"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.(?:cs|fs)$"
+    ],
+    "salto": [
+      "\\[(?:Fact|Theory)\\([^)]*\\bSkip\\s*=",
+      "\\[Ignore\\b"
+    ],
+    "supressao": [
+      "#pragma warning disable\\b"
+    ]
+  }
+}

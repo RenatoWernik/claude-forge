@@ -1,0 +1,12 @@
+diff --git a/projeto/backend/app/servico.py b/projeto/backend/app/servico.py
+index 1111111..2222222 100644
+--- a/projeto/backend/app/servico.py
++++ b/projeto/backend/app/servico.py
+@@ -10,1 +10,1 @@
+-import os  # noqa: F401
+diff --git a/projeto/backend/app/outro.py b/projeto/backend/app/outro.py
+index 1111111..2222222 100644
+--- a/projeto/backend/app/outro.py
++++ b/projeto/backend/app/outro.py
+@@ -10,1 +10,1 @@
++import os  # noqa: F401

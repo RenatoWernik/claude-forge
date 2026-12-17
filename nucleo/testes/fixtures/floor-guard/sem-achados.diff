@@ -1,0 +1,8 @@
+diff --git a/projeto/backend/app/servico.py b/projeto/backend/app/servico.py
+index 1111111..2222222 100644
+--- a/projeto/backend/app/servico.py
++++ b/projeto/backend/app/servico.py
+@@ -10,3 +10,3 @@ def f():
+ def f():
+-    return 1
++    return 2

@@ -1,0 +1,74 @@
+# Publicação manual. Exige revisão independente de producao e suíte da mesma versão.
+name: entrega
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Commit completo da principal que deve ser testado e aprovado
+        type: string
+        required: true
+      primeira:
+        description: Permitir apenas a criação de um serviço comprovadamente ausente
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: entrega
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: vars.FORGE_ENTREGA_ATIVA == '1' && github.ref == 'refs/heads/main' && inputs.sha == github.sha && github.run_attempt == '1'
+    uses: ./.github/workflows/suite.yml
+
+  api:
+    needs: ci
+    if: vars.FORGE_ENTREGA_ATIVA == '1' && needs.ci.result == 'success' && needs.ci.outputs.fora == '[]' && github.ref == 'refs/heads/main' && inputs.sha == github.sha
+    runs-on: ${{ vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 50
+    environment: producao
+    permissions:
+      contents: read
+      actions: read
+      # forge:adaptador-permissoes
+    env:
+      FORGE_ENTREGA_SHA: ${{ inputs.sha }}
+      FORGE_ENTREGA_CI: ${{ needs.ci.result }}
+      FORGE_ENTREGA_PRIMEIRA: ${{ inputs.primeira && '1' || '0' }}
+      # forge:adaptador-env
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: confirmar a aprovação independente antes da autenticação
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node forge/entrega/aprovacao.mjs
+      # forge:adaptador-passos
+      - name: publicar serviço e interface no mesmo registro
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FORGE_ENTREGA_INTERFACE: ${{ vars.VERCEL_PROJECT_ID != '' && '1' || '0' }}
+          FORGE_ENTREGA_URL_INTERFACE: ${{ vars.FORGE_ENTREGA_URL_INTERFACE }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: node forge/entrega/entrega.mjs
+      - name: registro da entrega para as métricas
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: forge-entregas-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .forge/entregas/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90

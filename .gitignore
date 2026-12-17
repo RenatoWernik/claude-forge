@@ -1,0 +1,17 @@
+# Estado local de cada máquina (nunca versionado)
+.forge/
+.checkpoints/*.md
+!.checkpoints/README.md
+.claude/settings.local.json
+.mcp.json
+.ai-memory.local.toml
+
+# Segredos
+.env
+.env.*
+!.env.example
+**/.env
+
+# Dependências e lixo
+node_modules/
+*.log

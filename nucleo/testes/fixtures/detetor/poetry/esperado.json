@@ -1,0 +1,14 @@
+{
+  "propostas": [
+    {
+      "perfil": "python",
+      "variante": "poetry",
+      "pasta": ".",
+      "evidencias": [
+        "poetry.lock",
+        "pyproject.toml"
+      ],
+      "avisos": []
+    }
+  ]
+}

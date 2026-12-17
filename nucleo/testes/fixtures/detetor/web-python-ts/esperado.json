@@ -1,0 +1,14 @@
+{
+  "propostas": [
+    {
+      "perfil": "web-python-ts",
+      "variante": "web-python-ts",
+      "pasta": ".",
+      "evidencias": [
+        "backend/requirements-dev.lock",
+        "frontend/package.json"
+      ],
+      "avisos": []
+    }
+  ]
+}

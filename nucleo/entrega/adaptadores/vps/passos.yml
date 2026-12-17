@@ -1,0 +1,13 @@
+# Passos do adaptador vps no workflow da entrega (o forge init insere-os no marcador # forge:adaptador-passos).
+- name: docker no registo do GitHub
+  uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
+  with:
+    registry: ghcr.io
+    username: ${{ github.actor }}
+    password: ${{ secrets.GITHUB_TOKEN }}
+- name: chave SSH do servidor
+  uses: webfactory/ssh-agent@dc588b651fe13675774614f8e6a936a468676387 # v0.9.0
+  with:
+    ssh-private-key: ${{ secrets.VPS_CHAVE_SSH }}
+- name: known_hosts do servidor (nunca aceitar uma chave nova às cegas)
+  run: mkdir -p ~/.ssh && printf '%s\n' "$VPS_KNOWN_HOSTS" >> ~/.ssh/known_hosts

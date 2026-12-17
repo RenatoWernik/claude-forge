@@ -1,0 +1,40 @@
+# Verificação independente de mudanças críticas na CI (T5b): raiz de confiança no PR contra a principal.
+# O job corre código e política vindos da base do PR (path: base) e lê o veredito assinado em git notes (refs/notes/forge-vereditos).
+# Um PR vindo de um fork corre sempre no ubuntu-latest, nunca no runner de FORGE_RUNNER.
+name: risco
+
+on:
+  pull_request:
+    branches: ['{{config:ramos.principal}}']
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  risco:
+    name: risco
+    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 'ubuntu-latest' || vars.FORGE_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          fetch-depth: 0
+          path: base
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+
+      - name: Verificar veredito de risco
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git -C base fetch --no-tags origin "$HEAD_SHA"
+          git -C base fetch --no-tags origin refs/notes/forge-vereditos:refs/notes/forge-vereditos || true
+          node base/forge/motor/risco.mjs verificar "$BASE_SHA" "$HEAD_SHA"

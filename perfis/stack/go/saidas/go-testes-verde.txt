@@ -1,0 +1,8 @@
+=== RUN   TestDobro
+--- PASS: TestDobro (0.00s)
+=== RUN   TestSoma
+--- PASS: TestSoma (0.00s)
+=== RUN   TestTriplo
+--- PASS: TestTriplo (0.00s)
+PASS
+ok  	prova	0.002s

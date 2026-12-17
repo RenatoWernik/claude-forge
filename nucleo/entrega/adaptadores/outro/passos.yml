@@ -1,0 +1,2 @@
+# Passos do adaptador outro no workflow da entrega: a instalação da CLI da cloud e a autenticação (OIDC quando a cloud o permite).
+# Os segredos só por referência ao cofre: ${{ secrets.<NOME> }}. Esqueleto: nenhum passo.

@@ -1,0 +1,50 @@
+<testsuites id="" name="" tests="3" failures="1" skipped="1" errors="0" time="5.319844">
+<testsuite name="vermelho.spec.ts" timestamp="2026-12-09T06:47:00.066Z" hostname="desktop" tests="3" failures="1" skipped="1" time="0.009" errors="0">
+<testcase name="passa" classname="vermelho.spec.ts" time="0.005">
+</testcase>
+<testcase name="falha" classname="vermelho.spec.ts" time="0.004">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../../projeto-minimo-web/frontend/test-results/vermelho-falha-desktop/error-context.md]]
+
+[[ATTACHMENT|../../projeto-minimo-web/frontend/test-results/vermelho-falha-desktop/trace.zip]]
+]]>
+</system-out>
+<failure message="expect(received).toBe(expected) // Object.is equality" type="expect.toBe">
+<![CDATA[  [desktop] › vermelho.spec.ts:4:1 › falha ─────────────────────────────────────────────────────────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2
+    Received: 1
+
+      2 |
+      3 | test('passa', () => { expect(1).toBe(1); });
+    > 4 | test('falha', () => { expect(1).toBe(2); });
+        |                                 ^
+      5 | test.skip('salta', () => {});
+      6 |
+        at /tmp/projeto-minimo-web/frontend/e2e/vermelho.spec.ts:4:33
+
+    Error Context: ../test-results/vermelho-falha-desktop/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../test-results/vermelho-falha-desktop/trace.zip
+    Usage:
+
+        npx playwright show-trace ../test-results/vermelho-falha-desktop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+</testcase>
+<testcase name="salta" classname="vermelho.spec.ts">
+<properties>
+<property name="skip" value="">
+</property>
+</properties>
+<skipped>
+</skipped>
+</testcase>
+</testsuite>
+</testsuites>

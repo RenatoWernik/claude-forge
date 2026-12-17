@@ -1,0 +1,22 @@
+# O banco DOS TESTES do perfil web-python-ts (perfil compose `teste`): descartável, em RAM (tmpfs) e sem durabilidade (fsync, full_page_writes e
+# synchronous_commit desligados), com 300 ligações (o preflight do perfil confere-as). Um projeto compose por worktree: o gancho ambiente.mjs passa
+# -p <projeto> e as variáveis FORGE_TEST_CONTAINER, FORGE_TEST_PORTA e FORGE_TEST_SENHA (sintética, por worktree). Nunca volumes: o tmpfs basta.
+services:
+  banco-teste:
+    image: postgres:17
+    container_name: ${FORGE_TEST_CONTAINER:?defina FORGE_TEST_CONTAINER}
+    profiles: ["teste"]
+    environment:
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: ${FORGE_TEST_SENHA:?defina FORGE_TEST_SENHA}
+      POSTGRES_DB: forge_teste
+    command: ["postgres", "-c", "max_connections=300", "-c", "fsync=off", "-c", "full_page_writes=off", "-c", "synchronous_commit=off"]
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${FORGE_TEST_PORTA:?defina FORGE_TEST_PORTA}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forge -d forge_teste"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

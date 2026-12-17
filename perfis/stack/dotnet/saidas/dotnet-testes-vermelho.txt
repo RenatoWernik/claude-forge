@@ -1,0 +1,19 @@
+  Determining projects to restore...
+  Restored /tmp/forge-stack-/saidas-vermelho/Prova.csproj (in 12.17 sec).
+  Prova -> /tmp/forge-stack-/saidas-vermelho/bin/Debug/net8.0/Prova.dll
+Test run for /tmp/forge-stack-/saidas-vermelho/bin/Debug/net8.0/Prova.dll (.NETCoreApp,Version=v8.0)
+VSTest version 17.11.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+  Failed Prova.FalhaTestes.SomaErrada [8 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 5
+Actual:   4
+  Stack Trace:
+     at Prova.FalhaTestes.SomaErrada() in /tmp/forge-stack-/saidas-vermelho/FalhaTestes.cs:line 8
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
+
+Failed!  - Failed:     1, Passed:     3, Skipped:     0, Total:     4, Duration: 16 ms - Prova.dll (net8.0)

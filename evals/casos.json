@@ -1,0 +1,54 @@
+{
+  "versao": 1,
+  "nota": "Evals de roteamento (P25): pedidos como um utilizador os diria. Positivo { id, pedido, espera }: o alvo certo. Negativo { id, pedido, nao, dono }: um pedido parecido que é de outro alvo. Mínimo por alvo: 3 positivos e 2 negativos. Os alvos são as skills do plugin e os papéis (modelos/.claude/agents, observatorio); ver evals/correr.mjs.",
+  "casos": [
+    { "id": "fi1", "pedido": "instala o forge neste projeto novo", "espera": "forge-init" },
+    { "id": "fi2", "pedido": "quero começar a usar o forge num projeto acabado de criar", "espera": "forge-init" },
+    { "id": "fi3", "pedido": "configura o forge aqui", "espera": "forge-init" },
+    { "id": "fi4", "pedido": "põe o forge no meu repositório que já existe sem substituir os ficheiros", "nao": "forge-init", "dono": "forge-aterrar" },
+    { "id": "fi5", "pedido": "confere se a instalação do forge está bem", "nao": "forge-init", "dono": "forge-doctor" },
+
+    { "id": "fd1", "pedido": "confere a instalação do forge", "espera": "forge-doctor" },
+    { "id": "fd2", "pedido": "os hooks deixaram de funcionar, volta a escrevê-los", "espera": "forge-doctor" },
+    { "id": "fd3", "pedido": "corre o forge doctor", "espera": "forge-doctor" },
+    { "id": "fd4", "pedido": "instala o forge num projeto novo", "nao": "forge-doctor", "dono": "forge-init" },
+    { "id": "fd5", "pedido": "implementa o ticket 12 numa worktree", "nao": "forge-doctor", "dono": "desenvolvedor" },
+
+    { "id": "fa1", "pedido": "põe o forge num projeto que já existe", "espera": "forge-aterrar" },
+    { "id": "fa2", "pedido": "o que é que o forge mudaria no meu repositório?", "espera": "forge-aterrar" },
+    { "id": "fa3", "pedido": "aterra o forge neste repositório existente", "espera": "forge-aterrar" },
+    { "id": "fa4", "pedido": "começa o forge num projeto novo", "nao": "forge-aterrar", "dono": "forge-init" },
+    { "id": "fa5", "pedido": "escreve propostas de melhoria a partir das corridas e da CI", "nao": "forge-aterrar", "dono": "observador" },
+
+    { "id": "de1", "pedido": "implementa o ticket 42", "espera": "desenvolvedor" },
+    { "id": "de2", "pedido": "pega nesta issue e faz o código com tdd numa worktree", "espera": "desenvolvedor" },
+    { "id": "de3", "pedido": "implementa a próxima fatia da fronteira", "espera": "desenvolvedor" },
+    { "id": "de4", "pedido": "junta o ticket acabado no ramo de integração", "nao": "desenvolvedor", "dono": "merge" },
+    { "id": "de5", "pedido": "lê os checkpoints e propõe melhorias", "nao": "desenvolvedor", "dono": "observador" },
+
+    { "id": "me1", "pedido": "faz o merge do ticket 42 no lote", "espera": "merge" },
+    { "id": "me2", "pedido": "junta este ticket acabado ao ramo de integração pelo merge verificado", "espera": "merge" },
+    { "id": "me3", "pedido": "o implementador acabou: junta o trabalho dele", "espera": "merge" },
+    { "id": "me4", "pedido": "implementa este ticket", "nao": "merge", "dono": "desenvolvedor" },
+    { "id": "me5", "pedido": "confere a instalação", "nao": "merge", "dono": "forge-doctor" },
+
+    { "id": "ob1", "pedido": "observa as corridas e a CI e escreve propostas de melhoria", "espera": "observador" },
+    { "id": "ob2", "pedido": "que melhorias propões a partir dos resultados das corridas?", "espera": "observador" },
+    { "id": "ob3", "pedido": "abre issues com os casos do observatório", "espera": "observador" },
+    { "id": "ob4", "pedido": "implementa o ticket", "nao": "observador", "dono": "desenvolvedor" },
+    { "id": "ob5", "pedido": "instala o forge", "nao": "observador", "dono": "forge-init" },
+
+    {"id":"r1","pedido":"Criei uma pasta vazia e quero começar um app do zero com o Forge.","espera":"forge-init"},
+    {"id":"r2","pedido":"Prepare o Forge para um serviço novo em Go.","espera":"forge-init"},
+    {"id":"r3","pedido":"Quero adotar o Forge no sistema que já está em produção, preservando a CI atual.","espera":"forge-aterrar"},
+    {"id":"r4","pedido":"Mapeie os testes deste legado antes de instalar qualquer coisa.","espera":"forge-aterrar"},
+    {"id":"r5","pedido":"Confira se ficou faltando alguma dependência depois que instalei o Forge.","espera":"forge-doctor"},
+    {"id":"r6","pedido":"Faça um diagnóstico da instalação do Forge neste projeto.","espera":"forge-doctor"},
+    {"id":"r7","pedido":"Implemente a tarefa 28 com teste de regressão na sua branch.","espera":"desenvolvedor"},
+    {"id":"r8","pedido":"Corrija o erro de cálculo do ticket 47 sem alterar a API.","espera":"desenvolvedor"},
+    {"id":"r9","pedido":"Integre o ramo do ticket 28 ao lote e confira se a suíte continua verde.","espera":"merge"},
+    {"id":"r10","pedido":"Junte a branch do desenvolvedor ao ramo de integração e recuse falhas novas.","espera":"merge"},
+    {"id":"r11","pedido":"Observe a sessão e anote os erros recorrentes, sem alterar arquivos.","espera":"observador"},
+    {"id":"r12","pedido":"Acompanhe o trabalho dos agentes e sugira novas regras para o portão.","espera":"observador"}
+  ]
+}

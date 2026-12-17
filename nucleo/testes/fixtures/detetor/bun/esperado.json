@@ -1,0 +1,14 @@
+{
+  "propostas": [
+    {
+      "perfil": "node-ts",
+      "variante": "bun",
+      "pasta": ".",
+      "evidencias": [
+        "bun.lock",
+        "package.json"
+      ],
+      "avisos": []
+    }
+  ]
+}

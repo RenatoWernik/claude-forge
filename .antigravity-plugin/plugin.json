@@ -1,0 +1,17 @@
+{
+  "name": "forge",
+  "displayName": "Forge v2",
+  "version": "2.3.3",
+  "description": "Forge v2: fábrica de software para agentes de código (Claude Code e Antigravity/Gemini; espelho Codex) com spec, tickets, implementador isolado, merge verificado, fila, provas E2E e verificação de risco assinada na CI. As skills só chamam o CLI bin/forge.mjs (ADR-0001). Projeto da comunidade, não oficial, sem ligação à Anthropic.",
+  "license": "MIT",
+  "homepage": "https://github.com/RenatoWernik/claude-forge",
+  "repository": "https://github.com/RenatoWernik/claude-forge",
+  "keywords": [
+    "forge",
+    "software-factory",
+    "hooks",
+    "workflow",
+    "verification",
+    "git"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+ "monorepo/web-testes": {
+  "formato": "tap",
+  "verde": {
+   "ficheiro": "monorepo-web-testes-verde.txt",
+   "pass": 2,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "monorepo-web-testes-vermelho.txt",
+   "pass": 2,
+   "fail": 1,
+   "skip": 0
+  }
+ },
+ "node-ts/testes": {
+  "formato": "tap",
+  "verde": {
+   "ficheiro": "node-ts-testes-verde.txt",
+   "pass": 3,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "node-ts-testes-vermelho.txt",
+   "pass": 3,
+   "fail": 1,
+   "skip": 0
+  }
+ }
+}

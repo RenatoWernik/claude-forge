@@ -1,0 +1,9 @@
+diff --git a/projeto/scripts/abre.mjs b/projeto/scripts/abre.mjs
+index 1111111..2222222 100644
+--- a/projeto/scripts/abre.mjs
++++ b/projeto/scripts/abre.mjs
+@@ -1,2 +1,4 @@
+ import { spawn } from 'node:child_process';
+ const x = 1;
++// janela-visivel-ok: abre o editor a pedido de quem usa a máquina
++spawn('editor', ['.']);

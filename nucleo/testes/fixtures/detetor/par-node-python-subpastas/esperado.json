@@ -1,0 +1,26 @@
+{
+  "propostas": [
+    {
+      "perfil": "python",
+      "variante": "pip",
+      "pasta": "api",
+      "evidencias": [
+        "api/pyproject.toml"
+      ],
+      "avisos": [
+        "nenhum marcador de variante em api (requirements*.txt): variante pip por omissão"
+      ]
+    },
+    {
+      "perfil": "node-ts",
+      "variante": "npm",
+      "pasta": "web",
+      "evidencias": [
+        "web/package.json"
+      ],
+      "avisos": [
+        "nenhum marcador de variante em web (package-lock.json, npm-shrinkwrap.json): variante npm por omissão"
+      ]
+    }
+  ]
+}

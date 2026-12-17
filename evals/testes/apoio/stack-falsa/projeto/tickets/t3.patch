@@ -1,0 +1,11 @@
+diff --git a/testes/falha.mjs b/testes/falha.mjs
+new file mode 100644
+index 0000000..8e6fb3a
+--- /dev/null
++++ b/testes/falha.mjs
+@@ -0,0 +1,5 @@
++import { soma } from '../lib/soma.mjs';
++
++export function somaErrada() {
++  if (soma(2, 2) !== 5) throw new Error('soma(2, 2) !== 5');
++}

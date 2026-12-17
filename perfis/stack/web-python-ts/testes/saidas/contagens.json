@@ -1,0 +1,11 @@
+{
+  "origem": "CI 48246175427 (job perfil-web-python-ts, commit 738c17f do ramo p19-perfil-web): o artefacto saidas-perfil-web, ficheiros copiados sem alterações. As saídas do executor (.forge/resultados/logs) e as diretas da mesma suíte contam-se contra o JUnit da corrida direta (a paridade provou-as iguais nesse run); as vermelhas (um passado, um falhado, um saltado) contra o JUnit delas.",
+  "casos": [
+    { "formato": "pytest", "saida": "pytest-executor-verde.txt", "junit": "pytest-verde.xml" },
+    { "formato": "pytest", "saida": "pytest-direto-verde.txt", "junit": "pytest-verde.xml" },
+    { "formato": "pytest", "saida": "pytest-vermelho.txt", "junit": "pytest-vermelho.xml", "falha": ["tests/test_vermelho.py::test_falha"] },
+    { "formato": "playwright", "saida": "playwright-executor-verde.txt", "junit": "playwright-verde.xml" },
+    { "formato": "playwright", "saida": "playwright-direto-verde.txt", "junit": "playwright-verde.xml" },
+    { "formato": "playwright", "saida": "playwright-vermelho.txt", "junit": "playwright-vermelho.xml", "falha": ["[desktop] › e2e/vermelho.spec.ts › falha"] }
+  ]
+}

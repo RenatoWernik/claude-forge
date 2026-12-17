@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="1038" viewBox="0 0 880 1038" role="img" aria-labelledby="titulo descricao">
+<title id="titulo">How Forge works</title>
+<desc id="descricao">Every part at a high level. Paths are this repository's; installed, nucleo/ becomes forge/.</desc>
+<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4493f8"/></marker></defs>
+<rect width="880" height="1038" fill="#0d1117"/>
+<text x="16" y="32" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#e6edf3">How Forge works</text>
+<text x="16" y="52" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#9198a1">Every part at a high level. Paths are this repository's; installed, nucleo/ becomes forge/.</text>
+<line x1="278" y1="117" x2="298" y2="117" stroke="#8b949e" stroke-width="2"/>
+<line x1="278" y1="248" x2="298" y2="248" stroke="#8b949e" stroke-width="2"/>
+<line x1="582" y1="248" x2="602" y2="248" stroke="#8b949e" stroke-width="2"/>
+<line x1="278" y1="397" x2="298" y2="397" stroke="#8b949e" stroke-width="2" stroke-dasharray="5 4"/>
+<line x1="582" y1="397" x2="602" y2="397" stroke="#8b949e" stroke-width="2"/>
+<line x1="582" y1="537" x2="602" y2="537" stroke="#8b949e" stroke-width="2"/>
+<line x1="278" y1="677" x2="298" y2="677" stroke="#8b949e" stroke-width="2"/>
+<line x1="582" y1="677" x2="602" y2="677" stroke="#8b949e" stroke-width="2"/>
+<line x1="278" y1="835" x2="298" y2="835" stroke="#8b949e" stroke-width="2"/>
+<line x1="582" y1="835" x2="602" y2="835" stroke="#8b949e" stroke-width="2"/>
+<line x1="582" y1="975" x2="602" y2="975" stroke="#8b949e" stroke-width="2"/>
+<line x1="440" y1="164" x2="440" y2="208" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="191" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">installs the method</text>
+<line x1="440" y1="286" x2="440" y2="339" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="317.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">one per ticket</text>
+<line x1="440" y1="453" x2="440" y2="488" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="475.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">branch and HEAD</text>
+<line x1="440" y1="584" x2="440" y2="637" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="615.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">ticket into the batch</text>
+<line x1="440" y1="715" x2="440" y2="795" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="760" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">runs the affected suites</text>
+<line x1="440" y1="873" x2="440" y2="935" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<text x="450" y="909" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#9198a1">no: exit 0</text>
+<line x1="582" y1="975" x2="600" y2="975" stroke="#4493f8" stroke-width="3" marker-end="url(#seta)"/>
+<rect x="16" y="70" width="262" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="16" y="78" width="4" height="78" rx="2" fill="#4493f8"/>
+<text x="34" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#4493f8">Detector and profiles</text>
+<text x="34" y="114" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/detetor.mjs</text>
+<text x="34" y="132" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">perfis/stack/</text>
+<text x="34" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">12 profiles, one per folder</text>
+<rect x="298" y="70" width="284" height="94" rx="22" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<text x="316" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#4493f8">Install and update</text>
+<text x="316" y="114" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">forge init, forge aterrar</text>
+<text x="316" y="132" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">forge update, forge doctor</text>
+<text x="316" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">Claude Code + Antigravity hooks</text>
+<rect x="602" y="70" width="262" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="78" width="4" height="78" rx="2" fill="#9198a1"/>
+<text x="620" y="96" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9198a1">Legend</text>
+<line x1="620" y1="110" x2="650" y2="110" stroke="#4493f8" stroke-width="3"/>
+<text x="660" y="114" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">the path of a ticket</text>
+<line x1="620" y1="128" x2="650" y2="128" stroke="#8b949e" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="660" y="132" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">an optional part</text>
+<text x="620" y="150" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">monospace: a file or a command</text>
+<rect x="16" y="192" width="262" height="112" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="16" y="200" width="4" height="96" rx="2" fill="#d29922"/>
+<text x="34" y="218" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#d29922">Continuity</text>
+<text x="34" y="236" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/continuidade/</text>
+<text x="34" y="254" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">contexto.mjs</text>
+<text x="34" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">warns at 85%, handoff at 90%</text>
+<text x="34" y="290" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">.checkpoints/</text>
+<rect x="298" y="210" width="284" height="76" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="298" y="218" width="4" height="60" rx="2" fill="#ab7df8"/>
+<text x="316" y="236" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#ab7df8">Orchestrator, the main session</text>
+<text x="316" y="254" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">modelos/AGENTS.md</text>
+<text x="316" y="272" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">issues, Spec Kit, batches</text>
+<rect x="602" y="201" width="262" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="209" width="4" height="78" rx="2" fill="#d29922"/>
+<text x="620" y="227" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#d29922">Watcher</text>
+<text x="620" y="245" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/continuidade/</text>
+<text x="620" y="263" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">vigia-parados.mjs</text>
+<text x="620" y="281" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">PARADO or MORTO, by effects</text>
+<rect x="16" y="350" width="262" height="94" rx="8" fill="#161b22" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="16" y="358" width="4" height="78" rx="2" fill="#9198a1"/>
+<text x="34" y="376" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9198a1">Memory, optional</text>
+<text x="34" y="394" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/memoria/</text>
+<text x="34" y="412" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">ai-memory-garantir.mjs</text>
+<text x="34" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">ai-memory per project, 127.0.0.1</text>
+<rect x="298" y="341" width="284" height="112" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="298" y="349" width="4" height="96" rx="2" fill="#ab7df8"/>
+<text x="316" y="367" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#ab7df8">Implementer, one per ticket</text>
+<text x="316" y="385" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">modelos/.claude/agents/</text>
+<text x="316" y="403" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">desenvolvedor.md</text>
+<text x="316" y="421" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/prova-e2e.mjs</text>
+<text x="316" y="439" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">fresh agent in worktree + E2E</text>
+<rect x="602" y="332" width="262" height="130" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="340" width="4" height="114" rx="2" fill="#f85149"/>
+<text x="620" y="358" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f85149">Gate, before every tool call</text>
+<text x="620" y="376" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/portao/portao-forge.mjs</text>
+<text x="620" y="394" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/portao/portao-agy.mjs</text>
+<text x="620" y="412" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">Claude + Antigravity hooks</text>
+<text x="620" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3fb950" font-weight="600">exit 0 allow</text>
+<text x="620" y="448" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#f85149" font-weight="600">exit 2 block, reason on stderr</text>
+<rect x="16" y="499" width="262" height="76" rx="8" fill="#161b22" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="16" y="507" width="4" height="60" rx="2" fill="#9198a1"/>
+<text x="34" y="525" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9198a1">Observatory, optional</text>
+<text x="34" y="543" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">observatorio/observador.md</text>
+<text x="34" y="561" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">read-only, off by default</text>
+<rect x="298" y="490" width="284" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="298" y="498" width="4" height="78" rx="2" fill="#ab7df8"/>
+<text x="316" y="516" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#ab7df8">Merge agent and queue</text>
+<text x="316" y="534" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">modelos/.claude/agents/merge.md</text>
+<text x="316" y="552" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">forge pre-entrega, forge fila</text>
+<text x="316" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">cheap checks + sequential queue</text>
+<rect x="602" y="490" width="262" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="498" width="4" height="78" rx="2" fill="#f85149"/>
+<text x="620" y="516" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#f85149">Git pre-commit</text>
+<text x="620" y="534" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/hooks-git/</text>
+<text x="620" y="552" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">segredos-no-commit.mjs</text>
+<text x="620" y="570" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">test secrets never committed</text>
+<rect x="16" y="639" width="262" height="76" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="16" y="647" width="4" height="60" rx="2" fill="#3fb950"/>
+<text x="34" y="665" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#3fb950">Executor</text>
+<text x="34" y="683" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/executor.mjs</text>
+<text x="34" y="701" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">slots shared by the machine</text>
+<rect x="298" y="639" width="284" height="76" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="298" y="647" width="4" height="60" rx="2" fill="#3fb950"/>
+<text x="316" y="665" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#3fb950">Verified merge</text>
+<text x="316" y="683" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/merge-verificado.mjs</text>
+<text x="316" y="701" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">throwaway worktree + clean retry</text>
+<rect x="602" y="612" width="262" height="130" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="620" width="4" height="114" rx="2" fill="#e3813f"/>
+<text x="620" y="638" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#e3813f">CI and risk root</text>
+<text x="620" y="656" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/mv-ci.mjs</text>
+<text x="620" y="674" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/risco.mjs</text>
+<text x="620" y="692" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">modelos/.github/workflows/</text>
+<text x="620" y="710" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">risco.yml</text>
+<text x="620" y="728" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">signed notes + FORGE_RUNNER</text>
+<rect x="16" y="797" width="262" height="76" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<path d="M17 809 Q147 819 277 809" fill="none" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="16" y="805" width="4" height="60" rx="2" fill="#3fb950"/>
+<text x="34" y="829" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#3fb950">Known failures</text>
+<text x="34" y="847" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">forge/falhas-conhecidas.json</text>
+<text x="34" y="865" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">the list can only shrink</text>
+<polygon points="312,797 568,797 582,835 568,873 312,873 298,835" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="318" y="823" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#3fb950">New failure?</text>
+<text x="318" y="841" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">not on the known-failures list</text>
+<text x="318" y="859" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">and failing in the same unit</text>
+<rect x="602" y="770" width="262" height="130" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="778" width="4" height="114" rx="2" fill="#3fb950"/>
+<text x="620" y="796" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#3fb950">Verified merge exits</text>
+<text x="620" y="814" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#3fb950" font-weight="600">exit 0 green, the batch advances</text>
+<text x="620" y="832" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#f85149" font-weight="600">exit 1 NOVA FALHA or conflict,</text>
+<text x="620" y="850" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">back to the implementer</text>
+<text x="620" y="868" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#9198a1">2 refused, 3 repeat,</text>
+<text x="620" y="886" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#9198a1">4 environment, 5 busy</text>
+<rect x="298" y="937" width="284" height="76" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="298" y="945" width="4" height="60" rx="2" fill="#ab7df8"/>
+<text x="316" y="963" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#ab7df8">Batch closing</text>
+<text x="316" y="981" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">review, findings table, full suite</text>
+<text x="316" y="999" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/motor/suite.mjs</text>
+<rect x="602" y="928" width="262" height="94" rx="8" fill="#161b22" stroke="#3d444d" stroke-width="1.5"/>
+<rect x="602" y="936" width="4" height="78" rx="2" fill="#e3813f"/>
+<text x="620" y="954" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#e3813f">Main and delivery</text>
+<text x="620" y="972" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">merged by the orchestrator only</text>
+<text x="620" y="990" font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="12" fill="#9198a1">nucleo/entrega/entrega.mjs</text>
+<text x="620" y="1008" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#e6edf3">6 adapters, rollback on failure</text>
+</svg>

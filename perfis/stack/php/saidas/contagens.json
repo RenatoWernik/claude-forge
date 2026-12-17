@@ -1,0 +1,17 @@
+{
+ "php/testes": {
+  "formato": "phpunit",
+  "verde": {
+   "ficheiro": "php-testes-verde.txt",
+   "pass": 3,
+   "fail": 0,
+   "skip": 0
+  },
+  "vermelho": {
+   "ficheiro": "php-testes-vermelho.txt",
+   "pass": 3,
+   "fail": 1,
+   "skip": 0
+  }
+ }
+}

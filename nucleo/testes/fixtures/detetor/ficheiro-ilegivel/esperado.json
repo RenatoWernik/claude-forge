@@ -1,0 +1,18 @@
+{
+  "ilegiveis": [
+    "pubspec.yaml"
+  ],
+  "propostas": [
+    {
+      "perfil": "dart",
+      "variante": "dart",
+      "pasta": ".",
+      "evidencias": [
+        "pubspec.yaml"
+      ],
+      "avisos": [
+        "ficheiro ilegível: pubspec.yaml"
+      ]
+    }
+  ]
+}

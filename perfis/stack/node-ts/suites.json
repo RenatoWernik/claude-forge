@@ -1,0 +1,36 @@
+{
+  "versao": 1,
+  "paralelo": 2,
+  "vagas_globais": 2,
+  "carga_sensivel": 1,
+  "orcamento_s": 1800,
+  "prepara": "{comandos.instalar}",
+  "suites": [
+    {
+      "nome": "testes",
+      "grupo": "principal",
+      "tipo": "comando",
+      "comando": "{comandos.testar}",
+      "formato": "tap",
+      "env": {
+        "NODE_OPTIONS": "--test-reporter=tap"
+      },
+      "formato_por_variante": {
+        "bun": "bun-test"
+      },
+      "formato_por_conteudo": [
+        {
+          "ficheiro": "package.json",
+          "expressao": "\"test\"\\s*:\\s*\"[^\"]*\\bvitest\\b",
+          "formato": "vitest"
+        },
+        {
+          "ficheiro": "package.json",
+          "expressao": "\"test\"\\s*:\\s*\"[^\"]*\\bjest\\b",
+          "formato": "jest"
+        }
+      ],
+      "limite_s": 900
+    }
+  ]
+}

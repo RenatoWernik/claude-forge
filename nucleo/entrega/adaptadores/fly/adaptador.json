@@ -1,0 +1,20 @@
+{
+  "versao": 1,
+  "nome": "fly",
+  "descricao": "Fly.io: a imagem vai para o registo da Fly e a app passa a ela com flyctl deploy --image. A Fly não tem OIDC para a CI: o token de deploy fica no cofre do GitHub (FLY_API_TOKEN).",
+  "verificado": false,
+  "ativacao": "FORGE_ENTREGA_ATIVA",
+  "oidc": false,
+  "precisa": {
+    "variaveis": ["FLY_APP"],
+    "segredos": ["FLY_API_TOKEN"]
+  },
+  "imagem": "registry.fly.io/${FLY_APP}",
+  "comandos": {
+    "atual": "set -eo pipefail; flyctl image show --app \"$FLY_APP\" --json | jq -er 'if . == null or (type == \"array\" and length == 0) then \"@ausente\" else (if type == \"array\" then .[0] else . end | if type == \"object\" and (.Registry | type) == \"string\" and (.Registry | length) > 0 and (.Repository | type) == \"string\" and (.Repository | length) > 0 and (.Tag | type) == \"string\" and (.Tag | length) > 0 then .Registry + \"/\" + .Repository + \":\" + .Tag else error(\"imagem inválida\") end) end'",
+    "construir": "docker build -f \"$FORGE_ENTREGA_DOCKERFILE\" -t \"$FORGE_ENTREGA_IMAGEM\" \"$FORGE_ENTREGA_CONTEXTO\"",
+    "publicar": "docker push \"$FORGE_ENTREGA_IMAGEM\" && flyctl deploy --app \"$FLY_APP\" --image \"$FORGE_ENTREGA_IMAGEM\"",
+    "verificar": "curl -fsS --retry 5 --retry-delay 5 --retry-all-errors \"https://$FLY_APP.fly.dev$FORGE_ENTREGA_SAUDE\"",
+    "reverter": "flyctl deploy --app \"$FLY_APP\" --image \"$FORGE_ENTREGA_ANTERIOR\""
+  }
+}

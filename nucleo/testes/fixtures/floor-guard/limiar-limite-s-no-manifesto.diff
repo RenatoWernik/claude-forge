@@ -1,0 +1,8 @@
+diff --git a/projeto/scripts/suites.json b/projeto/scripts/suites.json
+index 1111111..2222222 100644
+--- a/projeto/scripts/suites.json
++++ b/projeto/scripts/suites.json
+@@ -10,3 +10,3 @@
+       "nome": "eslint",
+-      "limite_s": 300,
++      "limite_s": 600,

@@ -1,0 +1,27 @@
+
+running 3 tests
+test dobro::testes::dobro_de_tres ... ok
+test testes::soma_de_dois ... ok
+test triplo::testes::triplo_de_dois ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test soma_errada ... FAILED
+
+failures:
+
+---- soma_errada stdout ----
+thread 'soma_errada' panicked at tests/falha.rs:3:5:
+assertion `left == right` failed
+  left: 4
+ right: 5
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    soma_errada
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

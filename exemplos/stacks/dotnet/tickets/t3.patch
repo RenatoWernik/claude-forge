@@ -1,0 +1,15 @@
+diff --git a/FalhaTestes.cs b/FalhaTestes.cs
+new file mode 100644
+index 0000000..58118fb
+--- /dev/null
++++ b/FalhaTestes.cs
+@@ -0,0 +1,9 @@
++using Xunit;
++
++namespace Prova;
++
++public class FalhaTestes
++{
++    [Fact]
++    public void SomaErrada() => Assert.Equal(5, Calculo.Soma(2, 2));
++}

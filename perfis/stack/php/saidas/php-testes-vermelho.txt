@@ -1,0 +1,18 @@
+PHPUnit 11.5.2 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+Configuration: /tmp/forge-stack-/saidas-vermelho/phpunit.xml
+
+.F..                                                                4 / 4 (100%)
+
+Time: 00:00.005, Memory: 8.00 MB
+
+There was 1 failure:
+
+1) Prova\Testes\FalhaTest::testSomaErrada
+Failed asserting that 4 is identical to 5.
+
+/tmp/forge-stack-/saidas-vermelho/tests/FalhaTest.php:13
+
+FAILURES!
+Tests: 4, Assertions: 4, Failures: 1.

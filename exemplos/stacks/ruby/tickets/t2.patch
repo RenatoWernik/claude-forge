@@ -1,0 +1,24 @@
+diff --git a/lib/triplo.rb b/lib/triplo.rb
+new file mode 100644
+index 0000000..6bb15bf
+--- /dev/null
++++ b/lib/triplo.rb
+@@ -0,0 +1,5 @@
++module Prova
++  def self.triplo(x)
++    x * 3
++  end
++end
+diff --git a/spec/triplo_spec.rb b/spec/triplo_spec.rb
+new file mode 100644
+index 0000000..6c7f366
+--- /dev/null
++++ b/spec/triplo_spec.rb
+@@ -0,0 +1,7 @@
++require_relative "../lib/triplo"
++
++RSpec.describe "triplo" do
++  it "triplica dois" do
++    expect(Prova.triplo(2)).to eq(6)
++  end
++end

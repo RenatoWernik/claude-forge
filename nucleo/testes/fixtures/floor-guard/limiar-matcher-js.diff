@@ -1,0 +1,8 @@
+diff --git a/projeto/frontend/e2e/x.spec.ts b/projeto/frontend/e2e/x.spec.ts
+index 1111111..2222222 100644
+--- a/projeto/frontend/e2e/x.spec.ts
++++ b/projeto/frontend/e2e/x.spec.ts
+@@ -10,3 +10,3 @@
+ test("a lista", async () => {
+-  expect(ms).toBeLessThan(1000);
++  expect(ms).toBeLessThan(2500);

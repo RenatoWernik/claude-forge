@@ -1,0 +1,23 @@
+diff --git a/projeto/backend/tests/test_dependencias_fixas.py b/projeto/backend/tests/test_dependencias_fixas.py
+index 1a1a1a1..2b2b2b2 100644
+--- a/projeto/backend/tests/test_dependencias_fixas.py
++++ b/projeto/backend/tests/test_dependencias_fixas.py
+@@ -368,7 +368,8 @@ def _pacotes(texto: str) -> dict[str, str]:
+
+ SERVIDOR_DO_LOTE_2 = {"servidor-web": "2.3.0", "tipos-web": "2.3.0", "multipart": "0.0.34", "eventos-sse": "3.7.1"}
+ LEITOR_PDF_DO_LOTE_4 = {"leitor-pdf": "7.1.0"}  # a contagem de páginas do PDF: versão exata nos 3 locks
+-PACOTES_ACRESCENTADOS = {**SERVIDOR_DO_LOTE_2, **LEITOR_PDF_DO_LOTE_4}
++NAVEGADOR_DO_LOTE_5 = {"navegador": "1.64.1", "corrotinas": "3.5.6", "emissor": "14.0.0"}  # o navegador sem janela da recolha pública
++PACOTES_ACRESCENTADOS = {**SERVIDOR_DO_LOTE_2, **LEITOR_PDF_DO_LOTE_4, **NAVEGADOR_DO_LOTE_5}
+
+
+ @pytest.mark.parametrize("lock", ["requirements.lock", "requirements-dev.lock"])
+@@ -379,7 +380,7 @@ def test_lock_da_base_fica_igual(lock):
+     assert antes.returncode == 0, antes.stderr
+     # Só o que os lotes acrescentaram (lote 2: servidor; lote 4: leitor de PDF): o resto fica igual em nome e versão.
+     assert _pacotes((BACKEND / lock).read_text(encoding="utf-8")) == {**_pacotes(antes.stdout), **PACOTES_ACRESCENTADOS}, (
+-        f"{lock} mudou em relação à base {base.stdout.strip()[:9]} além do servidor do lote 2 e do leitor de PDF do lote 4")
++        f"{lock} mudou em relação à base {base.stdout.strip()[:9]} além do servidor do lote 2, do leitor de PDF do lote 4 e do navegador do lote 5")
+
+
+ def test_lock_gpu_e_o_de_producao_com_o_runtime_gpu():

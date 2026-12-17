@@ -1,0 +1,8 @@
+diff --git a/projeto/backend/pyproject.toml b/projeto/backend/pyproject.toml
+index 1111111..2222222 100644
+--- a/projeto/backend/pyproject.toml
++++ b/projeto/backend/pyproject.toml
+@@ -10,3 +10,3 @@ [tool.coverage.report]
+ [tool.coverage.report]
+-fail_under = 90
++fail_under = 80

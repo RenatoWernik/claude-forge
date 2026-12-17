@@ -1,0 +1,7 @@
+diff --git a/projeto/scripts/testes/x.test.mjs b/projeto/scripts/testes/x.test.mjs
+index 1111111..2222222 100644
+--- a/projeto/scripts/testes/x.test.mjs
++++ b/projeto/scripts/testes/x.test.mjs
+@@ -10,2 +10,2 @@
+-test("a", () => {
++test("a", { skip: true }, () => {

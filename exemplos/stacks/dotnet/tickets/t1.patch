@@ -1,0 +1,27 @@
+diff --git a/Dobro.cs b/Dobro.cs
+new file mode 100644
+index 0000000..5a36aca
+--- /dev/null
++++ b/Dobro.cs
+@@ -0,0 +1,6 @@
++namespace Prova;
++
++public static class Dobros
++{
++    public static int Dobro(int x) => x * 2;
++}
+diff --git a/DobroTestes.cs b/DobroTestes.cs
+new file mode 100644
+index 0000000..02f8400
+--- /dev/null
++++ b/DobroTestes.cs
+@@ -0,0 +1,9 @@
++using Xunit;
++
++namespace Prova;
++
++public class DobroTestes
++{
++    [Fact]
++    public void DobroDeTres() => Assert.Equal(6, Dobros.Dobro(3));
++}

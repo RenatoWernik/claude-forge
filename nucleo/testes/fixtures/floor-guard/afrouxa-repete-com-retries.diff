@@ -1,0 +1,8 @@
+diff --git a/projeto/frontend/e2e/y.spec.ts b/projeto/frontend/e2e/y.spec.ts
+index 1111111..2222222 100644
+--- a/projeto/frontend/e2e/y.spec.ts
++++ b/projeto/frontend/e2e/y.spec.ts
+@@ -10,3 +10,3 @@
+-  expect(ms).toBeLessThan(500);
++  test.describe.configure({ retries: 3 });
++  expect(ms).toBeLessThan(500);

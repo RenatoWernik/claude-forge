@@ -1,0 +1,12 @@
+=== RUN   TestDobro
+--- PASS: TestDobro (0.00s)
+=== RUN   TestSomaErrada
+    falha_test.go:7: Soma(2, 2) = 4, esperado 5
+--- FAIL: TestSomaErrada (0.00s)
+=== RUN   TestSoma
+--- PASS: TestSoma (0.00s)
+=== RUN   TestTriplo
+--- PASS: TestTriplo (0.00s)
+FAIL
+FAIL	prova	0.002s
+FAIL

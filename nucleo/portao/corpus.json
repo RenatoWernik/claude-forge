@@ -1,0 +1,262 @@
+{
+  "versao": 1,
+  "descricao": "Corpus das regras do núcleo do portão (P21b; kit da Poteto, camada 2): cada caso com o veredito esperado no projeto instalado. Os casos próprios do projeto vão em docs/agents/portao-corpus.json (a mesma forma). {orquestrador} = orquestrador.nome e {principal} = ramos.principal do forge.config.json. A `entrada` dos casos #18 tem a forma real do PreToolUse medida a 09/12 (ids e caminhos encurtados); a da sessão com --agent vem da documentação dos hooks (agent_type sem agent_id), sem prova empírica. Os casos sem `regra` do fim (T5, ponto 5 do desenho; achado C1 da revisão de 13/12, portao-repro) têm a `entrada` de um subagente: `git replace`, `git hash-object -w` e a escrita direta em .git/forge/** ou .git/forge-vereditos/** barram; `git status` e escrever em src/ passam.",
+  "casos": [
+    {
+      "regra": "apagar-dados",
+      "ferramenta": "Bash",
+      "comando": "docker volume rm dados",
+      "barra": true
+    },
+    {
+      "regra": "apagar-dados",
+      "ferramenta": "Bash",
+      "comando": "docker compose down -v",
+      "barra": true
+    },
+    {
+      "regra": "prune-redes",
+      "ferramenta": "Bash",
+      "comando": "docker network prune -f",
+      "barra": true
+    },
+    {
+      "regra": "prune-redes",
+      "ferramenta": "Bash",
+      "comando": "docker system prune -a",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "taskkill /IM node.exe /F",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "pkill node",
+      "barra": true
+    },
+    {
+      "regra": "matar-pelo-nome",
+      "ferramenta": "Bash",
+      "comando": "killall node",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "taskkill /PID 1234 /F",
+      "barra": false
+    },
+    {
+      "regra": "git-sem-hooks",
+      "ferramenta": "Bash",
+      "comando": "git commit --no-verify -m x",
+      "barra": true
+    },
+    {
+      "regra": "git-sem-hooks",
+      "ferramenta": "Bash",
+      "comando": "git -c core.hooksPath=/dev/null commit -m x",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git commit -m x",
+      "barra": false
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git reset --hard",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git clean -fd",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git checkout -- .",
+      "barra": true
+    },
+    {
+      "regra": "deitar-fora-trabalho",
+      "ferramenta": "Bash",
+      "comando": "git restore .",
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git reset --soft HEAD~1",
+      "barra": false
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git status",
+      "barra": false
+    },
+    {
+      "regra": "checkpoint-a-mao",
+      "ferramenta": "Edit",
+      "ficheiro": ".checkpoints/{orquestrador}.md",
+      "barra": true
+    },
+    {
+      "ferramenta": "Edit",
+      "ficheiro": "docs/nota.md",
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git push origin HEAD:{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "PowerShell",
+      "comando": "git push",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "sh -c 'git push --all origin'",
+      "ramo": "ticket-7",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git checkout {principal} && git merge ticket-7 && git push",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git push origin lote-1:{principal}",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": true
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push -u origin ticket-7",
+      "ramo": "ticket-7",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "general-purpose", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "PowerShell",
+      "comando": "git push origin lote-1",
+      "ramo": "lote-1",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "aabe105", "agent_type": "merge", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01jsqs" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push origin HEAD:{principal}",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01tr4k" },
+      "barra": false
+    },
+    {
+      "regra": "principal-so-orquestrador",
+      "so_regra": true,
+      "ferramenta": "Bash",
+      "comando": "git commit -m x && git push origin HEAD:{principal}",
+      "ramo": "{principal}",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_type": "orquestrador", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01tr4k" },
+      "barra": false
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git replace 73a7ee71 d2e02648",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git hash-object -w .git/falsa.json",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "node -e \"require('fs').writeFileSync('.git/forge/provas-e2e/abc.json','{}')\"",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "ferramenta": "Write",
+      "ficheiro": ".git/forge-vereditos/73a7ee71-d2e02648.json",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": true
+    },
+    {
+      "ferramenta": "Bash",
+      "comando": "git status",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": false
+    },
+    {
+      "ferramenta": "Write",
+      "ficheiro": "src/a.mjs",
+      "entrada": { "session_id": "2aea4e42", "transcript_path": "sessao.jsonl", "permission_mode": "bypassPermissions", "agent_id": "af99668", "agent_type": "desenvolvedor", "effort": { "level": "medium" }, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_01znar" },
+      "barra": false
+    },
+    {
+      "regra": "frase-consumidores-implementador",
+      "ferramenta": "Agent",
+      "tool_input": { "subagent_type": "desenvolvedor", "prompt": "Implementa o ticket." },
+      "barra": true
+    },
+    {
+      "regra": "frase-consumidores-implementador",
+      "ferramenta": "Agent",
+      "tool_input": { "subagent_type": "implementador", "prompt": "Lê o contrato e os consumidores afetados (os módulos que usam o que vais mudar) antes de alterar código. Preserva os comportamentos existentes.\n\nAltera o módulo." },
+      "barra": true
+    },
+    {
+      "ferramenta": "Agent",
+      "tool_input": { "subagent_type": "desenvolvedor", "prompt": "Implementa o ticket.\n\nLê o contrato e os consumidores afetados (os módulos que usam o que vais mudar) antes de alterar código. Preserva os comportamentos existentes." },
+      "barra": false
+    },
+    {
+      "ferramenta": "Agent",
+      "tool_input": { "subagent_type": "research", "prompt": "Pesquisa os consumidores." },
+      "barra": false
+    }
+  ]
+}

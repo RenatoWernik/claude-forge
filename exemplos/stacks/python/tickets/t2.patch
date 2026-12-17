@@ -1,0 +1,19 @@
+diff --git a/test_triplo.py b/test_triplo.py
+new file mode 100644
+index 0000000..00ec78f
+--- /dev/null
++++ b/test_triplo.py
+@@ -0,0 +1,5 @@
++from triplo import triplo
++
++
++def test_triplo_de_dois():
++    assert triplo(2) == 6
+diff --git a/triplo.py b/triplo.py
+new file mode 100644
+index 0000000..bc66b4c
+--- /dev/null
++++ b/triplo.py
+@@ -0,0 +1,2 @@
++def triplo(x):
++    return x * 3

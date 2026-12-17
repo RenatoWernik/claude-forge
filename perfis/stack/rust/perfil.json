@@ -1,0 +1,62 @@
+{
+  "versao": 1,
+  "nome": "rust",
+  "descricao": "Rust (cargo): perfil base do catálogo (ADR-0020)",
+  "suites": "suites.json",
+  "mapa": "mapa-suites.json",
+  "detecao": {
+    "marcadores": [
+      "Cargo.toml"
+    ],
+    "ignorar": [
+      "target"
+    ]
+  },
+  "comandos": {
+    "rust": {
+      "instalar": "cargo fetch",
+      "testar": "cargo test"
+    }
+  },
+  "formatos": {
+    "cargo-test": {
+      "tipo": "resumo",
+      "modo": "soma",
+      "expressoes": [
+        "^test result: \\w+\\. (?<passados>\\d+) passed; (?<falhados>\\d+) failed; (?<saltados>\\d+) ignored"
+      ],
+      "falha_id": {
+        "expressao": "^test (?<id>\\S+) \\.\\.\\. FAILED$",
+        "limpar": []
+      },
+      "verificado": true
+    }
+  },
+  "ferramentas": [
+    "cargo"
+  ],
+  "ci_preparacoes": [
+    "command -v rustup >/dev/null || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none --no-modify-path",
+    "export RUSTUP_HOME=\"${RUSTUP_HOME:-$HOME/.rustup}\" CARGO_HOME=\"${CARGO_HOME:-$HOME/.cargo}\" RUSTUP_TOOLCHAIN=1.83.0 && export PATH=\"$CARGO_HOME/bin:$PATH\"",
+    "rustup toolchain install 1.83.0 --profile minimal --no-self-update",
+    "cargo --version | grep -F 'cargo 1.83.0'"
+  ],
+  "partilhados": [
+    "**/Cargo.toml",
+    "**/Cargo.lock"
+  ],
+  "fasquias": {
+    "codigo": [
+      "\\.rs$"
+    ],
+    "teste": [
+      "(?:^|\\/)tests\\/[^/]+\\.rs$"
+    ],
+    "salto": [
+      "#\\[ignore\\b"
+    ],
+    "supressao": [
+      "#!?\\[allow\\("
+    ]
+  }
+}

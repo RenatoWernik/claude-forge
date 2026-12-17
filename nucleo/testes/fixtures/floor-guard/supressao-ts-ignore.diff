@@ -1,0 +1,7 @@
+diff --git a/projeto/frontend/src/a.tsx b/projeto/frontend/src/a.tsx
+index 1111111..2222222 100644
+--- a/projeto/frontend/src/a.tsx
++++ b/projeto/frontend/src/a.tsx
+@@ -10,2 +10,2 @@
++// @ts-ignore
++const x: number = "a";

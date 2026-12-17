@@ -1,0 +1,25 @@
+diff --git a/api/dobro.go b/api/dobro.go
+new file mode 100644
+index 0000000..41afc04
+--- /dev/null
++++ b/api/dobro.go
+@@ -0,0 +1,4 @@
++package api
++
++// Dobro é a função do ticket.
++func Dobro(x int) int { return x * 2 }
+diff --git a/api/dobro_test.go b/api/dobro_test.go
+new file mode 100644
+index 0000000..c51330f
+--- /dev/null
++++ b/api/dobro_test.go
+@@ -0,0 +1,9 @@
++package api
++
++import "testing"
++
++func TestDobro(t *testing.T) {
++	if got := Dobro(3); got != 6 {
++		t.Fatalf("Dobro(3) = %d, esperado 6", got)
++	}
++}

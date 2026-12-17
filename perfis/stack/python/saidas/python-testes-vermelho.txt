@@ -1,0 +1,27 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.5.0
+rootdir: /tmp/forge-stack-/saidas-vermelho
+collected 4 items
+
+test_dobro.py .                                                          [ 25%]
+test_falha.py F                                                          [ 50%]
+test_soma.py .                                                           [ 75%]
+test_triplo.py .                                                         [100%]
+
+=================================== FAILURES ===================================
+_______________________________ test_soma_errada _______________________________
+
+    def test_soma_errada():
+>       assert soma(2, 2) == 5
+E       assert 4 == 5
+E        +  where 4 = soma(2, 2)
+
+test_falha.py:5: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_dobro.py::test_dobro_de_tres
+PASSED test_soma.py::test_soma_de_dois
+PASSED test_triplo.py::test_triplo_de_dois
+FAILED test_falha.py::test_soma_errada - assert 4 == 5
+ +  where 4 = soma(2, 2)
+========================= 1 failed, 3 passed in 0.03s ==========================

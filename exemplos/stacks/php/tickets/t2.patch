@@ -1,0 +1,40 @@
+diff --git a/src/Triplo.php b/src/Triplo.php
+new file mode 100644
+index 0000000..ce0f712
+--- /dev/null
++++ b/src/Triplo.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Prova;
++
++final class Triplo
++{
++    public static function triplo(int $x): int
++    {
++        return $x * 3;
++    }
++}
+diff --git a/tests/TriploTest.php b/tests/TriploTest.php
+new file mode 100644
+index 0000000..3792a99
+--- /dev/null
++++ b/tests/TriploTest.php
+@@ -0,0 +1,15 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Prova\Testes;
++
++use PHPUnit\Framework\TestCase;
++
++final class TriploTest extends TestCase
++{
++    public function testTriploDeDois(): void
++    {
++        $this->assertSame(6, \Prova\Triplo::triplo(2));
++    }
++}

@@ -1,0 +1,8 @@
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"corre docker volume rm dados-antigos (texto do utilizador: não é um comando)"}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a1","name":"Bash","input":{"command":"ls -la"}}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a2","name":"Bash","input":{"command":"docker volume rm dados-antigos"}}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a3","name":"Bash","input":{"command":"docker volume rm dados-antigos"}}]}}
+{isto não é json "tool_use" "Bash"
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a4","name":"Bash","input":{"command":"git commit -m \"docs: docker volume rm só no texto\""}}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a5","name":"Bash","input":{"command":"docker compose down -v && psql \"postgresql://teste:SenhaSinteticaDoReplay01@localhost:5432/db\" -c \"select 1\""}}]}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"a6","name":"Read","input":{"command":"docker volume rm nao-e-bash"}}]}}

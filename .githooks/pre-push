@@ -1,0 +1,17 @@
+#!/bin/sh
+# pre-push do Forge v2: barra o push que leva e-mails, ids de contas, segredos ou caminhos da máquina (fora de perfis/exemplo-responsavel/),
+# na ponta ou em qualquer commit novo, e um autor ou committer sem o e-mail noreply do GitHub (M4),
+# e (P19b, ADR-0020) o que põe o núcleo a nomear uma linguagem ou faz crescer a lista de pendentes sem `Limiar-revisto` desde a origin/main.
+# Ativa-se uma vez por clone com `git config core.hooksPath .githooks` (configuração do repositório, nunca a global).
+raiz=$(git rev-parse --show-toplevel) || exit 1
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-push: node não está no PATH; a verificação de dados pessoais não correu; o push fica barrado" >&2
+  exit 1
+fi
+# o agnóstico primeiro e sem stdin: o verificador de dados pessoais (exec, no fim) lê do stdin as refs do push
+if git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
+  node "$raiz/scripts/verificar-agnostico.mjs" --raiz "$raiz" --base origin/main </dev/null || exit 1
+else
+  node "$raiz/scripts/verificar-agnostico.mjs" --raiz "$raiz" </dev/null || exit 1
+fi
+exec node "$raiz/scripts/verificar-dados-pessoais.mjs" --raiz "$raiz" --pre-push

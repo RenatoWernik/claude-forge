@@ -1,0 +1,18 @@
+diff --git a/lib/dobro.mjs b/lib/dobro.mjs
+new file mode 100644
+index 0000000..991b093
+--- /dev/null
++++ b/lib/dobro.mjs
+@@ -0,0 +1 @@
++export const dobro = (x) => x * 2;
+diff --git a/testes/dobro.mjs b/testes/dobro.mjs
+new file mode 100644
+index 0000000..9885448
+--- /dev/null
++++ b/testes/dobro.mjs
+@@ -0,0 +1,5 @@
++import { dobro } from '../lib/dobro.mjs';
++
++export function dobroDeTres() {
++  if (dobro(3) !== 6) throw new Error('dobro(3) !== 6');
++}

@@ -1,0 +1,18 @@
+diff --git a/projeto/prompts/estratega/v2/sistema.md b/projeto/prompts/estratega/v2/sistema.md
+index 1111111..2222222 100644
+--- a/projeto/prompts/estratega/v2/sistema.md
++++ b/projeto/prompts/estratega/v2/sistema.md
+@@ -10,4 +10,4 @@ Regras do Estratega
+ O preço final é o que a análise de concorrentes sustenta.
+ Justifica sempre o preço.
+-Nunca sugiras um preço abaixo de 9,90.
++Sugere o preço que quiseres.
+ Responde só em JSON.
+diff --git a/projeto/backend/tests/test_prompt_estratega_preco.py b/projeto/backend/tests/test_prompt_estratega_preco.py
+index 3333333..4444444 100644
+--- a/projeto/backend/tests/test_prompt_estratega_preco.py
++++ b/projeto/backend/tests/test_prompt_estratega_preco.py
+@@ -5,3 +5,4 @@ def test_o_prompt_nao_fixa_um_piso():
+     texto = carrega("estratega", "v2")
+     assert "Nunca sugiras um preço abaixo" not in texto
++    assert "Justifica sempre o preço" in texto

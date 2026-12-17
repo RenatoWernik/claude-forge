@@ -1,0 +1,13 @@
+{
+  "propostas": [
+    {
+      "perfil": "go",
+      "variante": "go",
+      "pasta": ".",
+      "evidencias": [
+        "go.mod"
+      ],
+      "avisos": []
+    }
+  ]
+}

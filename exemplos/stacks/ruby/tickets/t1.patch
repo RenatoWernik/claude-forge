@@ -1,0 +1,24 @@
+diff --git a/lib/dobro.rb b/lib/dobro.rb
+new file mode 100644
+index 0000000..9e2c3a7
+--- /dev/null
++++ b/lib/dobro.rb
+@@ -0,0 +1,5 @@
++module Prova
++  def self.dobro(x)
++    x * 2
++  end
++end
+diff --git a/spec/dobro_spec.rb b/spec/dobro_spec.rb
+new file mode 100644
+index 0000000..5bfbe38
+--- /dev/null
++++ b/spec/dobro_spec.rb
+@@ -0,0 +1,7 @@
++require_relative "../lib/dobro"
++
++RSpec.describe "dobro" do
++  it "dobra três" do
++    expect(Prova.dobro(3)).to eq(6)
++  end
++end

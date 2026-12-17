@@ -1,0 +1,39 @@
+{
+  "versao": 1,
+  "paralelo": 1,
+  "vagas_globais": 3,
+  "carga_sensivel": 1,
+  "orcamento_s": 900,
+  "ambiente": ["FORGE_TEST_DATABASE_URL"],
+  "repetidor": "forge/perfis/web-python-ts/pytest-repetir.mjs",
+  "flaky": "forge/perfis/web-python-ts/flaky.mjs",
+  "env": {
+    "FORGE_LIVE": "0",
+    "PYTHONUNBUFFERED": "1",
+    "PYTHONIOENCODING": "utf-8",
+    "HOME": "@real",
+    "USERPROFILE": "@real"
+  },
+  "suites": [
+    {
+      "nome": "backend-01",
+      "tipo": "comando",
+      "grupo": "backend",
+      "formato": "pytest",
+      "limite_s": 1500,
+      "comando": ["node", "forge/perfis/web-python-ts/pytest-bloco.mjs", "tests/test_*.py", "--tb=short", "--durations=15", "-p", "no:cacheprovider", "--junitxml=.forge/relatorios/backend-01.xml"]
+    },
+    { "nome": "eslint", "tipo": "comando", "grupo": "frontend", "formato": "codigo", "limite_s": 600, "comando": "npm --prefix frontend run lint" },
+    { "nome": "tsc", "tipo": "comando", "grupo": "frontend", "formato": "codigo", "limite_s": 600, "comando": "npm --prefix frontend run typecheck" },
+    { "nome": "frontend-unit", "tipo": "node-test", "grupo": "frontend", "ficheiros": ["frontend/lib/**/*.test.mjs"] },
+    {
+      "nome": "e2e-1",
+      "tipo": "comando",
+      "grupo": "frontend",
+      "formato": "playwright",
+      "limite_s": 1800,
+      "env": { "PLAYWRIGHT_JUNIT_OUTPUT_NAME": ".forge/relatorios/e2e-1.xml" },
+      "comando": "npm --prefix frontend run e2e"
+    }
+  ]
+}

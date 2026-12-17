@@ -1,0 +1,46 @@
+{
+  "versao": 1,
+  "nome": "Alex Exemplo",
+  "lingua": "pt-PT",
+  "explicacoes": { "skill": "explicar-com-exemplos", "termos_tecnicos": "manter-e-explicar" },
+  "perguntas": {
+    "modo": "formulario",
+    "formulario": { "claude_code": "artifact-com-base-de-dados", "outros_agentes": "pagina-local", "imagens_embutidas": true },
+    "excecoes_no_chat": ["grilling"]
+  },
+  "escrita": { "skill": "humanizer", "versao_skill": "3.1.0", "acrescentar_factos": false },
+  "disco": { "instalacoes": "/home/exemplo" },
+  "portas_proibidas": [3000, 5432, 49160],
+  "pastas": {
+    "cache": "/home/exemplo/forge/cache",
+    "vagas": "/home/exemplo/forge/vagas",
+    "validacao": "/home/exemplo/forge/validacao",
+    "transcricoes": "/home/exemplo/.claude/projects",
+    "ai_memory_binario": "/home/exemplo/ferramentas/ai-memory/ai-memory",
+    "ai_memory_dados": "/home/exemplo/ai-memory"
+  },
+  "gh": { "conta": "exemplo" },
+  "entrega": { "adaptador": "cloud-run" },
+  "ci": { "runner": "ubicloud-standard-2", "tudo_na_ci": true },
+  "teto_de_prova": { "usd_por_ticket": 1, "usd_por_corrida_evals": 1 },
+  "kit_portao": "/home/exemplo/kit-portao",
+  "pesados_max": 2,
+  "recursos": { "min_livre_gb": 10, "max_commit_pct": 80, "max_cpu_pct": 85, "max_espera_min": 30, "min_disco_gb": 30 },
+  "agentes": { "model_no_lancamento": false },
+  "skills_e_plugins": {
+    "responsavel": [
+      { "nome": "explicar-com-exemplos", "tipo": "skill", "fonte": "skill do utilizador (autoria do responsável)", "versao": "1.0.0", "licenca": "do responsável (sem ficheiro de licença)", "acao": "conferir", "notas": "só para o agente que fala com o responsável (orquestrador)" },
+      { "nome": "ui-ux-pro-max", "tipo": "skill", "fonte": "github nextlevelbuilder/ui-ux-pro-max-skill (clone git na pasta de skills do utilizador)", "versao": "4255c21", "licenca": "MIT", "acao": "conferir" },
+      { "nome": "hallmark", "tipo": "skill", "fonte": "github nutlope/hallmark (skills CLI)", "versao": "2.0.0 (db9a8a1)", "licenca": "MIT", "acao": "conferir" },
+      { "nome": "guia-de-design-local", "tipo": "skill", "fonte": "skill do utilizador (origem não registada)", "versao": null, "licenca": "por confirmar na fonte", "acao": "conferir" },
+      { "nome": "grilling", "tipo": "skill", "fonte": "plugin mattpocock-skills@mattpocock (camada do núcleo)", "versao": "1.3.2", "licenca": "MIT", "acao": "conferir", "notas": "rondas no chat (exceção às perguntas por formulário)" },
+      { "nome": "playwright", "tipo": "mcp", "fonte": "npm @playwright/mcp", "versao": null, "licenca": "por confirmar na fonte", "acao": "conferir", "notas": "browser por omissão; versão por fixar" }
+    ],
+    "dominios_fora": ["marketing", "ads", "seo", "shopify", "copy"]
+  },
+  "regras_ux": [
+    "checklist de interface em cada ticket com interface, em claro, escuro e telemóvel",
+    "axe (WCAG AA) nos testes de ponta a ponta, meta de 0 violações",
+    "preview antes de construir páginas novas"
+  ]
+}
